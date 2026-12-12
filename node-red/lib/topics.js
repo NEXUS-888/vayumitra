@@ -17,4 +17,5 @@ module.exports = {
   cameraSnapshot: `${BASE}/camera/snapshot`,
   ask: `${BASE}/ask`,
   scenario: `${BASE}/scenario`,
+  ledger: `${BASE}/ledger`,         // Promise Ledger: promises made and resolved
 };

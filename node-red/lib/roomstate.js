@@ -1,0 +1,56 @@
+// What Node-RED knows about the room besides events: latest features, a one-hour buffer for
+// min/avg/max, fan and lock state, last camera snapshot, last fan command time.
+// Times are simulation seconds (from each message's ts). Resets when the scenario changes.
+function createRoomState() {
+  let s = fresh();
+
+  function fresh() {
+    return { scenario: null, features: null, nowS: 0, buffer: [], fanOn: false, fanLocked: false,
+      alarm: false, camera: null, lastFanCmdS: null };
+  }
+
+  // Returns true when a new scenario started (callers reset their own state too).
+  function onFeatures(f) {
+    if (!f || typeof f !== 'object') return false;
+    const t = Date.parse(f.ts) / 1000;
+    if (!Number.isFinite(t)) return false;
+    const changed = s.scenario !== null && f.scenario && f.scenario !== s.scenario;
+    if (changed) s = fresh();
+    s.scenario = f.scenario || s.scenario;
+    s.features = f;
+    s.nowS = t;
+    s.fanOn = Boolean(f.fan_on);
+    s.buffer.push({ t, co2: f.co2_avg1, temp: f.temp_avg1, pm25: f.pm25_avg1 });
+    s.buffer = s.buffer.filter((x) => t - x.t <= 3600);
+    return changed;
+  }
+
+  function onActuators(a) { if (a) { s.fanOn = Boolean(a.fan_on); s.fanLocked = Boolean(a.fan_locked); } }
+  function onSafety(m) { if (m && typeof m.alarm === 'boolean') { s.alarm = m.alarm; s.fanLocked = Boolean(m.fan_locked); } }
+  function onSnapshot(m) { if (m && m.file) s.camera = m; }
+  function noteFanCmd() { s.lastFanCmdS = s.nowS; }
+
+  function stats(key, d) {
+    const vals = s.buffer.map((x) => x[key]).filter((v) => typeof v === 'number');
+    if (!vals.length) return null;
+    const round = (x) => Number(x.toFixed(d));
+    return { min: round(Math.min(...vals)), avg: round(vals.reduce((a, b) => a + b, 0) / vals.length), max: round(Math.max(...vals)) };
+  }
+
+  function room() {
+    return {
+      fanOn: s.fanOn, fanLocked: s.fanLocked, lastFanCmdS: s.lastFanCmdS,
+      lastHour: { co2_ppm: stats('co2', 0), temp_c: stats('temp', 1), pm25_ugm3: stats('pm25', 0) },
+    };
+  }
+
+  return { onFeatures, onActuators, onSafety, onSnapshot, noteFanCmd, room, get: () => s };
+}
+
+function stateFor(flow) {
+  let r = flow.get('roomState');
+  if (!r) { r = createRoomState(); flow.set('roomState', r); }
+  return r;
+}
+
+module.exports = { createRoomState, stateFor };

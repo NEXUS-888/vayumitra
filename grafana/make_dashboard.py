@@ -205,6 +205,25 @@ def build():
                    for n, w in (("_time", 180), ("state", 90), ("label", 230), ("confidence", 110))],
         description="started / updated / ended events. Rules: node-red/lib/rules.js"))
 
+    # ---- Row 6: AI checks + Promise Ledger ----
+    def stat_query(measurement, field, tail):
+        return (f'from(bucket: "room1")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n'
+                f'  |> filter(fn: (r) => r._measurement == "{measurement}" and r._field == "{field}")\n' + tail)
+    ai_tiles = [
+        ("AI decisions", stat_query("ai_audit", "latency_ms", "  |> count()"), None, [("blue", None)]),
+        ("Passed all 3 checks", stat_query("ai_audit", "final_checks_pass",
+                                           "  |> toInt()\n  |> mean()\n  |> map(fn: (r) => ({r with _value: r._value * 100.0}))"),
+         "percent", [("red", None), ("green", 99.9)]),
+        ("Rule-based fallbacks", stat_query("ai_audit", "used_fallback", "  |> toInt()\n  |> sum()"), None, [("green", None), ("orange", 1)]),
+        ("AI budget used today", stat_query("ai_audit", "quota_rpd_used", "  |> last()"), None, [("green", None), ("orange", 40)]),
+        ("Promises kept", stat_query("ledger", "summary_accuracy_pct", "  |> last()"), "percent", [("orange", None), ("green", 70)]),
+        ("Promises broken", stat_query("ledger", "summary_broken", "  |> last()"), None, [("green", None), ("orange", 1)]),
+    ]
+    for i, (title, q, unit, steps) in enumerate(ai_tiles):
+        panels.append(panel("stat", title, (i * 4, 34, 4, 4), [target("A", q)], unit=unit, steps=steps,
+                            options={**STAT_OPTS, "graphMode": "none"},
+                            description="AI answers must pass schema, grounding and policy checks. Promises: physics forecast vs reality, 10 min later."))
+
     return {
         "uid": "vayumitra-room1",
         "title": "VayuMitra Room 1",

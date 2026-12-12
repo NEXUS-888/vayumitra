@@ -1,0 +1,7 @@
+{
+  "name": "vayumitra-deck",
+  "private": true,
+  "description": "Builds the Round 2 PPT from results/kpi.json and the screenshots (numbers are never typed by hand).",
+  "scripts": { "build": "node build_deck.js" },
+  "dependencies": { "pptxgenjs": "3.12.0" }
+}

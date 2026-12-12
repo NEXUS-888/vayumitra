@@ -185,6 +185,9 @@ function createEngine() {
   // Camera snapshot (Phase 4): number of people seen in the (blurred) photo.
   function onCamera(msg) {
     if (!msg || typeof msg.people_count !== 'number') return [];
+    // Round 2 photos are stock images: their head count doesn't follow the simulated story,
+    // so only a real camera (finale) may feed the people count.
+    if (msg.source === 'stock_photo') return [];
     const t = Date.parse(msg.ts) / 1000;
     st.camera = { people: msg.people_count, atS: Number.isFinite(t) ? t : st.nowS };
     return st.last ? evaluate(st.last) : [];

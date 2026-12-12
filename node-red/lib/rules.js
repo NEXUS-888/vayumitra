@@ -338,7 +338,7 @@ const RULES = [
       ['above 60 dBA', (f) => f.noise_avg5 >= 60],
     ],
     evidence: ['noise_avg5', 'occ_voice', 'occ_co2'],
-    advice: { actions: [], forbid: ['fan_on'] },
+    advice: { actions: [], forbid: [] },
     summary: (e) => `Noise has averaged ${num(e.noise_avg5)} dBA for over 10 minutes (comfort limit 55 dBA).`,
   },
 ];

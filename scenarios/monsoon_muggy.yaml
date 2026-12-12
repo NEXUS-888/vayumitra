@@ -3,7 +3,7 @@ description: >
   A rainy monsoon day: mild temperature but very humid air. It feels clammy even though it
   is not hot. A fan only moves the damp air around; the AC dry mode removes the moisture.
 duration_min: 35
-photo: open_window.jpg
+photo: small_group.jpg
 
 initial: {co2_ppm: 520, temp_c: 25.5, rh_pct: 75, pm25: 15}
 

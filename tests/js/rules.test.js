@@ -197,3 +197,11 @@ test('occupancy mismatch: camera count and CO2 estimate differ by 3 or more', ()
   s.feed({ occ_co2: 2 }, 10);
   assert.ok(s.ended().includes('occupancy_mismatch'));
 });
+
+test('stock photos (simulation) never feed the people count; only a real camera does', () => {
+  const s = stream();
+  s.feed({ occ_co2: 2 }, 30);
+  s.camera({ people_count: 9, file: 'x.jpg', faces_blurred: 9, source: 'stock_photo' });
+  s.feed({ occ_co2: 2 }, 30);
+  assert.ok(!s.started().includes('occupancy_mismatch'));
+});

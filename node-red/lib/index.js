@@ -4,4 +4,6 @@ module.exports = {
   topics: require('./topics'),
   rules: require('./rules'),
   correlate: require('./correlate'),
+  ai: require('./ai'),
+  ledger: require('./ledger'),
 };

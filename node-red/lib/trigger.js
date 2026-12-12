@@ -1,0 +1,48 @@
+// When is the AI called? (BUILD_PLAN 4.6)  A few dozen calls a day, not thousands.
+//   - Hazard starts: immediately (the alarm itself never waits; it is on the edge).
+//   - Other event changes: wait 10 s to group events that start together, then at most
+//     one call per 60 s. Only the latest change per event type is kept while waiting.
+//   - Info-level events that END don't call the AI (fewer calls; the UI still shows them).
+//   - Questions from the Copilot UI: right away (the quota guard still applies).
+// Times are simulation seconds, so replays call the AI at exactly the same moments.
+function createTrigger({ coalesceS = 10, minGapS = 60 } = {}) {
+  let pending = null;
+  let lastCallS = -Infinity;
+
+  const slim = (ev) => ({ type: ev.type, state: ev.state, severity: ev.severity, id: ev.id });
+
+  function onEvent(ev, nowS) {
+    if (!ev || !ev.type || ev.reason === 'scenario changed') return null;
+    if (ev.state === 'ended' && !['warning', 'high', 'critical'].includes(ev.severity)) return null;   // minor endings: no call
+    if (ev.severity === 'critical' && ev.state === 'started') {
+      return { kind: 'event', hazard: true, changes: [slim(ev)], atS: nowS };
+    }
+    if (!pending) pending = { kind: 'event', hazard: false, changes: [], firstS: nowS };
+    pending.changes = pending.changes.filter((c) => c.type !== ev.type).concat([slim(ev)]);
+    return null;
+  }
+
+  function onTick(nowS) {
+    if (!pending || nowS - pending.firstS < coalesceS || nowS - lastCallS < minGapS) return null;
+    const batch = { ...pending, atS: nowS };
+    pending = null;
+    lastCallS = nowS;
+    return batch;
+  }
+
+  function onQuestion(question, nowS) {
+    return { kind: 'question', hazard: false, question: String(question).slice(0, 300), changes: [], atS: nowS };
+  }
+
+  function reset() { pending = null; lastCallS = -Infinity; }
+
+  return { onEvent, onTick, onQuestion, reset };
+}
+
+function triggerFor(flow) {
+  let t = flow.get('trigger');
+  if (!t) { t = createTrigger(); flow.set('trigger', t); }
+  return t;
+}
+
+module.exports = { createTrigger, triggerFor };

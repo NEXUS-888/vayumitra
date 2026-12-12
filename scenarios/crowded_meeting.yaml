@@ -2,7 +2,7 @@ name: crowded_meeting
 description: >
   A meeting fills a small room with the window shut. CO2 climbs, so VayuMitra switches the
   fan on. More people keep arriving and CO2 keeps rising: VayuMitra must notice its own fan
-  is not enough and escalate to "open the window".
+  is not enough and escalate to "open the window". Someone does, at minute 30.
 duration_min: 45
 photo: meeting_room.jpg
 
@@ -22,6 +22,9 @@ phases:
   - at_min: 20
     label: Four more people squeeze in (10 total)
     set: {people: 10, talking: 0.2}
+  - at_min: 30
+    label: Someone follows the advice and opens the window
+    set: {window: true}
 
 # Offline tests only: in the full stack, the pipeline switches the fan on when poor
 # ventilation starts. export_streams.py sends that same command at this minute.

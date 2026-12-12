@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VayuMitra Copilot</title>
+  <meta name="description" content="GenAI indoor climate and safety copilot: live room status, checked AI answers, and the Promise Ledger.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+</head>
+<body>
+  <!-- Full-width gas alarm: raised by the edge in under 1 s, independent of the AI -->
+  <section id="alarm" class="alarm" hidden role="alert" aria-live="assertive">
+    <div class="alarm-inner">
+      <div>
+        <p class="alarm-title">GAS ALARM</p>
+        <p class="alarm-sub">Raised on the device in <b id="alarm-latency">–</b> ms · fan <b>LOCKED</b> (no switching: sparks)</p>
+      </div>
+      <ol id="alarm-steps" class="alarm-steps"></ol>
+    </div>
+  </section>
+
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"></span>
+      <div>
+        <h1>VayuMitra</h1>
+        <p class="tag">Fixed rules only where lives are at stake. The AI decides the rest, and every answer is checked.</p>
+      </div>
+    </div>
+    <div class="meta">
+      <span class="chip" id="conn">connecting…</span>
+      <span class="chip" id="mode">AI: –</span>
+      <span class="chip" id="budget" title="Gemini free-tier requests used today (50% safety margin)">AI budget: –</span>
+      <a class="chip link" id="grafana-link" href="#" target="_blank" rel="noopener">Grafana ↗</a>
+      <a class="chip link" id="nodered-link" href="/" target="_blank" rel="noopener">Node-RED ↗</a>
+    </div>
+  </header>
+
+  <section class="status" id="status" data-status="WAITING">
+    <div class="status-word" id="status-word">Waiting for data</div>
+    <div class="status-text">
+      <p class="headline" id="headline">The room's sensors report every 5 seconds.</p>
+      <p class="scenario" id="scenario">Scenario: –</p>
+    </div>
+    <div class="fan" id="fan"><span class="fan-dot"></span><span id="fan-text">Fan –</span></div>
+  </section>
+
+  <main class="grid">
+    <!-- Left: live readings -->
+    <section class="col readings" aria-label="Live readings">
+      <h2>Live readings <small>simulated sensors</small></h2>
+      <div class="tiles" id="tiles"></div>
+      <div class="card privacy">
+        <h3>Camera <small>privacy-first</small></h3>
+        <div id="snap"></div>
+        <p id="snap-text" class="muted">No photo yet. A photo is taken only when an event starts or you ask.</p>
+      </div>
+    </section>
+
+    <!-- Centre: the AI -->
+    <section class="col ai" aria-label="AI copilot">
+      <div class="card answer">
+        <div class="answer-head">
+          <h2>What VayuMitra says</h2>
+          <div class="badges" id="badges"></div>
+        </div>
+        <p class="explanation" id="explanation">No AI answer yet. The AI is called only when something changes.</p>
+        <p class="hint">Underlined numbers come from real readings or forecasts. Hover (or tap) to see the source.</p>
+        <div class="actions">
+          <div>
+            <h3>Done automatically</h3>
+            <ul id="auto-actions" class="action-list"><li class="muted">Nothing yet</li></ul>
+          </div>
+          <div>
+            <h3>Advice for you</h3>
+            <ul id="advice-actions" class="action-list"><li class="muted">Nothing yet</li></ul>
+          </div>
+        </div>
+        <p class="source" id="source"></p>
+      </div>
+
+      <form class="card ask" id="ask-form">
+        <h2>Ask VayuMitra</h2>
+        <div class="ask-row">
+          <input id="ask-input" type="text" maxlength="300" placeholder="e.g. Why is the room stuffy?" autocomplete="off" aria-label="Your question">
+          <button type="submit">Ask</button>
+        </div>
+        <div class="chips" id="ask-chips"></div>
+        <p class="muted small">Answers pass the same three checks. In replay mode, the questions below have recorded real answers.</p>
+      </form>
+    </section>
+
+    <!-- Right: promises + events -->
+    <section class="col side" aria-label="Promise Ledger and events">
+      <div class="card ledger">
+        <h2>Promise Ledger</h2>
+        <p class="muted small">Every action comes with a physics forecast. VayuMitra checks it 10 minutes later and tells you if it was wrong.</p>
+        <div class="ledger-score" id="ledger-score">No promises yet</div>
+        <ul id="ledger" class="ledger-list"></ul>
+      </div>
+      <div class="card events">
+        <h2>Event timeline</h2>
+        <ul id="timeline" class="timeline"><li class="muted">No events yet</li></ul>
+      </div>
+    </section>
+  </main>
+
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>

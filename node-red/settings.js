@@ -18,7 +18,10 @@ module.exports = {
   functionExternalModules: false,
 
   // The Copilot web UI: http://localhost:1880/copilot/
-  httpStatic: [{ path: path.join(__dirname, 'public'), root: '/copilot/' }],
+  httpStatic: [
+    { path: path.join(__dirname, 'public'), root: '/copilot/' },
+    { path: path.join(__dirname, 'shared', 'snapshots'), root: '/snapshots/' },   // blurred photos only
+  ],
 
   // Local demo: the editor has no login, so docker-compose binds port 1880 to 127.0.0.1 only.
   // For a real deployment, set adminAuth here.

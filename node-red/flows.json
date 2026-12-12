@@ -62,7 +62,8 @@
     "wires": [
       [
         "fn_correlate",
-        "fn_status"
+        "fn_status",
+        "fn_tick"
       ]
     ]
   },
@@ -83,7 +84,8 @@
     "y": 160,
     "wires": [
       [
-        "fn_correlate"
+        "fn_correlate",
+        "fn_state"
       ]
     ]
   },
@@ -104,7 +106,8 @@
     "y": 220,
     "wires": [
       [
-        "fn_correlate"
+        "fn_correlate",
+        "fn_state"
       ]
     ]
   },
@@ -125,7 +128,8 @@
     "wires": [
       [
         "out_events",
-        "fn_events_status"
+        "fn_events_status",
+        "fn_trigger"
       ]
     ]
   },
@@ -133,7 +137,7 @@
     "id": "out_events",
     "type": "mqtt out",
     "z": "tab_pipeline",
-    "name": "publish events",
+    "name": "publish (topic set by each message)",
     "topic": "",
     "qos": "0",
     "retain": "false",
@@ -181,6 +185,159 @@
     "y": 100,
     "wires": [
       []
+    ]
+  },
+  {
+    "id": "note_ai",
+    "type": "comment",
+    "z": "tab_pipeline",
+    "name": "2. AI: trigger -> quota guard -> Gemini (or replay) -> 3 checks -> fan command + PROMISE (lib/ai.js, lib/pipeline.js)",
+    "info": "Every AI answer must pass schema, grounding (every number traced to a reading) and action policy.\nApproved ventilation actions become promises with a physics forecast (lib/forecast.js), checked 10 min later (lib/ledger.js).",
+    "x": 470,
+    "y": 300,
+    "wires": []
+  },
+  {
+    "id": "in_actuators",
+    "type": "mqtt in",
+    "z": "tab_pipeline",
+    "name": "actuators (edge)",
+    "topic": "vayumitra/room1/actuators",
+    "qos": "0",
+    "datatype": "json",
+    "broker": "broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 140,
+    "y": 360,
+    "wires": [
+      [
+        "fn_state"
+      ]
+    ]
+  },
+  {
+    "id": "fn_state",
+    "type": "function",
+    "z": "tab_pipeline",
+    "name": "Room state: fan, lock, photo",
+    "func": "global.get('vm').ai.onState(msg.topic, msg.payload, flow);\nreturn null;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 360,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "fn_tick",
+    "type": "function",
+    "z": "tab_pipeline",
+    "name": "Promise check + AI timer",
+    "func": "// Every 5 s: check due promises (ledger) and release grouped events to the AI\nconst out = global.get('vm').ai.onFeatures(msg.payload, flow);\nreturn [out.publish, out.batch ? { payload: out.batch } : null];",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 420,
+    "wires": [
+      [
+        "out_events"
+      ],
+      [
+        "fn_decide"
+      ]
+    ]
+  },
+  {
+    "id": "fn_trigger",
+    "type": "function",
+    "z": "tab_pipeline",
+    "name": "AI trigger (trigger.js)",
+    "func": "const batch = global.get('vm').ai.onEvent(msg.payload, flow);\nreturn batch ? { payload: batch } : null;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 480,
+    "wires": [
+      [
+        "fn_decide"
+      ]
+    ]
+  },
+  {
+    "id": "in_ask",
+    "type": "mqtt in",
+    "z": "tab_pipeline",
+    "name": "question from Copilot UI",
+    "topic": "vayumitra/room1/ask",
+    "qos": "0",
+    "datatype": "auto-detect",
+    "broker": "broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 160,
+    "y": 540,
+    "wires": [
+      [
+        "fn_ask"
+      ]
+    ]
+  },
+  {
+    "id": "fn_ask",
+    "type": "function",
+    "z": "tab_pipeline",
+    "name": "Question -> AI",
+    "func": "const batch = global.get('vm').ai.onQuestion(msg.payload, flow);\nreturn batch ? { payload: batch } : null;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 540,
+    "wires": [
+      [
+        "fn_decide"
+      ]
+    ]
+  },
+  {
+    "id": "fn_decide",
+    "type": "function",
+    "z": "tab_pipeline",
+    "name": "AI decide: Gemini + 3 checks + promise",
+    "func": "// Logic: lib/pipeline.js (context, quota guard, Gemini or replay, schema/grounding/policy checks,\n// one retry, deterministic fallback, fan command, promise, audit). Sends several MQTT messages.\nglobal.get('vm').ai.handle(msg.payload, { flow, env, send: (m) => node.send(m) })\n  .then(() => node.done())\n  .catch((err) => node.error(err.message));\nreturn null;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 730,
+    "y": 480,
+    "wires": [
+      [
+        "out_events"
+      ]
     ]
   }
 ]

@@ -79,4 +79,5 @@ TOPICS = {
     "camera_snapshot": f"{_BASE}/camera/snapshot",
     "ask": f"{_BASE}/ask",
     "scenario": f"{_BASE}/scenario",
+    "ledger": f"{_BASE}/ledger",
 }

@@ -4,7 +4,7 @@ description: >
   normal. This is the opposite of stale air: opening the window makes it worse, so the right
   advice is to CLOSE it. The occupants close it at minute 26.
 duration_min: 35
-photo: open_window.jpg
+photo: small_group.jpg
 
 initial: {co2_ppm: 520, temp_c: 25, rh_pct: 50, pm25: 25}
 

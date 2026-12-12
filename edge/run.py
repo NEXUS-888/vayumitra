@@ -10,10 +10,11 @@ so speed-up doesn't change the results. The alarm latency is real wall-clock tim
 """
 import argparse
 import os
+import threading
 import time
 from datetime import datetime, timedelta, timezone
 
-from edge import config
+from edge import camera, config
 from edge.actuators import Actuators
 from edge.features import FeatureEngine
 from edge.mqtt_link import MqttLink, NullLink
@@ -34,10 +35,22 @@ def mmss(sim_s):
     return f"{int(sim_s // 60):02d}:{int(sim_s % 60):02d}"
 
 
-def run_scenario(scenario, link, speed=20.0, seed=1, print_every_s=30.0, log=print):
+def _snapshot(link, scenario, origin, sim_s, log):
+    """Take a photo, blur faces on the device, publish only the blurred file name."""
+    try:
+        snap = camera.take_snapshot(scenario.photo, scenario=scenario.name)
+    except Exception as err:                       # a camera problem must never stop the edge
+        log(f"camera error: {err}")
+        return
+    link.publish(config.TOPICS["camera_snapshot"], {"ts": iso(origin, sim_s), "room": config.ROOM_ID, **snap})
+    log(f"[{mmss(sim_s)}] photo taken: {snap['faces_blurred']} face(s) blurred on device -> {snap['file']}")
+
+
+def run_scenario(scenario, link, speed=20.0, seed=1, print_every_s=30.0, log=print, on_telemetry=None):
     """Play one scenario. Returns a small summary (used by the KPI runner later).
 
     `log` prints progress; pass `lambda *a, **k: None` to run silently.
+    `on_telemetry(sim_s)` is called every 5 s (the KPI runner uses it to ask questions).
     """
     first = scenario.drivers_at(0)
     init = scenario.initial
@@ -112,6 +125,9 @@ def run_scenario(scenario, link, speed=20.0, seed=1, print_every_s=30.0, log=pri
                 if accepted and msg["on"] and isinstance(duration, (int, float)) and duration > 0:
                     fan_off_at_s = sim_s + duration * 60
                 log(f"[{mmss(sim_s)}] fan command on={msg['on']}: {'done' if accepted else 'REFUSED (fan locked)'}")
+            elif topic == config.TOPICS["camera_request"] and scenario.photo:
+                # Blur runs in a background thread: the safety loop never waits for the camera
+                threading.Thread(target=_snapshot, args=(link, scenario, origin, sim_s, log), daemon=True).start()
         if fan_off_at_s is not None and sim_s >= fan_off_at_s:
             if act.set_fan(False, source="fan_timer"):      # refused while locked; retried next tick
                 fan_off_at_s = None
@@ -126,6 +142,8 @@ def run_scenario(scenario, link, speed=20.0, seed=1, print_every_s=30.0, log=pri
             link.publish(config.TOPICS["telemetry"], telemetry)
             link.publish(config.TOPICS["features"], features)
             safety.check_offline_fallback(telemetry["co2_ppm"], offline_s, sim_s)
+            if on_telemetry:
+                on_telemetry(sim_s)
 
             if print_every_s and round(sim_s) % round(print_every_s) == 0:
                 log(f"[{mmss(sim_s)}] CO2 {telemetry['co2_ppm']:>5} ppm ({features['co2_slope']:+.0f}/min)  "
