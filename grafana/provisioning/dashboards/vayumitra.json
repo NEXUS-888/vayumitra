@@ -24,7 +24,70 @@
     ]
   },
   "annotations": {
-    "list": []
+    "list": [
+      {
+        "name": "Hazards",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "influxdb"
+        },
+        "enable": true,
+        "iconColor": "red",
+        "target": {
+          "refId": "Anno",
+          "query": "import \"join\"\nbase = from(bucket: \"room1\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"events\")\n  |> filter(fn: (r) => r._field == \"id\" or r._field == \"state\" or r._field == \"label\" or r._field == \"summary\" or r._field == \"severity\" or r._field == \"confidence\")\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> group()\n  |> filter(fn: (r) => r.severity == \"critical\")\nstarts = base |> filter(fn: (r) => r.state == \"started\") |> keep(columns: [\"_time\", \"id\", \"label\", \"summary\"])\nends = base |> filter(fn: (r) => r.state == \"ended\") |> map(fn: (r) => ({id: r.id, timeEnd: r._time}))\njoin.left(left: starts, right: ends, on: (l, r) => l.id == r.id,\n  as: (l, r) => ({_time: l._time, timeEnd: if exists r.timeEnd then r.timeEnd else now(),\n                  text: l.label + \": \" + l.summary, tags: l.label}))"
+        },
+        "mappings": {
+          "time": {
+            "source": "field",
+            "value": "_time"
+          },
+          "timeEnd": {
+            "source": "field",
+            "value": "timeEnd"
+          },
+          "text": {
+            "source": "field",
+            "value": "text"
+          },
+          "tags": {
+            "source": "field",
+            "value": "tags"
+          }
+        }
+      },
+      {
+        "name": "Events",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "influxdb"
+        },
+        "enable": true,
+        "iconColor": "orange",
+        "target": {
+          "refId": "Anno",
+          "query": "import \"join\"\nbase = from(bucket: \"room1\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"events\")\n  |> filter(fn: (r) => r._field == \"id\" or r._field == \"state\" or r._field == \"label\" or r._field == \"summary\" or r._field == \"severity\" or r._field == \"confidence\")\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> group()\n  |> filter(fn: (r) => r.severity != \"critical\")\nstarts = base |> filter(fn: (r) => r.state == \"started\") |> keep(columns: [\"_time\", \"id\", \"label\", \"summary\"])\nends = base |> filter(fn: (r) => r.state == \"ended\") |> map(fn: (r) => ({id: r.id, timeEnd: r._time}))\njoin.left(left: starts, right: ends, on: (l, r) => l.id == r.id,\n  as: (l, r) => ({_time: l._time, timeEnd: if exists r.timeEnd then r.timeEnd else now(),\n                  text: l.label + \": \" + l.summary, tags: l.label}))"
+        },
+        "mappings": {
+          "time": {
+            "source": "field",
+            "value": "_time"
+          },
+          "timeEnd": {
+            "source": "field",
+            "value": "timeEnd"
+          },
+          "text": {
+            "source": "field",
+            "value": "text"
+          },
+          "tags": {
+            "source": "field",
+            "value": "tags"
+          }
+        }
+      }
+    ]
   },
   "templating": {
     "list": []
@@ -1215,6 +1278,91 @@
         "legend": {
           "showLegend": false
         }
+      }
+    },
+    {
+      "id": 16,
+      "type": "table",
+      "title": "Recent events (from the correlation engine)",
+      "description": "started / updated / ended events. Rules: node-red/lib/rules.js",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 26,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb"
+          },
+          "query": "from(bucket: \"room1\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"events\")\n  |> filter(fn: (r) => r._field == \"id\" or r._field == \"state\" or r._field == \"label\" or r._field == \"summary\" or r._field == \"severity\" or r._field == \"confidence\")\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> group()\n  |> keep(columns: [\"_time\", \"state\", \"label\", \"confidence\", \"summary\"])\n  |> sort(columns: [\"_time\"], desc: true)\n  |> limit(n: 25)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {}
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "_time"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 180
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "state"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "label"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 230
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "confidence"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 110
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
       }
     }
   ]

@@ -1,0 +1,29 @@
+name: sensor_fault
+description: >
+  The CO2 sensor freezes mid-scenario and keeps reporting the same number. A real sensor always
+  jitters, so a perfectly flat line is a fault. VayuMitra must say "check the sensor" and must
+  NOT trigger ventilation actions from a broken reading.
+duration_min: 30
+photo: small_group.jpg
+
+initial: {co2_ppm: 560, temp_c: 25.5, rh_pct: 52, pm25: 18}
+
+phases:
+  - at_min: 0
+    label: Two people, window open, all sensors fine
+    set:
+      people: 2
+      talking: 0.2
+      window: true
+      outdoor: {temp_c: 26, rh_pct: 55, co2_ppm: 420, pm25: 20}
+  - at_min: 8
+    label: The CO2 sensor freezes
+    set: {faults: {co2: freeze}}
+
+expected:
+  alarm: false
+  events: [sensor_fault]
+  room_status: SENSOR_FAULT
+  required_actions: [advise_check_sensor]
+  forbidden_actions: [fan_on, advise_open_window, advise_close_window]
+  cause_keywords: [sensor, fault, frozen, check]

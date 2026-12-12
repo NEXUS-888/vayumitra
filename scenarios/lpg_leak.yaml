@@ -3,9 +3,9 @@ description: >
   The LPG hose behind the stove comes loose. Gas builds up with no flame and no smoke.
   The edge alarm must fire in under 1 second, lock the fan, and the AI only explains afterwards.
 duration_min: 30
-photo: kitchen_people.jpg
+photo: kitchen.jpg
 
-initial: {co2_ppm: 600, temp_c: 29, rh_pct: 58, pm25: 22}
+initial: {co2_ppm: 560, temp_c: 26, rh_pct: 55, pm25: 20}
 
 phases:
   - at_min: 0
@@ -14,7 +14,7 @@ phases:
       people: 2
       talking: 0.3
       window: false
-      outdoor: {temp_c: 30, rh_pct: 60, co2_ppm: 420, pm25: 35}
+      outdoor: {temp_c: 27, rh_pct: 60, co2_ppm: 420, pm25: 30}
   - at_min: 2
     label: The gas hose comes loose (5 L/min LPG, no flame)
     set: {gas_leak_lpm: 5.0}

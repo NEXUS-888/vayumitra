@@ -25,6 +25,7 @@ class Scenario:
         self.initial = data.get("initial", {})
         self.photo = data.get("photo")
         self.expected = data.get("expected", {})
+        self.test_assumptions = data.get("test_assumptions", {})   # used only by export_streams.py
         self.phases = sorted(data["phases"], key=lambda p: p["at_min"])
         for phase in self.phases:
             for key in _flatten(phase.get("set", {})):

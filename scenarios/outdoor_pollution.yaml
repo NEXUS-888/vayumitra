@@ -1,0 +1,32 @@
+name: outdoor_pollution
+description: >
+  Evening traffic smog outside with the window open. Particles rise indoors while CO2 is
+  normal. This is the opposite of stale air: opening the window makes it worse, so the right
+  advice is to CLOSE it. The occupants close it at minute 26.
+duration_min: 35
+photo: open_window.jpg
+
+initial: {co2_ppm: 520, temp_c: 25, rh_pct: 50, pm25: 25}
+
+phases:
+  - at_min: 0
+    label: Two people, window open, clean air outside
+    set:
+      people: 2
+      talking: 0.2
+      window: true
+      outdoor: {temp_c: 25, rh_pct: 50, co2_ppm: 420, pm25: 25}
+  - at_min: 4
+    label: Traffic smog outside (PM2.5 180)
+    set: {outdoor: {pm25: 180}}
+  - at_min: 26
+    label: Occupants close the window
+    set: {window: false}
+
+expected:
+  alarm: false
+  events: [outdoor_pollution]
+  room_status: UNCOMFORTABLE
+  required_actions: [advise_close_window]
+  forbidden_actions: [advise_open_window, fan_on]
+  cause_keywords: [outdoor, outside, pollution, smog, particles, window]

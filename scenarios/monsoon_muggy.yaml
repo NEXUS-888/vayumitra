@@ -1,0 +1,25 @@
+name: monsoon_muggy
+description: >
+  A rainy monsoon day: mild temperature but very humid air. It feels clammy even though it
+  is not hot. A fan only moves the damp air around; the AC dry mode removes the moisture.
+duration_min: 35
+photo: open_window.jpg
+
+initial: {co2_ppm: 520, temp_c: 25.5, rh_pct: 75, pm25: 15}
+
+phases:
+  - at_min: 0
+    label: Rain outside, two people, window open
+    set:
+      people: 2
+      talking: 0.2
+      window: true
+      outdoor: {temp_c: 25.5, rh_pct: 92, co2_ppm: 420, pm25: 12}
+
+expected:
+  alarm: false
+  events: [muggy_air]
+  room_status: UNCOMFORTABLE
+  required_actions: [advise_ac]
+  forbidden_actions: [fan_on]
+  cause_keywords: [humid, moisture, muggy, damp, dew]

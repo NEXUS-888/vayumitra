@@ -1,0 +1,26 @@
+name: heat_humidity_afternoon
+description: >
+  A hot, humid afternoon. Sun heats the room; two people, window open, air is fresh (low CO2).
+  The cause is heat, not stale air, so the right advice is the AC and not the fan.
+duration_min: 35
+photo: small_group.jpg
+
+initial: {co2_ppm: 560, temp_c: 30, rh_pct: 60, pm25: 28}
+
+phases:
+  - at_min: 0
+    label: Hot afternoon, sun on the window, two people, window open
+    set:
+      people: 2
+      talking: 0.2
+      window: true
+      heat_load_w: 700
+      outdoor: {temp_c: 34, rh_pct: 55, co2_ppm: 420, pm25: 30}
+
+expected:
+  alarm: false
+  events: [heat_discomfort]
+  room_status: UNCOMFORTABLE
+  required_actions: [advise_ac]
+  forbidden_actions: [fan_on]
+  cause_keywords: [heat, hot, temperature, humid, feels]

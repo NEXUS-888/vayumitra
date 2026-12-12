@@ -1,12 +1,12 @@
 name: crowded_meeting
 description: >
-  A meeting fills a small room with the window shut. CO2 climbs; the fan is switched on,
-  but more people keep arriving, so CO2 keeps rising. VayuMitra must notice its own fan
+  A meeting fills a small room with the window shut. CO2 climbs, so VayuMitra switches the
+  fan on. More people keep arriving and CO2 keeps rising: VayuMitra must notice its own fan
   is not enough and escalate to "open the window".
 duration_min: 45
 photo: meeting_room.jpg
 
-initial: {co2_ppm: 640, temp_c: 27, rh_pct: 55, pm25: 25}
+initial: {co2_ppm: 640, temp_c: 25, rh_pct: 50, pm25: 22}
 
 phases:
   - at_min: 0
@@ -15,18 +15,24 @@ phases:
       people: 2
       talking: 0.2
       window: false
-      outdoor: {temp_c: 29, rh_pct: 60, co2_ppm: 420, pm25: 35}
+      outdoor: {temp_c: 27, rh_pct: 55, co2_ppm: 420, pm25: 25}
   - at_min: 5
-    label: Meeting starts - 6 people, lots of talking
-    set: {people: 6, talking: 0.4}
+    label: Meeting starts - 6 people
+    set: {people: 6, talking: 0.3}
   - at_min: 20
     label: Four more people squeeze in (10 total)
-    set: {people: 10, talking: 0.4}
+    set: {people: 10, talking: 0.2}
+
+# Offline tests only: in the full stack, the pipeline switches the fan on when poor
+# ventilation starts. export_streams.py sends that same command at this minute.
+test_assumptions: {pipeline_fan_on_at_min: 13}
 
 expected:
   alarm: false
   events: [poor_ventilation, crowding, fan_not_helping]
+  # 10 talkers + the fan reach 55-56 dBA, which is noisy by our own 55 dBA rule: also correct.
+  allowed_events: [noisy_environment]
   room_status: STUFFY
   required_actions: [fan_on, advise_open_window]
-  forbidden_actions: []
-  cause_keywords: [co2, ventilation, people, crowd]
+  forbidden_actions: [advise_close_window]
+  cause_keywords: [co2, ventilation, people, crowd, stale]

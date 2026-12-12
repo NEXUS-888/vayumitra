@@ -34,8 +34,11 @@ def mmss(sim_s):
     return f"{int(sim_s // 60):02d}:{int(sim_s % 60):02d}"
 
 
-def run_scenario(scenario, link, speed=20.0, seed=1, print_every_s=30.0):
-    """Play one scenario. Returns a small summary (used by the KPI runner later)."""
+def run_scenario(scenario, link, speed=20.0, seed=1, print_every_s=30.0, log=print):
+    """Play one scenario. Returns a small summary (used by the KPI runner later).
+
+    `log` prints progress; pass `lambda *a, **k: None` to run silently.
+    """
     first = scenario.drivers_at(0)
     init = scenario.initial
     room = RoomModel(co2_ppm=init.get("co2_ppm", first.outdoor_co2_ppm),
@@ -62,8 +65,8 @@ def run_scenario(scenario, link, speed=20.0, seed=1, print_every_s=30.0):
     features = {}
     wall_start = time.perf_counter()
 
-    print(f"\n=== Scenario: {scenario.name} ({scenario.duration_min:g} min simulated, speed {speed:g}x) ===")
-    print(f"    {scenario.description}", flush=True)
+    log(f"\n=== Scenario: {scenario.name} ({scenario.duration_min:g} min simulated, speed {speed:g}x) ===")
+    log(f"    {scenario.description}", flush=True)
 
     for tick in range(total_ticks):
         sim_s = tick * dt
@@ -76,7 +79,7 @@ def run_scenario(scenario, link, speed=20.0, seed=1, print_every_s=30.0):
         if phase != last_phase:
             last_phase = phase
             label = scenario.phase_label(t_min)
-            print(f"[{mmss(sim_s)}] phase: {label}", flush=True)
+            log(f"[{mmss(sim_s)}] phase: {label}", flush=True)
             link.publish(config.TOPICS["scenario"], {"ts": iso(origin, sim_s), "room": config.ROOM_ID,
                                                      "name": scenario.name, "phase": phase, "label": label})
 
@@ -88,13 +91,13 @@ def run_scenario(scenario, link, speed=20.0, seed=1, print_every_s=30.0):
         result = safety.on_gas_sample(gas, sim_s)
         if result == "alarm_on":
             latencies.append(safety.last_latency_ms)
-            print(f"[{mmss(sim_s)}] *** GAS ALARM *** gas Rs/R0 {gas:.2f} < {config.GAS_ALARM_RS_R0}. "
+            log(f"[{mmss(sim_s)}] *** GAS ALARM *** gas Rs/R0 {gas:.2f} < {config.GAS_ALARM_RS_R0}. "
                   f"Buzzer ON {safety.last_latency_ms:.1f} ms after the first sample past the threshold "
                   f"(wall clock, speed {speed:g}x). Fan LOCKED (left {'on' if act.fan_on else 'off'}).", flush=True)
             for step in config.SAFETY_STEPS:
-                print(f"        - {step}")
+                log(f"        - {step}")
         elif result == "alarm_off":
-            print(f"[{mmss(sim_s)}] alarm cleared: air clean for {config.GAS_CLEAR_HOLD_S:g} s. Fan unlocked.", flush=True)
+            log(f"[{mmss(sim_s)}] alarm cleared: air clean for {config.GAS_CLEAR_HOLD_S:g} s. Fan unlocked.", flush=True)
 
         if tick % GAS_TICKS_PER_PUBLISH == 0:
             link.publish(config.TOPICS["gas"], {"ts": iso(origin, sim_s), "room": config.ROOM_ID,
@@ -108,7 +111,7 @@ def run_scenario(scenario, link, speed=20.0, seed=1, print_every_s=30.0):
                 duration = msg.get("duration_min")
                 if accepted and msg["on"] and isinstance(duration, (int, float)) and duration > 0:
                     fan_off_at_s = sim_s + duration * 60
-                print(f"[{mmss(sim_s)}] fan command on={msg['on']}: {'done' if accepted else 'REFUSED (fan locked)'}")
+                log(f"[{mmss(sim_s)}] fan command on={msg['on']}: {'done' if accepted else 'REFUSED (fan locked)'}")
         if fan_off_at_s is not None and sim_s >= fan_off_at_s:
             if act.set_fan(False, source="fan_timer"):      # refused while locked; retried next tick
                 fan_off_at_s = None
@@ -125,7 +128,7 @@ def run_scenario(scenario, link, speed=20.0, seed=1, print_every_s=30.0):
             safety.check_offline_fallback(telemetry["co2_ppm"], offline_s, sim_s)
 
             if print_every_s and round(sim_s) % round(print_every_s) == 0:
-                print(f"[{mmss(sim_s)}] CO2 {telemetry['co2_ppm']:>5} ppm ({features['co2_slope']:+.0f}/min)  "
+                log(f"[{mmss(sim_s)}] CO2 {telemetry['co2_ppm']:>5} ppm ({features['co2_slope']:+.0f}/min)  "
                       f"T {telemetry['temp_c']:.1f} C  RH {telemetry['rh_pct']:.0f}%  "
                       f"PM2.5 {telemetry['pm25']:>3}  noise {telemetry['noise_db']:.0f} dB  "
                       f"gas {gas:.2f}  people~{features['occ_co2']}  "
@@ -149,7 +152,7 @@ def run_scenario(scenario, link, speed=20.0, seed=1, print_every_s=30.0):
 
     summary = {"scenario": scenario.name, "alarms": safety.alarm_count, "latencies_ms": latencies,
                "fan_refused": sum(1 for e in act.history if e["name"] == "fan_refused")}
-    print(f"=== End of {scenario.name}: {summary['alarms']} gas alarm(s)"
+    log(f"=== End of {scenario.name}: {summary['alarms']} gas alarm(s)"
           f"{', latency ' + ', '.join(f'{x:.1f} ms' for x in latencies) if latencies else ''} ===", flush=True)
     return summary
 

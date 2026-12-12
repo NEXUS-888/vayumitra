@@ -34,6 +34,34 @@ def last_value(measurement, field, to_int=False, text=False):
     return q + ('  |> keep(columns: ["_value"])' if text else '  |> keep(columns: ["_time", "_value"])')
 
 
+# Event messages (one row per message: started / updated / ended)
+EVENTS_BASE = ('from(bucket: "room1")\n'
+               '  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n'
+               '  |> filter(fn: (r) => r._measurement == "events")\n'
+               '  |> filter(fn: (r) => r._field == "id" or r._field == "state" or r._field == "label" '
+               'or r._field == "summary" or r._field == "severity" or r._field == "confidence")\n'
+               '  |> pivot(rowKey: ["_time"], columnKey: ["_field"], valueColumn: "_value")\n'
+               '  |> group()\n')
+
+
+def event_bands(name, color, hazards):
+    """Grafana annotation: a shaded band on every chart from event start to end."""
+    sev = '== "critical"' if hazards else '!= "critical"'
+    query = ('import "join"\n'
+             f'base = {EVENTS_BASE}  |> filter(fn: (r) => r.severity {sev})\n'
+             'starts = base |> filter(fn: (r) => r.state == "started") |> keep(columns: ["_time", "id", "label", "summary"])\n'
+             'ends = base |> filter(fn: (r) => r.state == "ended") |> map(fn: (r) => ({id: r.id, timeEnd: r._time}))\n'
+             'join.left(left: starts, right: ends, on: (l, r) => l.id == r.id,\n'
+             '  as: (l, r) => ({_time: l._time, timeEnd: if exists r.timeEnd then r.timeEnd else now(),\n'
+             '                  text: l.label + ": " + l.summary, tags: l.label}))')
+    return {"name": name, "datasource": DS, "enable": True, "iconColor": color,
+            "target": {"refId": "Anno", "query": query},
+            "mappings": {"time": {"source": "field", "value": "_time"},
+                         "timeEnd": {"source": "field", "value": "timeEnd"},
+                         "text": {"source": "field", "value": "text"},
+                         "tags": {"source": "field", "value": "tags"}}}
+
+
 def target(ref, query):
     return {"refId": ref, "datasource": DS, "query": query}
 
@@ -167,6 +195,16 @@ def build():
                  "legend": {"showLegend": False}},
         custom={"fillOpacity": 80, "lineWidth": 0}))
 
+    # ---- Row 5: event log ----
+    panels.append(panel(
+        "table", "Recent events (from the correlation engine)", (0, 26, 24, 8),
+        [target("A", EVENTS_BASE + '  |> keep(columns: ["_time", "state", "label", "confidence", "summary"])\n'
+                '  |> sort(columns: ["_time"], desc: true)\n  |> limit(n: 25)')],
+        options={"showHeader": True, "cellHeight": "sm"},
+        overrides=[{"matcher": {"id": "byName", "options": n}, "properties": [{"id": "custom.width", "value": w}]}
+                   for n, w in (("_time", 180), ("state", 90), ("label", 230), ("confidence", 110))],
+        description="started / updated / ended events. Rules: node-red/lib/rules.js"))
+
     return {
         "uid": "vayumitra-room1",
         "title": "VayuMitra Room 1",
@@ -180,7 +218,8 @@ def build():
         "refresh": "5s",
         "time": {"from": "now-30m", "to": "now"},
         "timepicker": {"refresh_intervals": ["5s", "10s", "30s", "1m"]},
-        "annotations": {"list": []},
+        "annotations": {"list": [event_bands("Hazards", "red", hazards=True),
+                                 event_bands("Events", "orange", hazards=False)]},
         "templating": {"list": []},
         "panels": panels,
     }

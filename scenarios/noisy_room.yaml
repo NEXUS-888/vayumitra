@@ -1,0 +1,31 @@
+name: noisy_room
+description: >
+  Three people having a loud discussion for 20 minutes. Air is fine, but sustained noise
+  above 55 dBA is a comfort problem the problem statement names.
+duration_min: 35
+photo: small_group.jpg
+
+initial: {co2_ppm: 520, temp_c: 25.5, rh_pct: 52, pm25: 18}
+
+phases:
+  - at_min: 0
+    label: Three people, quiet, window open
+    set:
+      people: 3
+      talking: 0.1
+      window: true
+      outdoor: {temp_c: 26, rh_pct: 55, co2_ppm: 420, pm25: 20}
+  - at_min: 3
+    label: Loud discussion starts
+    set: {talking: 0.6, speech_db: 66}
+  - at_min: 23
+    label: Discussion ends
+    set: {talking: 0.1, speech_db: 52}
+
+expected:
+  alarm: false
+  events: [noisy_environment]
+  room_status: UNCOMFORTABLE
+  required_actions: []
+  forbidden_actions: [fan_on, advise_ac]
+  cause_keywords: [noise, loud, quiet, db]

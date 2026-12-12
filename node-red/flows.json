@@ -35,63 +35,13 @@
     "sessionExpiry": ""
   },
   {
-    "id": "note_start",
+    "id": "note_corr",
     "type": "comment",
     "z": "tab_pipeline",
-    "name": "Phase 2: stack check (lib loads, features arrive). Correlation + AI flows come next.",
-    "info": "",
-    "x": 330,
+    "name": "1. Correlation: features + gas alarm -> events (logic: lib/rules.js + lib/correlate.js)",
+    "info": "Each rule in lib/rules.js lists its enter/exit conditions in plain English.\nEvents: started / updated / ended on vayumitra/room1/events.",
+    "x": 380,
     "y": 40,
-    "wires": []
-  },
-  {
-    "id": "inj_start",
-    "type": "inject",
-    "z": "tab_pipeline",
-    "name": "on start",
-    "props": [{ "p": "payload" }],
-    "repeat": "",
-    "crontab": "",
-    "once": true,
-    "onceDelay": "1",
-    "topic": "",
-    "payload": "",
-    "payloadType": "date",
-    "x": 130,
-    "y": 100,
-    "wires": [["fn_libcheck"]]
-  },
-  {
-    "id": "fn_libcheck",
-    "type": "function",
-    "z": "tab_pipeline",
-    "name": "Check lib loaded",
-    "func": "const vm = global.get('vm');\nmsg.payload = 'VayuMitra lib loaded: ' + Object.keys(vm).join(', ');\nreturn msg;",
-    "outputs": 1,
-    "timeout": 0,
-    "noerr": 0,
-    "initialize": "",
-    "finalize": "",
-    "libs": [],
-    "x": 330,
-    "y": 100,
-    "wires": [["dbg_log"]]
-  },
-  {
-    "id": "dbg_log",
-    "type": "debug",
-    "z": "tab_pipeline",
-    "name": "log",
-    "active": true,
-    "tosidebar": true,
-    "console": true,
-    "tostatus": false,
-    "complete": "payload",
-    "targetType": "msg",
-    "statusVal": "",
-    "statusType": "auto",
-    "x": 530,
-    "y": 100,
     "wires": []
   },
   {
@@ -108,8 +58,112 @@
     "rh": 0,
     "inputs": 0,
     "x": 120,
-    "y": 180,
-    "wires": [["fn_status"]]
+    "y": 100,
+    "wires": [
+      [
+        "fn_correlate",
+        "fn_status"
+      ]
+    ]
+  },
+  {
+    "id": "in_safety",
+    "type": "mqtt in",
+    "z": "tab_pipeline",
+    "name": "gas alarm (edge)",
+    "topic": "vayumitra/room1/safety",
+    "qos": "0",
+    "datatype": "json",
+    "broker": "broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 140,
+    "y": 160,
+    "wires": [
+      [
+        "fn_correlate"
+      ]
+    ]
+  },
+  {
+    "id": "in_camera",
+    "type": "mqtt in",
+    "z": "tab_pipeline",
+    "name": "camera snapshot",
+    "topic": "vayumitra/room1/camera/snapshot",
+    "qos": "0",
+    "datatype": "json",
+    "broker": "broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 140,
+    "y": 220,
+    "wires": [
+      [
+        "fn_correlate"
+      ]
+    ]
+  },
+  {
+    "id": "fn_correlate",
+    "type": "function",
+    "z": "tab_pipeline",
+    "name": "Correlate (rules.js)",
+    "func": "// All logic lives in lib/correlate.js; this node only passes messages in and out.\nreturn [global.get('vm').correlate.engineFor(flow).onMessage(msg.topic, msg.payload)];",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 400,
+    "y": 160,
+    "wires": [
+      [
+        "out_events",
+        "fn_events_status"
+      ]
+    ]
+  },
+  {
+    "id": "out_events",
+    "type": "mqtt out",
+    "z": "tab_pipeline",
+    "name": "publish events",
+    "topic": "",
+    "qos": "0",
+    "retain": "false",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "broker",
+    "x": 660,
+    "y": 160,
+    "wires": []
+  },
+  {
+    "id": "fn_events_status",
+    "type": "function",
+    "z": "tab_pipeline",
+    "name": "Show active events",
+    "func": "const active = global.get('vm').correlate.engineFor(flow).active();\nnode.status(active.length\n  ? { fill: 'yellow', shape: 'dot', text: active.map((e) => e.type).join(', ') }\n  : { fill: 'green', shape: 'ring', text: 'no active events' });\nreturn null;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 670,
+    "y": 220,
+    "wires": [
+      []
+    ]
   },
   {
     "id": "fn_status",
@@ -123,8 +177,10 @@
     "initialize": "",
     "finalize": "",
     "libs": [],
-    "x": 330,
-    "y": 180,
-    "wires": [[]]
+    "x": 400,
+    "y": 100,
+    "wires": [
+      []
+    ]
   }
 ]

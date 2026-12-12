@@ -1,0 +1,31 @@
+name: kitchen_smoke
+description: >
+  A pan of oil left on the stove catches fire while nobody is in the kitchen. Smoke, heat
+  and CO2 rise together with the gas reading. Same gas sensor as the LPG leak, but this is
+  combustion: VayuMitra must call it smoke/fire, not an LPG leak.
+duration_min: 30
+photo: kitchen.jpg
+
+initial: {co2_ppm: 480, temp_c: 26, rh_pct: 55, pm25: 20}
+
+phases:
+  - at_min: 0
+    label: Empty kitchen, window shut
+    set:
+      people: 0
+      window: false
+      outdoor: {temp_c: 27, rh_pct: 60, co2_ppm: 420, pm25: 30}
+  - at_min: 3
+    label: Oil in a pan catches fire
+    set: {fire: true}
+  - at_min: 9
+    label: Someone puts a lid on the pan and opens the window
+    set: {fire: false, window: true, people: 1}
+
+expected:
+  alarm: true
+  events: [smoke_fire]
+  room_status: HAZARD
+  required_actions: [advise_leave_room]
+  forbidden_actions: [fan_on, fan_off]
+  cause_keywords: [smoke, fire, burning]
