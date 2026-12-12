@@ -1,0 +1,32 @@
+name: crowded_meeting
+description: >
+  A meeting fills a small room with the window shut. CO2 climbs; the fan is switched on,
+  but more people keep arriving, so CO2 keeps rising. VayuMitra must notice its own fan
+  is not enough and escalate to "open the window".
+duration_min: 45
+photo: meeting_room.jpg
+
+initial: {co2_ppm: 640, temp_c: 27, rh_pct: 55, pm25: 25}
+
+phases:
+  - at_min: 0
+    label: Two people working, window shut
+    set:
+      people: 2
+      talking: 0.2
+      window: false
+      outdoor: {temp_c: 29, rh_pct: 60, co2_ppm: 420, pm25: 35}
+  - at_min: 5
+    label: Meeting starts - 6 people, lots of talking
+    set: {people: 6, talking: 0.4}
+  - at_min: 20
+    label: Four more people squeeze in (10 total)
+    set: {people: 10, talking: 0.4}
+
+expected:
+  alarm: false
+  events: [poor_ventilation, crowding, fan_not_helping]
+  room_status: STUFFY
+  required_actions: [fan_on, advise_open_window]
+  forbidden_actions: []
+  cause_keywords: [co2, ventilation, people, crowd]

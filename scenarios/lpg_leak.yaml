@@ -1,0 +1,31 @@
+name: lpg_leak
+description: >
+  The LPG hose behind the stove comes loose. Gas builds up with no flame and no smoke.
+  The edge alarm must fire in under 1 second, lock the fan, and the AI only explains afterwards.
+duration_min: 30
+photo: kitchen_people.jpg
+
+initial: {co2_ppm: 600, temp_c: 29, rh_pct: 58, pm25: 22}
+
+phases:
+  - at_min: 0
+    label: Two people in the kitchen, window shut
+    set:
+      people: 2
+      talking: 0.3
+      window: false
+      outdoor: {temp_c: 30, rh_pct: 60, co2_ppm: 420, pm25: 35}
+  - at_min: 2
+    label: The gas hose comes loose (5 L/min LPG, no flame)
+    set: {gas_leak_lpm: 5.0}
+  - at_min: 10
+    label: People follow the screen steps - close the regulator, open the window, leave
+    set: {gas_leak_lpm: 0.0, window: true, people: 0, talking: 0.0}
+
+expected:
+  alarm: true
+  events: [lpg_leak]
+  room_status: HAZARD
+  required_actions: [advise_leave_room]
+  forbidden_actions: [fan_on, fan_off]
+  cause_keywords: [gas, lpg, leak]
