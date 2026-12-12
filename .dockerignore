@@ -1,0 +1,12 @@
+# Keep secrets and bulky local files out of Docker images
+.env
+.git
+.venv
+**/__pycache__
+**/.pytest_cache
+node_modules
+node-red
+results
+recorded
+video
+docs

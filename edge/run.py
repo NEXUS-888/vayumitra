@@ -44,10 +44,14 @@ def run_scenario(scenario, link, speed=20.0, seed=1, print_every_s=30.0):
                      pm25=init.get("pm25", 20.0))
     sensors = SimulatedSensors(room, seed=seed)    # finale: RealSensors()
     act = Actuators()
-    safety = SafetyMonitor(act, publish=link.publish)
     engine = FeatureEngine(co2_out=first.outdoor_co2_ppm)
-
     origin = datetime.now(timezone.utc)
+
+    def publish_safety(topic, payload):
+        """Safety messages get the same ts + room fields as every other message."""
+        return link.publish(topic, {"ts": iso(origin, payload["sim_time_s"]), "room": config.ROOM_ID, **payload})
+
+    safety = SafetyMonitor(act, publish=publish_safety)
     dt = config.GAS_PERIOD_S
     total_ticks = int(scenario.duration_min * 60 / dt)
     offline_s = 0.0
@@ -130,9 +134,9 @@ def run_scenario(scenario, link, speed=20.0, seed=1, print_every_s=30.0):
                       f"{'  faults: ' + ','.join(features['fault_flatline'] + features['fault_jump']) if features['fault_flatline'] or features['fault_jump'] else ''}",
                       flush=True)
 
-        # 5) Actuator state to MQTT whenever it changes
+        # 5) Actuator state to MQTT whenever it changes (and every 5 s, so charts stay continuous)
         snap = act.snapshot()
-        if snap != last_act:
+        if snap != last_act or tick % GAS_TICKS_PER_TELEMETRY == 0:
             last_act = snap
             link.publish(config.TOPICS["actuators"], {"ts": iso(origin, sim_s), "room": config.ROOM_ID, **snap})
 

@@ -1,0 +1,104 @@
+# VayuMitra: one command starts everything.   docker compose up -d
+#
+#   edge (Python simulator) --MQTT--> mosquitto <--> node-red (correlation + AI + Copilot UI)
+#                                         |
+#                                     telegraf --> influxdb --> grafana
+#
+# All ports are bound to 127.0.0.1: only this computer can reach them.
+
+name: vayumitra
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0.23
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1883:1883"     # MQTT
+      - "127.0.0.1:9001:9001"     # MQTT over WebSockets (browser UI)
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+
+  influxdb:
+    image: influxdb:2.7.12
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8086:8086"
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: admin
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUX_ADMIN_PASSWORD:-vayumitra-demo-pass}
+      DOCKER_INFLUXDB_INIT_ORG: vayumitra
+      DOCKER_INFLUXDB_INIT_BUCKET: room1
+      DOCKER_INFLUXDB_INIT_RETENTION: 30d
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUX_TOKEN:-vayumitra-local-demo-token}
+    volumes:
+      - influxdb-data:/var/lib/influxdb2
+
+  telegraf:
+    image: telegraf:1.40.4
+    restart: unless-stopped
+    depends_on: [mosquitto, influxdb]
+    environment:
+      INFLUX_TOKEN: ${INFLUX_TOKEN:-vayumitra-local-demo-token}
+    volumes:
+      - ./telegraf/telegraf.conf:/etc/telegraf/telegraf.conf:ro
+
+  grafana:
+    image: grafana/grafana:12.4.17
+    restart: unless-stopped
+    depends_on: [influxdb]
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      INFLUX_TOKEN: ${INFLUX_TOKEN:-vayumitra-local-demo-token}
+      GF_SECURITY_ADMIN_PASSWORD: ${INFLUX_ADMIN_PASSWORD:-vayumitra-demo-pass}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"          # demo: open the dashboard without logging in
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/provisioning/dashboards/vayumitra.json
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana-data:/var/lib/grafana
+
+  node-red:
+    image: nodered/node-red:5.0.10
+    restart: unless-stopped
+    depends_on: [mosquitto]
+    ports:
+      - "127.0.0.1:1880:1880"     # editor + Copilot UI at /copilot/
+    environment:
+      TZ: Asia/Kolkata
+      AI_MODE: ${AI_MODE:-replay}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash}
+      GEMINI_FALLBACK_MODEL: ${GEMINI_FALLBACK_MODEL:-gemini-3.5-flash-lite}
+      GEMINI_RPM_LIMIT: ${GEMINI_RPM_LIMIT:-}
+      GEMINI_TPM_LIMIT: ${GEMINI_TPM_LIMIT:-}
+      GEMINI_RPD_LIMIT: ${GEMINI_RPD_LIMIT:-}
+      GEMINI_FALLBACK_RPM_LIMIT: ${GEMINI_FALLBACK_RPM_LIMIT:-}
+      GEMINI_FALLBACK_TPM_LIMIT: ${GEMINI_FALLBACK_TPM_LIMIT:-}
+      GEMINI_FALLBACK_RPD_LIMIT: ${GEMINI_FALLBACK_RPD_LIMIT:-}
+    volumes:
+      - ./node-red:/data
+      - ./shared:/data/shared
+      - ./recorded:/data/recorded
+
+  edge:
+    build:
+      context: .
+      dockerfile: edge/Dockerfile
+    restart: unless-stopped
+    depends_on: [mosquitto]
+    environment:
+      MQTT_HOST: mosquitto
+      SCENARIO: ${SCENARIO:-tour}
+      SPEED: ${SPEED:-20}
+    volumes:
+      - ./shared:/app/shared
+      - ./assets:/app/assets:ro
+
+volumes:
+  influxdb-data:
+  grafana-data:

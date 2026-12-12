@@ -1,0 +1,15 @@
+# InfluxDB 2 data source (Flux). The token comes from .env via docker-compose.
+apiVersion: 1
+datasources:
+  - name: InfluxDB
+    uid: influxdb
+    type: influxdb
+    access: proxy
+    url: http://influxdb:8086
+    isDefault: true
+    jsonData:
+      version: Flux
+      organization: vayumitra
+      defaultBucket: room1
+    secureJsonData:
+      token: $INFLUX_TOKEN

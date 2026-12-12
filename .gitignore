@@ -24,3 +24,10 @@ shared/snapshots/*
 Thumbs.db
 .vscode/
 .idea/
+
+# Node-RED creates its own library folder inside lib/
+node-red/lib/flows/
+node-red/.sessions.json
+# Docker creates these as mount points for ./shared and ./recorded
+node-red/shared/
+node-red/recorded/

@@ -1,0 +1,5 @@
+// Everything Node-RED function nodes can use, via  global.get('vm').<module>
+// Each module is a normal JS file with its own unit tests in tests/js/.
+module.exports = {
+  topics: require('./topics'),
+};

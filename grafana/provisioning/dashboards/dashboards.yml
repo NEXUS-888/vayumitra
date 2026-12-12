@@ -1,0 +1,10 @@
+# Load every dashboard JSON in this folder into Grafana.
+apiVersion: 1
+providers:
+  - name: vayumitra
+    folder: ""
+    type: file
+    allowUiUpdates: true
+    updateIntervalSeconds: 10
+    options:
+      path: /etc/grafana/provisioning/dashboards
