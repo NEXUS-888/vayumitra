@@ -1,0 +1,7 @@
+# Docker containers on Windows need LF line endings in config and shell files.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pptx binary
+*.pdf binary

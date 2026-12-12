@@ -1,0 +1,26 @@
+# Secrets: never commit the real key
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Node / Node-RED runtime files
+node_modules/
+node-red/.config*
+node-red/.flows*backup
+node-red/.flows_cred*
+node-red/flows_cred.json
+node-red/quota.json
+
+# Blurred snapshots are generated at runtime
+shared/snapshots/*
+!shared/snapshots/.gitkeep
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
