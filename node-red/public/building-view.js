@@ -11,8 +11,8 @@ const num = (x, d = 0) => (typeof x === 'number' && Number.isFinite(x)
 const clock = (ts) => (ts ? new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '');
 
 const STATUS_WORD = { GOOD: 'Good', STUFFY: 'Stuffy', UNCOMFORTABLE: 'Uncomfortable', HAZARD: 'Hazard',
-  SENSOR_FAULT: 'Sensor fault', WAITING: 'Listening', OFFLINE: 'Offline' };
-const RANK = { HAZARD: 5, OFFLINE: 4.5, SENSOR_FAULT: 4, UNCOMFORTABLE: 3, STUFFY: 2, WAITING: 1, GOOD: 0 };
+  SENSOR_FAULT: 'Sensor fault', WAITING: 'Listening', OFFLINE: 'Offline', CLEAR: 'All clear' };
+const RANK = { HAZARD: 5, OFFLINE: 4.5, SENSOR_FAULT: 4, UNCOMFORTABLE: 3, STUFFY: 2, WAITING: 1, GOOD: 0, CLEAR: 0 };
 
 const rooms = new Map();   // id -> room card state
 const OFFLINE_AFTER_MS = 60000;   // no readings for a minute = the device is probably off
@@ -31,7 +31,9 @@ function room(id) {
 // ---------------- render ----------------
 const silentFor = (r) => Date.now() - (r.seenAt || pageOpened);
 // a gas alarm always shows first; then a device that stopped sending readings
-const statusOf = (r) => (r.alarm ? 'HAZARD' : silentFor(r) > OFFLINE_AFTER_MS ? 'OFFLINE' : r.status);
+// No AI answer yet but readings arrive and the rules found nothing wrong: that is good news, say so
+const statusOf = (r) => (r.alarm ? 'HAZARD' : silentFor(r) > OFFLINE_AFTER_MS ? 'OFFLINE'
+  : r.status === 'WAITING' && r.seenAt && !r.events.size ? 'CLEAR' : r.status);
 
 function card(r) {
   const st = statusOf(r);
@@ -44,7 +46,8 @@ function card(r) {
     + `<div class="b-status">${esc(STATUS_WORD[st] || st)}</div>`
     + `<p class="b-headline">${esc(r.alarm ? 'Gas alarm on the device: leave the room'
       : st === 'OFFLINE' ? `No readings for ${Math.round(silentFor(r) / 60000)} min: check the device and its network`
-        : r.headline || 'No AI answer yet for this story')}</p>`
+        : st === 'CLEAR' ? 'The rules see no problem. The AI is asked only when something changes.'
+          : r.headline || 'Something changed: waiting for the checked AI answer')}</p>`
     + '<dl class="b-nums">'
     + `<div><dt>CO₂</dt><dd>${num(t.co2_ppm)}<small> ppm</small></dd></div>`
     + `<div><dt>Temp</dt><dd>${num(t.temp_c, 1)}<small> °C</small></dd></div>`
@@ -61,7 +64,7 @@ function render() {
   $('grid').innerHTML = list.map(card).join('') || '<p class="muted">No rooms yet. Start an edge device (docker compose up -d).</p>';
   const counts = {};
   for (const r of list) counts[statusOf(r)] = (counts[statusOf(r)] || 0) + 1;
-  const parts = ['HAZARD', 'SENSOR_FAULT', 'UNCOMFORTABLE', 'STUFFY', 'GOOD', 'WAITING']
+  const parts = ['HAZARD', 'OFFLINE', 'SENSOR_FAULT', 'UNCOMFORTABLE', 'STUFFY', 'GOOD', 'CLEAR', 'WAITING']
     .filter((s) => counts[s]).map((s) => `<span class="b-pill" data-status="${s}">${counts[s]} ${STATUS_WORD[s].toLowerCase()}</span>`);
   $('count').innerHTML = list.length ? `<b>${list.length} room${list.length === 1 ? '' : 's'}</b> ${parts.join(' ')}` : 'Waiting for the rooms to report…';
   const lead = list.find((r) => r.act);

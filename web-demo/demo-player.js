@@ -97,16 +97,16 @@
     const css = document.createElement('style');
     css.textContent = `
       body { padding-bottom: 92px; }
-      .dp-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--ink); color: var(--paper);
+      .dp-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: #1d2a2c; color: #f6f3ec;
         display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 20px; font-size: .88rem; }
       .dp-bar b { color: #8fd3c8; }
       .dp-bar .dp-act { flex: 1 1 260px; font-weight: 600; }
       .dp-bar button { font: inherit; font-size: .8rem; border: 1px solid rgb(255 255 255 / .35); background: transparent; color: inherit;
         border-radius: 999px; padding: 3px 11px; cursor: pointer; }
-      .dp-bar button[aria-pressed="true"] { background: var(--paper); color: var(--ink); }
+      .dp-bar button[aria-pressed="true"] { background: #f6f3ec; color: #1d2a2c; }
       .dp-bar a { color: #8fd3c8; }
       .dp-group { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
-      .dp-toast { position: fixed; left: 50%; bottom: 104px; transform: translateX(-50%); z-index: 21; background: var(--ink); color: var(--paper);
+      .dp-toast { position: fixed; left: 50%; bottom: 104px; transform: translateX(-50%); z-index: 21; background: #1d2a2c; color: #f6f3ec;
         padding: 10px 16px; border-radius: 10px; max-width: min(520px, 92vw); font-size: .9rem; }
       @media (max-width: 720px) { body { padding-bottom: 150px; } .dp-bar { padding: 10px 16px; } }`;
     document.head.appendChild(css);

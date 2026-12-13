@@ -26,7 +26,7 @@ const QUESTIONS = {
   sensor_fault: ['Can I trust the CO2 reading?'],
   clogged_fan: ["Why didn't the fan clear the air?"],
 };
-const STATUS_WORD = { GOOD: 'Good', STUFFY: 'Stuffy', UNCOMFORTABLE: 'Uncomfortable', HAZARD: 'Hazard', SENSOR_FAULT: 'Sensor fault' };
+const STATUS_WORD = { CLEAR: 'All clear', GOOD: 'Good', STUFFY: 'Stuffy', UNCOMFORTABLE: 'Uncomfortable', HAZARD: 'Hazard', SENSOR_FAULT: 'Sensor fault' };
 const ACTION_TEXT = {
   fan_on: (a) => `Exhaust fan ON for ${a.duration_min} min`,
   fan_off: () => 'Exhaust fan OFF',
@@ -198,6 +198,20 @@ function renderAudit() {
   }
 }
 
+// Before the first AI answer of a story: if the rules see no active problem, say "All clear"
+// (the AI is only asked when something changes, so a calm room may never need it).
+function calmCheck() {
+  const band = $('status');
+  if (!['WAITING', 'CLEAR'].includes(band.dataset.status) || state.alarm) return;
+  const last = new Map();
+  for (const e of state.events) last.set(e.type, e.state);
+  const active = [...last.values()].filter((s) => s !== 'ended').length;
+  band.dataset.status = active ? 'WAITING' : 'CLEAR';
+  $('status-word').textContent = active ? 'Checking' : 'All clear';
+  $('headline').textContent = active ? 'Something changed: the AI answer is on its way'
+    : 'The rules see no problem right now';
+}
+
 // Gas alarm: the status band turns to Hazard at once, before any AI answer
 function showHazard() {
   $('status').dataset.status = 'HAZARD';
@@ -256,7 +270,7 @@ const handlers = {
       resetForScenario(m.scenario, 'Listening to the room');
       $('scenario').textContent = `${roomName()} · scenario: ${m.scenario.replace(/_/g, ' ')} (simulated)`;
     }
-    state.feat = m; state.simNowS = Date.parse(m.ts) / 1000; renderTiles(); renderLedger(); renderAudit();
+    state.feat = m; state.simNowS = Date.parse(m.ts) / 1000; renderTiles(); renderLedger(); renderAudit(); calmCheck();
   },
   gas: (m) => {
     state.gas = m.gas_rs_r0; state.alarm = m.alarm; renderTiles();
@@ -276,7 +290,7 @@ const handlers = {
   events: (m) => {
     // Old events closed because a new scenario started are bookkeeping, not news for the user
     if (m.reason === 'scenario changed' || (m.scenario && state.scenario && m.scenario !== state.scenario)) return;
-    state.events.push(m); renderTimeline();
+    state.events.push(m); renderTimeline(); calmCheck();
   },
   'ai/decision': (m) => {
     state.lastDecision = m;
