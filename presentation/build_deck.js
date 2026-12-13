@@ -9,7 +9,7 @@ const ROOT = path.join(__dirname, '..');
 const K = JSON.parse(fs.readFileSync(path.join(ROOT, 'results', 'kpi.json'), 'utf8'));
 const SHOTS = path.join(ROOT, 'results', 'screenshots');
 const OUT = path.join(__dirname, 'VayuMitra_Round2.pptx');
-const REPO = process.env.REPO_URL || 'github.com/OWNER/vayumitra';
+const REPO = process.env.REPO_URL || 'github.com/NEXUS-888/vayumitra';
 
 const COL = {
   ink: '1D2A2C', teal: '1F6F6A', tealPale: 'E8F2F0', amber: 'B7791F', red: 'B42318', green: '2F7D4F',

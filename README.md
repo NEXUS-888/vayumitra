@@ -5,7 +5,7 @@
 > Fixed rules only where lives are at stake. The AI decides the rest, and every answer is checked.
 > **And every action is a promise: VayuMitra keeps its promises, and tells you when it can't.**
 
-![tests](https://github.com/OWNER/vayumitra/actions/workflows/tests.yml/badge.svg)
+![tests](https://github.com/NEXUS-888/vayumitra/actions/workflows/tests.yml/badge.svg)
 ![stack](https://img.shields.io/badge/stack-MQTT%20%C2%B7%20Node--RED%20%C2%B7%20InfluxDB%20%C2%B7%20Grafana-1f6f6a)
 ![ai](https://img.shields.io/badge/GenAI-Gemini%20Flash%20(free%20tier)-1f6f6a)
 ![data](https://img.shields.io/badge/sensors-simulated%20(physics%20model)-b7791f)
@@ -141,7 +141,7 @@ phone over Wi-Fi would need HTTPS (roadmap). A phone-sized browser window shows 
 **Or by hand:**
 
 ```bash
-git clone https://github.com/OWNER/vayumitra.git && cd vayumitra
+git clone https://github.com/NEXUS-888/vayumitra.git && cd vayumitra
 cp .env.example .env          # works as-is in replay mode; add a Gemini key for live mode
 docker compose up -d
 ```
