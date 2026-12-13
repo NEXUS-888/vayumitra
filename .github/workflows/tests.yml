@@ -18,4 +18,4 @@ jobs:
           pip install -r edge/requirements.txt
           python -m pytest -q
       - name: JavaScript tests
-        run: node --test tests/js/
+        run: node --test "tests/js/**/*.test.js"
