@@ -9,6 +9,7 @@ import math
 from collections import deque
 
 from edge import config
+from edge.air_audit import CLEAN_GAS_RS_R0 as AUDIT_CLEAN_GAS, PM25_RISING as AUDIT_PM25_RISING, AirAudit
 
 
 # ---------- Comfort formulas ----------
@@ -157,6 +158,7 @@ class FeatureEngine:
         self.prev = {}
         self.ach_history = deque(maxlen=config.WINDOW_2MIN)
         self.last_occ = None
+        self.audit = AirAudit(co2_out=co2_out)   # measures the real fan from CO2 decay
 
     def update(self, telemetry, fan_on):
         for key, buf in self.buf.items():
@@ -171,7 +173,8 @@ class FeatureEngine:
 
         n1, n5 = config.WINDOW_1MIN, config.WINDOW_5MIN
         window_open = bool(telemetry.get("window_open", False))
-        ach = air_changes_per_hour(window_open, fan_on)
+        # Ventilation assumed now: rated fan until the Air Audit has measured the real one
+        ach = self.audit.ach_for(window_open, fan_on)
         temp, rh = telemetry["temp_c"], telemetry["rh_pct"]
         co2_avg1, co2_slope = avg("co2_ppm", n1), slope("co2_ppm")
         # Occupancy uses a shorter 2-min slope so it reacts quickly when people come and go
@@ -208,7 +211,8 @@ class FeatureEngine:
             "noise_avg5": round(avg("noise_db", n5), 1),
             "window_open": window_open,
             "fan_on": fan_on,
-            "ach": ach,
+            "ach": round(ach, 2),
+            "fan_ach": round(self.audit.fan_ach, 2),
         }
 
         out["fault_flatline"] = [SHORT[k] for k in SHORT
@@ -219,4 +223,18 @@ class FeatureEngine:
             out[f"{short}_z"] = round(self.baselines[key].update(telemetry[key]), 2)
 
         self.prev = {k: telemetry[k] for k in SHORT}
+
+        # Air Audit: in an empty room, the CO2 decay measures the real ventilation
+        new = self.audit.update(telemetry["co2_ppm"], voice_empty=out["occ_voice"] == "empty",
+                                window_open=window_open, fan_on=fan_on,
+                                co2_healthy="co2" not in out["fault_flatline"] + out["fault_jump"],
+                                other_co2_source=(out["gas_avg1"] < AUDIT_CLEAN_GAS
+                                                  or out["pm25_slope"] > AUDIT_PM25_RISING))
+        last = self.audit.last or {}
+        out["audit_running"] = self.audit.in_progress
+        out["audit_new"] = new is not None
+        out["audit_ach_measured"] = last.get("ach_measured")
+        out["audit_ach_assumed"] = last.get("ach_assumed")
+        out["audit_fan_pct"] = last.get("fan_pct")
+        out["audit_precision_pct"] = last.get("precision_pct")
         return out

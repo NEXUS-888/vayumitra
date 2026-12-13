@@ -113,5 +113,10 @@
     "name": "fan_on on a normal day with no event that needs it",
     "state": "none",
     "response": "{\"room_status\": \"GOOD\", \"headline\": \"The air is fine\", \"explanation\": \"Everything is comfortable right now.\", \"photo_observations\": {\"people_count\": null, \"window_open\": null}, \"actions\": [{\"type\": \"fan_on\", \"duration_min\": 10, \"reason\": \"Just in case\"}], \"confidence\": \"high\"}"
+  },
+  {
+    "name": "blames the fan with no Air Audit measurement (advise_service_fan on a guess)",
+    "state": "calm",
+    "response": "{\"room_status\": \"STUFFY\", \"headline\": \"Stale air: CO2 at 1,380 ppm and rising\", \"explanation\": \"CO2 is 1,380 ppm and rising 21 ppm/min with about 4 people and the window shut. The fan must be broken.\", \"photo_observations\": {\"people_count\": 4, \"window_open\": false}, \"actions\": [{\"type\": \"advise_service_fan\", \"reason\": \"The fan must be clogged\"}], \"confidence\": \"high\"}"
   }
 ]

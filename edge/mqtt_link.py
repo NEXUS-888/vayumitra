@@ -10,6 +10,8 @@ import queue
 
 import paho.mqtt.client as mqtt
 
+from edge import config
+
 
 class MqttLink:
     def __init__(self, host="localhost", port=1883, subscribe=(), client_id="vayumitra-edge"):
@@ -39,7 +41,8 @@ class MqttLink:
         if not self.online:
             return False
         try:
-            info = self.client.publish(topic, json.dumps(payload), qos=0)
+            info = self.client.publish(topic, json.dumps(payload), qos=0,
+                                       retain=topic in config.RETAINED_TOPICS)
             return info.rc == mqtt.MQTT_ERR_SUCCESS
         except Exception:
             return False

@@ -45,6 +45,8 @@ const T = {
   noiseHigh: 55,          // dBA
   noiseClear: 50,
   fanNotHelpingS: 600,    // fan on this long and CO2 still rising
+  weakFanPct: 60,         // Air Audit: fan moves under 60% of its rated air -> needs service
+  weakFanClear: 80,       // a later audit at 80%+ = repaired
   persistS: 120,          // default persistence before an event starts
 };
 
@@ -152,7 +154,7 @@ const RULES = [
     ],
     evidence: ['co2_avg1', 'co2_slope', 'rh_avg1', 'rh_slope', 'temp_avg1', 'occ_co2', 'window_open', 'fan_on'],
     advice: { actions: ['advise_open_window', 'fan_on'], forbid: ['advise_close_window'] },
-    summary: (e) => `CO2 ${num(e.co2_avg1)} ppm and rising ${num(e.co2_slope)} ppm/min `
+    summary: (e) => `CO2 ${num(e.co2_avg1)} ppm and ${e.co2_slope < 0 ? 'falling' : 'rising'} ${num(Math.abs(e.co2_slope))} ppm/min `
       + `with the window ${e.window_open ? 'open' : 'shut'} (about ${e.occ_co2} people).`,
   },
   {
@@ -225,6 +227,31 @@ const RULES = [
     advice: { actions: ['advise_open_window'], forbid: [] },
     summary: (e) => `Fan on for ${num(e.fan_on_min)} min but CO2 is still rising `
       + `(${num(e.co2_slope)} ppm/min at ${num(e.co2_avg1)} ppm): the fan alone is not enough.`,
+  },
+  {
+    // Air Audit (edge/air_audit.py): in an empty room the CO2 decay MEASURES the real ventilation.
+    // Nothing else in the room can see a clogged filter; this rule turns that measurement into advice.
+    id: 'weak_fan',
+    label: 'Fan is weaker than it should be',
+    severity: 'warning',
+    minDurationS: 0,          // a finished, precise measurement: no need to wait
+    enter: [
+      ['Air Audit measured the fan below 60% of its rated air',
+        (f) => typeof f.audit_fan_pct === 'number' && f.audit_fan_pct < T.weakFanPct],
+    ],
+    exit: [
+      ['a later Air Audit found the fan at 80%+ (repaired)',
+        (f) => typeof f.audit_fan_pct === 'number' && f.audit_fan_pct >= T.weakFanClear],
+    ],
+    support: [
+      ['measurement precise (slope within 5%)', (f) => typeof f.audit_precision_pct === 'number' && f.audit_precision_pct <= 5],
+      ['window shut during the test (fan alone measured)', (f) => !f.window_open],
+    ],
+    evidence: ['audit_fan_pct', 'audit_ach_measured', 'audit_ach_assumed', 'audit_precision_pct'],
+    advice: { actions: ['advise_service_fan', 'advise_open_window'], forbid: [] },
+    summary: (e) => `Air Audit: with the room empty, CO2 fell at ${num(e.audit_ach_measured, 2)} air changes per hour `
+      + `instead of the ${num(e.audit_ach_assumed, 1)} expected. The fan moves only ${num(e.audit_fan_pct)}% of its `
+      + 'rated air (clogged filter or worn fan).',
   },
   {
     id: 'cooking_fumes',

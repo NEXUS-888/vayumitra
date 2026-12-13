@@ -5,3 +5,5 @@
 *.jpeg binary
 *.pptx binary
 *.pdf binary
+# Windows batch files must keep CRLF or cmd.exe misreads labels
+*.bat text eol=crlf

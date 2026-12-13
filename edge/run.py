@@ -62,6 +62,7 @@ def run_scenario(scenario, link, speed=20.0, seed=1, print_every_s=30.0, log=pri
     act = Actuators()
     engine = FeatureEngine(co2_out=first.outdoor_co2_ppm)
     origin = datetime.now(timezone.utc)
+    run_id = f"{scenario.name}-{origin.strftime('%H%M%S%f')}"
 
     def publish_safety(topic, payload):
         """Safety messages get the same ts + room fields as every other message."""
@@ -72,11 +73,17 @@ def run_scenario(scenario, link, speed=20.0, seed=1, print_every_s=30.0, log=pri
     total_ticks = int(scenario.duration_min * 60 / dt)
     offline_s = 0.0
     fan_off_at_s = None
+    holding = False                # fan timer waiting for an Air Audit to finish
     last_phase = -1
     last_act = None
     latencies = []
+    air_audits = []                # every finished Air Audit (for the KPI report)
     features = {}
     wall_start = time.perf_counter()
+
+    # New story: clear any alarm state left on the broker by a previous run (retained topic)
+    link.publish(config.TOPICS["safety"], {"ts": iso(origin, 0), "room": config.ROOM_ID, "alarm": False,
+                                           "fan_locked": False, "reason": "new scenario"})
 
     log(f"\n=== Scenario: {scenario.name} ({scenario.duration_min:g} min simulated, speed {speed:g}x) ===")
     log(f"    {scenario.description}", flush=True)
@@ -129,8 +136,15 @@ def run_scenario(scenario, link, speed=20.0, seed=1, print_every_s=30.0, log=pri
                 # Blur runs in a background thread: the safety loop never waits for the camera
                 threading.Thread(target=_snapshot, args=(link, scenario, origin, sim_s, log), daemon=True).start()
         if fan_off_at_s is not None and sim_s >= fan_off_at_s:
-            if act.set_fan(False, source="fan_timer"):      # refused while locked; retried next tick
+            if engine.audit.wants_fan_hold():
+                # An Air Audit is measuring the fan right now (empty room, so this only flushes
+                # stale air). Let it finish (at most 5 min), then the timer switches the fan off.
+                if not holding:
+                    holding = True
+                    log(f"[{mmss(sim_s)}] fan timer reached, but an Air Audit is running: fan held on to finish it")
+            elif act.set_fan(False, source="fan_timer"):    # refused while locked; retried next tick
                 fan_off_at_s = None
+                holding = False
 
         # 4) Telemetry + features every 5 s
         offline_s = 0.0 if link.online else offline_s + dt
@@ -139,6 +153,13 @@ def run_scenario(scenario, link, speed=20.0, seed=1, print_every_s=30.0, log=pri
                          **sensors.read_telemetry(), "gas_rs_r0": gas}
             features = engine.update(telemetry, fan_on=act.fan_on)
             features["scenario"] = scenario.name
+            features["run_id"] = run_id     # same scenario played again = a new story for Node-RED
+            if features["audit_new"]:
+                air_audits.append({**engine.audit.last, "sim_min": round(t_min, 1)})
+                fan = features["audit_fan_pct"]
+                log(f"[{mmss(sim_s)}] AIR AUDIT: empty room, CO2 decay measured {features['audit_ach_measured']} "
+                    f"air changes/h (assumed {features['audit_ach_assumed']})"
+                    + (f": the fan moves {fan}% of its rated air" if fan is not None else ""), flush=True)
             link.publish(config.TOPICS["telemetry"], telemetry)
             link.publish(config.TOPICS["features"], features)
             safety.check_offline_fallback(telemetry["co2_ppm"], offline_s, sim_s)
@@ -169,7 +190,8 @@ def run_scenario(scenario, link, speed=20.0, seed=1, print_every_s=30.0, log=pri
                 time.sleep(delay)
 
     summary = {"scenario": scenario.name, "alarms": safety.alarm_count, "latencies_ms": latencies,
-               "fan_refused": sum(1 for e in act.history if e["name"] == "fan_refused")}
+               "fan_refused": sum(1 for e in act.history if e["name"] == "fan_refused"),
+               "air_audits": air_audits}
     log(f"=== End of {scenario.name}: {summary['alarms']} gas alarm(s)"
           f"{', latency ' + ', '.join(f'{x:.1f} ms' for x in latencies) if latencies else ''} ===", flush=True)
     return summary

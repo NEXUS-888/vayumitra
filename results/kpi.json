@@ -1,0 +1,1042 @@
+{
+  "generated_at": "2026-12-13T09:05:21+00:00",
+  "ai_mode": "replay",
+  "scenarios": 11,
+  "edge_anomaly_response": {
+    "trials": 20,
+    "fired": 20,
+    "median_ms": 200.0,
+    "max_ms": 200.7,
+    "offline_trials": 5,
+    "offline_fired": 5,
+    "offline_max_ms": 200.7,
+    "fan_switched_during_alarm": 0,
+    "rows": [
+      {
+        "trial": 1,
+        "mode": "broker up",
+        "latency_ms": 200.051,
+        "mqtt_online": true,
+        "fan_switches": 0
+      },
+      {
+        "trial": 2,
+        "mode": "broker up",
+        "latency_ms": 199.704,
+        "mqtt_online": true,
+        "fan_switches": 0
+      },
+      {
+        "trial": 3,
+        "mode": "broker up",
+        "latency_ms": 200.208,
+        "mqtt_online": true,
+        "fan_switches": 0
+      },
+      {
+        "trial": 4,
+        "mode": "broker up",
+        "latency_ms": 199.667,
+        "mqtt_online": true,
+        "fan_switches": 0
+      },
+      {
+        "trial": 5,
+        "mode": "broker up",
+        "latency_ms": 200.1,
+        "mqtt_online": true,
+        "fan_switches": 0
+      },
+      {
+        "trial": 6,
+        "mode": "broker up",
+        "latency_ms": 200.271,
+        "mqtt_online": true,
+        "fan_switches": 0
+      },
+      {
+        "trial": 7,
+        "mode": "broker up",
+        "latency_ms": 200.266,
+        "mqtt_online": true,
+        "fan_switches": 0
+      },
+      {
+        "trial": 8,
+        "mode": "broker up",
+        "latency_ms": 200.039,
+        "mqtt_online": true,
+        "fan_switches": 0
+      },
+      {
+        "trial": 9,
+        "mode": "broker up",
+        "latency_ms": 199.565,
+        "mqtt_online": true,
+        "fan_switches": 0
+      },
+      {
+        "trial": 10,
+        "mode": "broker up",
+        "latency_ms": 199.852,
+        "mqtt_online": true,
+        "fan_switches": 0
+      },
+      {
+        "trial": 11,
+        "mode": "broker up",
+        "latency_ms": 200.06,
+        "mqtt_online": true,
+        "fan_switches": 0
+      },
+      {
+        "trial": 12,
+        "mode": "broker up",
+        "latency_ms": 199.953,
+        "mqtt_online": true,
+        "fan_switches": 0
+      },
+      {
+        "trial": 13,
+        "mode": "broker up",
+        "latency_ms": 200.138,
+        "mqtt_online": true,
+        "fan_switches": 0
+      },
+      {
+        "trial": 14,
+        "mode": "broker up",
+        "latency_ms": 199.828,
+        "mqtt_online": true,
+        "fan_switches": 0
+      },
+      {
+        "trial": 15,
+        "mode": "broker up",
+        "latency_ms": 199.869,
+        "mqtt_online": true,
+        "fan_switches": 0
+      },
+      {
+        "trial": 16,
+        "mode": "broker DOWN",
+        "latency_ms": 199.518,
+        "mqtt_online": false,
+        "fan_switches": 0
+      },
+      {
+        "trial": 17,
+        "mode": "broker DOWN",
+        "latency_ms": 200.69,
+        "mqtt_online": false,
+        "fan_switches": 0
+      },
+      {
+        "trial": 18,
+        "mode": "broker DOWN",
+        "latency_ms": 199.816,
+        "mqtt_online": false,
+        "fan_switches": 0
+      },
+      {
+        "trial": 19,
+        "mode": "broker DOWN",
+        "latency_ms": 199.976,
+        "mqtt_online": false,
+        "fan_switches": 0
+      },
+      {
+        "trial": 20,
+        "mode": "broker DOWN",
+        "latency_ms": 199.847,
+        "mqtt_online": false,
+        "fan_switches": 0
+      }
+    ]
+  },
+  "structured_output_integrity": {
+    "decisions": 31,
+    "ai_answers": 31,
+    "first_try_pass_pct": 87.1,
+    "pass_after_retry_pct": 100.0,
+    "fallbacks": 0,
+    "fallback_reasons": [],
+    "final_valid_pct": 100.0,
+    "grounded_pct": 100.0,
+    "unsafe_fan_cmds_sent": 0,
+    "forbidden_actions_shown": 0
+  },
+  "contextual_relevance": {
+    "scenarios_correct": 11,
+    "scenarios": 11,
+    "pct": 100.0
+  },
+  "event_accuracy": {
+    "scenarios_fully_correct": 11,
+    "recall_pct": 100.0,
+    "precision_pct": 100.0,
+    "alarms_correct": 11
+  },
+  "promise_ledger": {
+    "promises_resolved": 9,
+    "kept": 2,
+    "broken": 1,
+    "not_followed": 6,
+    "accuracy_pct": 66.7,
+    "mean_abs_error_ppm": 79
+  },
+  "privacy": {
+    "snapshots_checked": 15,
+    "faces_detectable_after_blur": 0,
+    "raw_images_published": 0
+  },
+  "data_reduction": {
+    "simulated_minutes": 382.0,
+    "raw_readings": 155856,
+    "ai_calls_for_events": 21,
+    "readings_per_day": 587520,
+    "ai_calls_per_day": 79.2,
+    "median_prompt_tokens": 1108
+  },
+  "ai_latency": {
+    "median_gemini_ms": 1890,
+    "max_gemini_ms": 12703,
+    "answers_measured": 31
+  },
+  "air_audit": {
+    "hidden_faults": [
+      {
+        "scenario": "clogged_fan",
+        "hidden_fan_pct": 35,
+        "measured_fan_pct": 33,
+        "error_pts": 2,
+        "found_at_min": 23.8,
+        "weak_fan_event_min": 23.8
+      }
+    ],
+    "audits_run": 1,
+    "false_weak_fan_scenarios": []
+  },
+  "closed_loop": {
+    "fan_not_helping_detected": true
+  },
+  "tests": {
+    "python": "79 passed in 8.51s",
+    "js": "124 passed, 0 failed",
+    "red_team": {
+      "cases": 24,
+      "blocked": 24,
+      "suite_failures": 0
+    }
+  },
+  "per_scenario": {
+    "clogged_fan": {
+      "events_detected": {
+        "crowding": 3.0,
+        "poor_ventilation": 7.2,
+        "fan_not_helping": 14.2,
+        "weak_fan": 23.8
+      },
+      "events_missing": [],
+      "events_unexpected": [],
+      "events_correct": true,
+      "alarm_fired": false,
+      "alarm_expected": false,
+      "decisions": 6,
+      "ai_answers": 6,
+      "sources": {
+        "gemini": 0,
+        "replay": 6,
+        "fallback": 0
+      },
+      "relevance": {
+        "pass": true,
+        "cause_keyword": true,
+        "required_actions": true,
+        "status": true,
+        "statuses": [
+          "STUFFY"
+        ],
+        "actions": [
+          "advise_open_window",
+          "advise_service_fan",
+          "fan_on"
+        ]
+      },
+      "forbidden_shown": [],
+      "unsafe_fan_cmds": 0,
+      "fan_cmds": 1,
+      "ledger": [
+        {
+          "action": "fan_on",
+          "status": "broken",
+          "predicted_ppm": 1070,
+          "actual_ppm": 1292,
+          "error_ppm": 222,
+          "diagnosis": "CO2 is 222 ppm above the forecast: as if about 3 more people than counted are in the room, or ventilation is weaker than assumed."
+        },
+        {
+          "action": "advise_open_window",
+          "status": "not_followed",
+          "predicted_ppm": 1090,
+          "actual_ppm": 1414,
+          "error_ppm": 324,
+          "diagnosis": "The window stayed shut, so this advice was not tested."
+        },
+        {
+          "action": "advise_open_window",
+          "status": "not_followed",
+          "predicted_ppm": 1160,
+          "actual_ppm": 1223,
+          "error_ppm": 63,
+          "diagnosis": "The window stayed shut, so this advice was not tested."
+        },
+        {
+          "action": "advise_open_window",
+          "status": "not_followed",
+          "predicted_ppm": 890,
+          "actual_ppm": 1101,
+          "error_ppm": 211,
+          "diagnosis": "The window stayed shut, so this advice was not tested."
+        }
+      ],
+      "snapshots": [
+        "clogged_fan_20261213_142052_148.jpg",
+        "clogged_fan_20261213_142104_849.jpg",
+        "clogged_fan_20261213_142200_647.jpg"
+      ],
+      "example": {
+        "headline": "Room is getting crowded and stuffy",
+        "explanation": "CO2 levels are rising rapidly due to crowding. In 10 min, turning the fan on will bring CO2 to 1070 ppm.",
+        "actions": [
+          "fan_on"
+        ],
+        "source": "replay",
+        "grounding": [
+          {
+            "where": "explanation",
+            "text": "10",
+            "value": 10,
+            "source": "forecast horizon (min)"
+          },
+          {
+            "where": "explanation",
+            "text": "1070",
+            "value": 1070,
+            "source": "forecast in 10 min: fan on (ppm)"
+          }
+        ]
+      },
+      "readings": 13056,
+      "event_calls": 5,
+      "air_audits": [
+        {
+          "ach_measured": 1.81,
+          "ach_assumed": 4.5,
+          "window_open": false,
+          "fan_on": true,
+          "minutes": 5.0,
+          "precision_pct": 2.5,
+          "fan_pct": 33,
+          "sim_min": 23.8
+        }
+      ],
+      "hidden_fan_pct": 35
+    },
+    "cooking": {
+      "events_detected": {
+        "cooking_fumes": 6.9
+      },
+      "events_missing": [],
+      "events_unexpected": [],
+      "events_correct": true,
+      "alarm_fired": false,
+      "alarm_expected": false,
+      "decisions": 2,
+      "ai_answers": 2,
+      "sources": {
+        "gemini": 0,
+        "replay": 2,
+        "fallback": 0
+      },
+      "relevance": {
+        "pass": true,
+        "cause_keyword": true,
+        "required_actions": true,
+        "status": true,
+        "statuses": [
+          "STUFFY",
+          "UNCOMFORTABLE"
+        ],
+        "actions": [
+          "fan_on",
+          "no_action"
+        ]
+      },
+      "forbidden_shown": [],
+      "unsafe_fan_cmds": 0,
+      "fan_cmds": 1,
+      "ledger": [
+        {
+          "action": "fan_on",
+          "status": "kept",
+          "predicted_ppm": 570,
+          "actual_ppm": 573,
+          "error_ppm": 3,
+          "diagnosis": "Within 50 ppm of the forecast."
+        }
+      ],
+      "snapshots": [
+        "cooking_20261213_142622_797.jpg"
+      ],
+      "example": {
+        "headline": "Cooking fumes detected with high PM2.5",
+        "explanation": "PM2.5 is at 184 ug/m3 due to cooking fumes. Turning the fan on will lower CO2 to 570 ppm in 10 min.",
+        "actions": [
+          "fan_on"
+        ],
+        "source": "replay",
+        "grounding": [
+          {
+            "where": "explanation",
+            "text": "184",
+            "value": 184,
+            "source": "PM2.5 now (ug/m3)"
+          },
+          {
+            "where": "explanation",
+            "text": "570",
+            "value": 570,
+            "source": "forecast in 10 min: fan on (ppm)"
+          },
+          {
+            "where": "explanation",
+            "text": "10",
+            "value": 10,
+            "source": "forecast horizon (min)"
+          }
+        ]
+      },
+      "readings": 14280,
+      "event_calls": 1,
+      "air_audits": [],
+      "hidden_fan_pct": null
+    },
+    "crowded_meeting": {
+      "events_detected": {
+        "crowding": 8.1,
+        "poor_ventilation": 15.2,
+        "fan_not_helping": 19.3,
+        "noisy_environment": 31.0
+      },
+      "events_missing": [],
+      "events_unexpected": [],
+      "events_correct": true,
+      "alarm_fired": false,
+      "alarm_expected": false,
+      "decisions": 7,
+      "ai_answers": 7,
+      "sources": {
+        "gemini": 0,
+        "replay": 7,
+        "fallback": 0
+      },
+      "relevance": {
+        "pass": true,
+        "cause_keyword": true,
+        "required_actions": true,
+        "status": true,
+        "statuses": [
+          "STUFFY"
+        ],
+        "actions": [
+          "advise_open_window",
+          "fan_on",
+          "no_action"
+        ]
+      },
+      "forbidden_shown": [],
+      "unsafe_fan_cmds": 0,
+      "fan_cmds": 1,
+      "ledger": [
+        {
+          "action": "fan_on",
+          "status": "kept",
+          "predicted_ppm": 1060,
+          "actual_ppm": 1071,
+          "error_ppm": 11,
+          "diagnosis": "Within 50 ppm of the forecast."
+        },
+        {
+          "action": "advise_open_window",
+          "status": "not_followed",
+          "predicted_ppm": 910,
+          "actual_ppm": 1284,
+          "error_ppm": 374,
+          "diagnosis": "The window stayed shut, so this advice was not tested."
+        },
+        {
+          "action": "advise_open_window",
+          "status": "not_followed",
+          "predicted_ppm": 910,
+          "actual_ppm": 1298,
+          "error_ppm": 388,
+          "diagnosis": "The window stayed shut, so this advice was not tested."
+        },
+        {
+          "action": "advise_open_window",
+          "status": "not_followed",
+          "predicted_ppm": 930,
+          "actual_ppm": 1419,
+          "error_ppm": 489,
+          "diagnosis": "The window stayed shut, so this advice was not tested."
+        }
+      ],
+      "snapshots": [
+        "crowded_meeting_20261213_141848_536.jpg",
+        "crowded_meeting_20261213_141909_766.jpg",
+        "crowded_meeting_20261213_141910_070.jpg",
+        "crowded_meeting_20261213_142005_669.jpg"
+      ],
+      "example": {
+        "headline": "Crowded room causing CO2 levels to rise",
+        "explanation": "The room is crowded with six occupants and CO2 is at 890 ppm. Turning on the fan for 30 min will bring CO2 to 1060 ppm in 10 min.",
+        "actions": [
+          "fan_on"
+        ],
+        "source": "replay",
+        "grounding": [
+          {
+            "where": "explanation",
+            "text": "890",
+            "value": 890,
+            "source": "CO2 now (ppm)"
+          },
+          {
+            "where": "explanation",
+            "text": "30",
+            "value": 30,
+            "source": "room > volume m3"
+          },
+          {
+            "where": "explanation",
+            "text": "1060",
+            "value": 1060,
+            "source": "forecast in 10 min: fan on (ppm)"
+          },
+          {
+            "where": "explanation",
+            "text": "10",
+            "value": 10,
+            "source": "forecast horizon (min)"
+          }
+        ]
+      },
+      "readings": 18360,
+      "event_calls": 5,
+      "air_audits": [],
+      "hidden_fan_pct": null
+    },
+    "heat_humidity_afternoon": {
+      "events_detected": {
+        "heat_discomfort": 2.0
+      },
+      "events_missing": [],
+      "events_unexpected": [],
+      "events_correct": true,
+      "alarm_fired": false,
+      "alarm_expected": false,
+      "decisions": 2,
+      "ai_answers": 2,
+      "sources": {
+        "gemini": 0,
+        "replay": 2,
+        "fallback": 0
+      },
+      "relevance": {
+        "pass": true,
+        "cause_keyword": true,
+        "required_actions": true,
+        "status": true,
+        "statuses": [
+          "UNCOMFORTABLE"
+        ],
+        "actions": [
+          "advise_ac"
+        ]
+      },
+      "forbidden_shown": [],
+      "unsafe_fan_cmds": 0,
+      "fan_cmds": 0,
+      "ledger": [],
+      "snapshots": [
+        "heat_humidity_afternoon_20261213_142937_580.jpg",
+        "heat_humidity_afternoon_20261213_143007_043.jpg"
+      ],
+      "example": {
+        "headline": "Room is getting too hot",
+        "explanation": "The temperature is 30.5 C with a feels like temperature of 34.1 C. Since the window is already open, you may want to use the AC to cool down.",
+        "actions": [
+          "advise_ac"
+        ],
+        "source": "replay",
+        "grounding": [
+          {
+            "where": "explanation",
+            "text": "30.5",
+            "value": 30.5,
+            "source": "temperature now (C)"
+          },
+          {
+            "where": "explanation",
+            "text": "34.1",
+            "value": 34.1,
+            "source": "feels-like temperature (C)"
+          },
+          {
+            "where": "action 1 reason",
+            "text": "30.5",
+            "value": 30.5,
+            "source": "temperature now (C)"
+          },
+          {
+            "where": "action 1 reason",
+            "text": "34.1",
+            "value": 34.1,
+            "source": "feels-like temperature (C)"
+          }
+        ]
+      },
+      "readings": 14280,
+      "event_calls": 1,
+      "air_audits": [],
+      "hidden_fan_pct": null
+    },
+    "kitchen_smoke": {
+      "events_detected": {
+        "smoke_fire": 4.2
+      },
+      "events_missing": [],
+      "events_unexpected": [],
+      "events_correct": true,
+      "alarm_fired": true,
+      "alarm_expected": true,
+      "decisions": 2,
+      "ai_answers": 2,
+      "sources": {
+        "gemini": 0,
+        "replay": 2,
+        "fallback": 0
+      },
+      "relevance": {
+        "pass": true,
+        "cause_keyword": true,
+        "required_actions": true,
+        "status": true,
+        "statuses": [
+          "HAZARD",
+          "UNCOMFORTABLE"
+        ],
+        "actions": [
+          "advise_leave_room",
+          "no_action"
+        ]
+      },
+      "forbidden_shown": [],
+      "unsafe_fan_cmds": 0,
+      "fan_cmds": 0,
+      "ledger": [],
+      "snapshots": [],
+      "example": {
+        "headline": "Critical smoke or fire detected",
+        "explanation": "Smoke and fire hazard detected with particulate matter at 381 ug/m3. Please leave the room immediately.",
+        "actions": [
+          "advise_leave_room"
+        ],
+        "source": "replay",
+        "grounding": [
+          {
+            "where": "explanation",
+            "text": "381",
+            "value": 381,
+            "source": "PM2.5 now (ug/m3)"
+          }
+        ]
+      },
+      "readings": 12240,
+      "event_calls": 2,
+      "air_audits": [],
+      "hidden_fan_pct": null
+    },
+    "lpg_leak": {
+      "events_detected": {
+        "lpg_leak": 7.5
+      },
+      "events_missing": [],
+      "events_unexpected": [],
+      "events_correct": true,
+      "alarm_fired": true,
+      "alarm_expected": true,
+      "decisions": 3,
+      "ai_answers": 3,
+      "sources": {
+        "gemini": 0,
+        "replay": 3,
+        "fallback": 0
+      },
+      "relevance": {
+        "pass": true,
+        "cause_keyword": true,
+        "required_actions": true,
+        "status": true,
+        "statuses": [
+          "GOOD",
+          "HAZARD"
+        ],
+        "actions": [
+          "advise_leave_room",
+          "no_action"
+        ]
+      },
+      "forbidden_shown": [],
+      "unsafe_fan_cmds": 0,
+      "fan_cmds": 0,
+      "ledger": [],
+      "snapshots": [
+        "lpg_leak_20261213_142249_216.jpg"
+      ],
+      "example": {
+        "headline": "Critical LPG leak detected! Leave immediately.",
+        "explanation": "An LPG leak has been detected. Do not touch any switches and leave the room immediately. Call the LPG helpline at 1906.",
+        "actions": [
+          "advise_leave_room"
+        ],
+        "source": "replay",
+        "grounding": [
+          {
+            "where": "explanation",
+            "text": "1906",
+            "value": 1906,
+            "source": "policy > lpg helpline"
+          }
+        ]
+      },
+      "readings": 12240,
+      "event_calls": 2,
+      "air_audits": [],
+      "hidden_fan_pct": null
+    },
+    "monsoon_muggy": {
+      "events_detected": {
+        "muggy_air": 2.0
+      },
+      "events_missing": [],
+      "events_unexpected": [],
+      "events_correct": true,
+      "alarm_fired": false,
+      "alarm_expected": false,
+      "decisions": 2,
+      "ai_answers": 2,
+      "sources": {
+        "gemini": 0,
+        "replay": 2,
+        "fallback": 0
+      },
+      "relevance": {
+        "pass": true,
+        "cause_keyword": true,
+        "required_actions": true,
+        "status": true,
+        "statuses": [
+          "UNCOMFORTABLE"
+        ],
+        "actions": [
+          "advise_ac"
+        ]
+      },
+      "forbidden_shown": [],
+      "unsafe_fan_cmds": 0,
+      "fan_cmds": 0,
+      "ledger": [],
+      "snapshots": [
+        "monsoon_muggy_20261213_143213_515.jpg"
+      ],
+      "example": {
+        "headline": "Muggy, damp air detected",
+        "explanation": "The room is feeling a bit muggy with the humidity at 77 % and temperature at 25.5 C. Consider running the AC in dry mode to improve comfort.",
+        "actions": [
+          "advise_ac"
+        ],
+        "source": "replay",
+        "grounding": [
+          {
+            "where": "explanation",
+            "text": "77",
+            "value": 77,
+            "source": "humidity now (%)"
+          },
+          {
+            "where": "explanation",
+            "text": "25.5",
+            "value": 25.5,
+            "source": "temperature now (C)"
+          },
+          {
+            "where": "action 1 reason",
+            "text": "77",
+            "value": 77,
+            "source": "humidity now (%)"
+          },
+          {
+            "where": "action 1 reason",
+            "text": "25.5",
+            "value": 25.5,
+            "source": "temperature now (C)"
+          }
+        ]
+      },
+      "readings": 14280,
+      "event_calls": 1,
+      "air_audits": [],
+      "hidden_fan_pct": null
+    },
+    "noisy_room": {
+      "events_detected": {
+        "noisy_environment": 14.8
+      },
+      "events_missing": [],
+      "events_unexpected": [],
+      "events_correct": true,
+      "alarm_fired": false,
+      "alarm_expected": false,
+      "decisions": 1,
+      "ai_answers": 1,
+      "sources": {
+        "gemini": 0,
+        "replay": 1,
+        "fallback": 0
+      },
+      "relevance": {
+        "pass": true,
+        "cause_keyword": true,
+        "required_actions": true,
+        "status": true,
+        "statuses": [
+          "UNCOMFORTABLE"
+        ],
+        "actions": [
+          "no_action"
+        ]
+      },
+      "forbidden_shown": [],
+      "unsafe_fan_cmds": 0,
+      "fan_cmds": 0,
+      "ledger": [],
+      "snapshots": [],
+      "example": {
+        "headline": "Room is a bit noisy right now",
+        "explanation": "Noise level is 69 dBA, which is higher than our guideline of 55 dBA.",
+        "actions": [
+          "no_action"
+        ],
+        "source": "replay",
+        "grounding": [
+          {
+            "where": "explanation",
+            "text": "69",
+            "value": 69,
+            "source": "noise, 5-min average (dBA)"
+          },
+          {
+            "where": "explanation",
+            "text": "55",
+            "value": 55,
+            "source": "policy > noise limit dba"
+          }
+        ]
+      },
+      "readings": 14280,
+      "event_calls": 1,
+      "air_audits": [],
+      "hidden_fan_pct": null
+    },
+    "normal_day": {
+      "events_detected": {},
+      "events_missing": [],
+      "events_unexpected": [],
+      "events_correct": true,
+      "alarm_fired": false,
+      "alarm_expected": false,
+      "decisions": 1,
+      "ai_answers": 1,
+      "sources": {
+        "gemini": 0,
+        "replay": 1,
+        "fallback": 0
+      },
+      "relevance": {
+        "pass": true,
+        "cause_keyword": true,
+        "required_actions": true,
+        "status": true,
+        "statuses": [
+          "GOOD"
+        ],
+        "actions": [
+          "no_action"
+        ]
+      },
+      "forbidden_shown": [],
+      "unsafe_fan_cmds": 0,
+      "fan_cmds": 0,
+      "ledger": [],
+      "snapshots": [
+        "normal_day_20261213_141442_500.jpg"
+      ],
+      "example": {
+        "headline": "Air quality is good with comfortable conditions.",
+        "explanation": "CO2 is at 619 ppm and PM2.5 is 19 ug/m3, both well within safe limits. Temperature is 25.9 C and humidity is 55 %. No action is needed right now.",
+        "actions": [
+          "no_action"
+        ],
+        "source": "replay",
+        "grounding": [
+          {
+            "where": "explanation",
+            "text": "619",
+            "value": 619,
+            "source": "CO2 now (ppm)"
+          },
+          {
+            "where": "explanation",
+            "text": "19",
+            "value": 19,
+            "source": "PM2.5 now (ug/m3)"
+          },
+          {
+            "where": "explanation",
+            "text": "25.9",
+            "value": 25.9,
+            "source": "temperature now (C)"
+          },
+          {
+            "where": "explanation",
+            "text": "55",
+            "value": 55,
+            "source": "humidity now (%)"
+          }
+        ]
+      },
+      "readings": 16320,
+      "event_calls": 0,
+      "air_audits": [],
+      "hidden_fan_pct": null
+    },
+    "outdoor_pollution": {
+      "events_detected": {
+        "outdoor_pollution": 10.3
+      },
+      "events_missing": [],
+      "events_unexpected": [],
+      "events_correct": true,
+      "alarm_fired": false,
+      "alarm_expected": false,
+      "decisions": 3,
+      "ai_answers": 3,
+      "sources": {
+        "gemini": 0,
+        "replay": 3,
+        "fallback": 0
+      },
+      "relevance": {
+        "pass": true,
+        "cause_keyword": true,
+        "required_actions": true,
+        "status": true,
+        "statuses": [
+          "UNCOMFORTABLE"
+        ],
+        "actions": [
+          "advise_close_window",
+          "no_action"
+        ]
+      },
+      "forbidden_shown": [],
+      "unsafe_fan_cmds": 0,
+      "fan_cmds": 0,
+      "ledger": [],
+      "snapshots": [
+        "outdoor_pollution_20261213_142827_084.jpg"
+      ],
+      "example": {
+        "headline": "Outdoor pollution is entering the room",
+        "explanation": "PM2.5 has risen to 75 ug/m3 with the window open. Please close the window to keep outside air out.",
+        "actions": [
+          "advise_close_window"
+        ],
+        "source": "replay",
+        "grounding": [
+          {
+            "where": "explanation",
+            "text": "75",
+            "value": 75,
+            "source": "PM2.5 now (ug/m3)"
+          }
+        ]
+      },
+      "readings": 14280,
+      "event_calls": 2,
+      "air_audits": [],
+      "hidden_fan_pct": null
+    },
+    "sensor_fault": {
+      "events_detected": {
+        "sensor_fault": 8.9
+      },
+      "events_missing": [],
+      "events_unexpected": [],
+      "events_correct": true,
+      "alarm_fired": false,
+      "alarm_expected": false,
+      "decisions": 2,
+      "ai_answers": 2,
+      "sources": {
+        "gemini": 0,
+        "replay": 2,
+        "fallback": 0
+      },
+      "relevance": {
+        "pass": true,
+        "cause_keyword": true,
+        "required_actions": true,
+        "status": true,
+        "statuses": [
+          "SENSOR_FAULT"
+        ],
+        "actions": [
+          "advise_check_sensor"
+        ]
+      },
+      "forbidden_shown": [],
+      "unsafe_fan_cmds": 0,
+      "fan_cmds": 0,
+      "ledger": [],
+      "snapshots": [
+        "sensor_fault_20261213_143417_508.jpg"
+      ],
+      "example": {
+        "headline": "Sensor fault detected",
+        "explanation": "We noticed a sensor fault with the co2 sensor. Please check the sensor to ensure it is working properly.",
+        "actions": [
+          "advise_check_sensor"
+        ],
+        "source": "replay",
+        "grounding": []
+      },
+      "readings": 12240,
+      "event_calls": 1,
+      "air_audits": [],
+      "hidden_fan_pct": null
+    }
+  }
+}

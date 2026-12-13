@@ -1,0 +1,789 @@
+{
+  "scenario": "outdoor_pollution",
+  "note": "Real Gemini prompts and responses recorded by VayuMitra (AI_MODE=record).",
+  "calls": [
+    {
+      "key": "outdoor_pollution|started|1",
+      "scenario": "outdoor_pollution",
+      "recorded_at": "2026-12-13T06:14:39.332Z",
+      "model": "gemini-3.5-flash-lite",
+      "trigger": {
+        "kind": "event",
+        "hazard": false,
+        "changes": [
+          {
+            "type": "outdoor_pollution",
+            "state": "started",
+            "severity": "warning",
+            "id": "outdoor_pollution@2026-12-13T06:23:12.755Z"
+          }
+        ],
+        "firstS": 1797142992.755,
+        "atS": 1797143002.755
+      },
+      "context": {
+        "room": {
+          "volume_m3": 30,
+          "preferred_temp_c": 24
+        },
+        "now": {
+          "co2_ppm": 621,
+          "co2_trend_ppm_per_min": 7,
+          "temp_c": 25.3,
+          "temp_trend_c_per_10min": 0.2,
+          "humidity_pct": 51,
+          "feels_like_c": 25.2,
+          "dew_point_c": 14.3,
+          "pm25_ugm3": 75,
+          "pm25_trend_per_min": 7.5,
+          "noise_dba": 48,
+          "gas_rs_r0": 9.86,
+          "people_from_co2": 2,
+          "voice": "present",
+          "window_open": true,
+          "fan_on": false,
+          "fan_locked": false
+        },
+        "last_hour": {
+          "co2_ppm": {
+            "min": 525,
+            "avg": 574,
+            "max": 622
+          },
+          "temp_c": {
+            "min": 25,
+            "avg": 25.1,
+            "max": 25.3
+          },
+          "pm25_ugm3": {
+            "min": 24,
+            "avg": 41,
+            "max": 75
+          }
+        },
+        "events": [
+          {
+            "type": "outdoor_pollution",
+            "label": "Outdoor pollution coming in",
+            "state": "active",
+            "severity": "warning",
+            "confidence": "medium",
+            "evidence": {
+              "pm25_avg1": 75.2,
+              "pm25_slope": 7.55,
+              "pm10_avg1": 113,
+              "co2_avg1": 621,
+              "window_open": true
+            }
+          }
+        ],
+        "trigger": {
+          "kind": "event",
+          "changes": [
+            "outdoor_pollution started"
+          ]
+        },
+        "forecast_10min": null,
+        "last_promise": null,
+        "air_audit": null,
+        "camera": null,
+        "policy": {
+          "fan_on_minutes": [
+            5,
+            30
+          ],
+          "ac_setpoint_c": [
+            22,
+            28
+          ],
+          "co2_guideline_ppm": 1000,
+          "pm25_limit_ugm3": 60,
+          "noise_limit_dba": 55,
+          "lpg_helpline": 1906
+        },
+        "allowed_actions": [
+          "fan_off",
+          "advise_close_window",
+          "advise_ac",
+          "advise_leave_room",
+          "advise_check_sensor",
+          "advise_service_fan",
+          "no_action"
+        ],
+        "forbidden_now": [
+          "advise_open_window",
+          "fan_on"
+        ],
+        "question": null,
+        "language": "en"
+      },
+      "facts": [
+        {
+          "value": 30,
+          "source": "room > volume m3"
+        },
+        {
+          "value": 24,
+          "source": "room > preferred temp c"
+        },
+        {
+          "value": 621,
+          "source": "CO2 now (ppm)"
+        },
+        {
+          "value": 7,
+          "source": "CO2 trend (ppm/min)"
+        },
+        {
+          "value": 25.3,
+          "source": "temperature now (C)"
+        },
+        {
+          "value": 0.2,
+          "source": "temperature trend (C per 10 min)"
+        },
+        {
+          "value": 51,
+          "source": "humidity now (%)"
+        },
+        {
+          "value": 25.2,
+          "source": "feels-like temperature (C)"
+        },
+        {
+          "value": 14.3,
+          "source": "dew point (C)"
+        },
+        {
+          "value": 75,
+          "source": "PM2.5 now (ug/m3)"
+        },
+        {
+          "value": 7.5,
+          "source": "PM2.5 trend (per min)"
+        },
+        {
+          "value": 48,
+          "source": "noise, 5-min average (dBA)"
+        },
+        {
+          "value": 9.86,
+          "source": "gas sensor Rs/R0"
+        },
+        {
+          "value": 2,
+          "source": "people (CO2 estimate)"
+        },
+        {
+          "value": 525,
+          "source": "last hour > co2 ppm > min"
+        },
+        {
+          "value": 574,
+          "source": "last hour > co2 ppm > avg"
+        },
+        {
+          "value": 622,
+          "source": "last hour > co2 ppm > max"
+        },
+        {
+          "value": 25,
+          "source": "last hour > temp c > min"
+        },
+        {
+          "value": 25.1,
+          "source": "last hour > temp c > avg"
+        },
+        {
+          "value": 25.3,
+          "source": "last hour > temp c > max"
+        },
+        {
+          "value": 24,
+          "source": "last hour > pm25 ugm3 > min"
+        },
+        {
+          "value": 41,
+          "source": "last hour > pm25 ugm3 > avg"
+        },
+        {
+          "value": 75,
+          "source": "last hour > pm25 ugm3 > max"
+        },
+        {
+          "value": 75.2,
+          "source": "events > 0 > evidence > pm25 avg1"
+        },
+        {
+          "value": 7.55,
+          "source": "events > 0 > evidence > pm25 slope"
+        },
+        {
+          "value": 113,
+          "source": "events > 0 > evidence > pm10 avg1"
+        },
+        {
+          "value": 621,
+          "source": "events > 0 > evidence > co2 avg1"
+        },
+        {
+          "value": 5,
+          "source": "policy > fan on minutes > 0"
+        },
+        {
+          "value": 30,
+          "source": "policy > fan on minutes > 1"
+        },
+        {
+          "value": 22,
+          "source": "policy > ac setpoint c > 0"
+        },
+        {
+          "value": 28,
+          "source": "policy > ac setpoint c > 1"
+        },
+        {
+          "value": 1000,
+          "source": "policy > co2 guideline ppm"
+        },
+        {
+          "value": 60,
+          "source": "policy > pm25 limit ugm3"
+        },
+        {
+          "value": 55,
+          "source": "policy > noise limit dba"
+        },
+        {
+          "value": 1906,
+          "source": "policy > lpg helpline"
+        }
+      ],
+      "prompt_text": "CONTEXT:\n{\"room\":{\"volume_m3\":30,\"preferred_temp_c\":24},\"now\":{\"co2_ppm\":621,\"co2_trend_ppm_per_min\":7,\"temp_c\":25.3,\"temp_trend_c_per_10min\":0.2,\"humidity_pct\":51,\"feels_like_c\":25.2,\"dew_point_c\":14.3,\"pm25_ugm3\":75,\"pm25_trend_per_min\":7.5,\"noise_dba\":48,\"gas_rs_r0\":9.86,\"people_from_co2\":2,\"voice\":\"present\",\"window_open\":true,\"fan_on\":false,\"fan_locked\":false},\"last_hour\":{\"co2_ppm\":{\"min\":525,\"avg\":574,\"max\":622},\"temp_c\":{\"min\":25,\"avg\":25.1,\"max\":25.3},\"pm25_ugm3\":{\"min\":24,\"avg\":41,\"max\":75}},\"events\":[{\"type\":\"outdoor_pollution\",\"label\":\"Outdoor pollution coming in\",\"state\":\"active\",\"severity\":\"warning\",\"confidence\":\"medium\",\"evidence\":{\"pm25_avg1\":75.2,\"pm25_slope\":7.55,\"pm10_avg1\":113,\"co2_avg1\":621,\"window_open\":true}}],\"trigger\":{\"kind\":\"event\",\"changes\":[\"outdoor_pollution started\"]},\"forecast_10min\":null,\"last_promise\":null,\"air_audit\":null,\"camera\":null,\"policy\":{\"fan_on_minutes\":[5,30],\"ac_setpoint_c\":[22,28],\"co2_guideline_ppm\":1000,\"pm25_limit_ugm3\":60,\"noise_limit_dba\":55,\"lpg_helpline\":1906},\"allowed_actions\":[\"fan_off\",\"advise_close_window\",\"advise_ac\",\"advise_leave_room\",\"advise_check_sensor\",\"advise_service_fan\",\"no_action\"],\"forbidden_now\":[\"advise_open_window\",\"fan_on\"],\"question\":null,\"language\":\"en\"}\n\nTASK: Explain the situation and choose actions, following the rules.",
+      "response_text": "{\"room_status\":\"UNCOMFORTABLE\",\"headline\":\"Outdoor pollution is entering the room\",\"explanation\":\"PM2.5 has risen to 75 ug/m3 with the window open. Please close the window to keep outside air out.\",\"photo_observations\":{\"people_count\":null,\"window_open\":null},\"actions\":[{\"type\":\"advise_close_window\",\"reason\":\"Outdoor pollution is coming in while the window is open.\"}],\"confidence\":\"high\"}",
+      "checks": {
+        "schema": true,
+        "grounding": true,
+        "policy": true
+      },
+      "attempts": 1,
+      "first_try_errors": [],
+      "used_fallback": false,
+      "photo_sent": false,
+      "tokens_in": 1040,
+      "gemini_latency_ms": 1558
+    },
+    {
+      "key": "ask|should-i-open-the-window-for-fresh-air|1",
+      "scenario": "outdoor_pollution",
+      "recorded_at": "2026-12-13T06:15:29.202Z",
+      "model": "gemini-3.5-flash-lite",
+      "trigger": {
+        "kind": "question",
+        "hazard": false,
+        "question": "Should I open the window for fresh air?",
+        "changes": [],
+        "atS": 1797143272.755
+      },
+      "context": {
+        "room": {
+          "volume_m3": 30,
+          "preferred_temp_c": 24
+        },
+        "now": {
+          "co2_ppm": 642,
+          "co2_trend_ppm_per_min": 5,
+          "temp_c": 25.3,
+          "temp_trend_c_per_10min": 0.2,
+          "humidity_pct": 51,
+          "feels_like_c": 25.3,
+          "dew_point_c": 14.5,
+          "pm25_ugm3": 102,
+          "pm25_trend_per_min": 6,
+          "noise_dba": 48,
+          "gas_rs_r0": 9.78,
+          "people_from_co2": 2,
+          "voice": "present",
+          "window_open": true,
+          "fan_on": false,
+          "fan_locked": false
+        },
+        "last_hour": {
+          "co2_ppm": {
+            "min": 525,
+            "avg": 591,
+            "max": 642
+          },
+          "temp_c": {
+            "min": 25,
+            "avg": 25.2,
+            "max": 25.3
+          },
+          "pm25_ugm3": {
+            "min": 24,
+            "avg": 55,
+            "max": 102
+          }
+        },
+        "events": [
+          {
+            "type": "outdoor_pollution",
+            "label": "Outdoor pollution coming in",
+            "state": "active",
+            "severity": "warning",
+            "confidence": "high",
+            "evidence": {
+              "pm25_avg1": 102,
+              "pm25_slope": 5.97,
+              "pm10_avg1": 154,
+              "co2_avg1": 642,
+              "window_open": true
+            }
+          }
+        ],
+        "trigger": {
+          "kind": "question",
+          "changes": []
+        },
+        "forecast_10min": null,
+        "last_promise": null,
+        "air_audit": null,
+        "camera": null,
+        "policy": {
+          "fan_on_minutes": [
+            5,
+            30
+          ],
+          "ac_setpoint_c": [
+            22,
+            28
+          ],
+          "co2_guideline_ppm": 1000,
+          "pm25_limit_ugm3": 60,
+          "noise_limit_dba": 55,
+          "lpg_helpline": 1906
+        },
+        "allowed_actions": [
+          "fan_off",
+          "advise_close_window",
+          "advise_ac",
+          "advise_leave_room",
+          "advise_check_sensor",
+          "advise_service_fan",
+          "no_action"
+        ],
+        "forbidden_now": [
+          "advise_open_window",
+          "fan_on"
+        ],
+        "question": "Should I open the window for fresh air?",
+        "language": "en"
+      },
+      "facts": [
+        {
+          "value": 30,
+          "source": "room > volume m3"
+        },
+        {
+          "value": 24,
+          "source": "room > preferred temp c"
+        },
+        {
+          "value": 642,
+          "source": "CO2 now (ppm)"
+        },
+        {
+          "value": 5,
+          "source": "CO2 trend (ppm/min)"
+        },
+        {
+          "value": 25.3,
+          "source": "temperature now (C)"
+        },
+        {
+          "value": 0.2,
+          "source": "temperature trend (C per 10 min)"
+        },
+        {
+          "value": 51,
+          "source": "humidity now (%)"
+        },
+        {
+          "value": 25.3,
+          "source": "feels-like temperature (C)"
+        },
+        {
+          "value": 14.5,
+          "source": "dew point (C)"
+        },
+        {
+          "value": 102,
+          "source": "PM2.5 now (ug/m3)"
+        },
+        {
+          "value": 6,
+          "source": "PM2.5 trend (per min)"
+        },
+        {
+          "value": 48,
+          "source": "noise, 5-min average (dBA)"
+        },
+        {
+          "value": 9.78,
+          "source": "gas sensor Rs/R0"
+        },
+        {
+          "value": 2,
+          "source": "people (CO2 estimate)"
+        },
+        {
+          "value": 525,
+          "source": "last hour > co2 ppm > min"
+        },
+        {
+          "value": 591,
+          "source": "last hour > co2 ppm > avg"
+        },
+        {
+          "value": 642,
+          "source": "last hour > co2 ppm > max"
+        },
+        {
+          "value": 25,
+          "source": "last hour > temp c > min"
+        },
+        {
+          "value": 25.2,
+          "source": "last hour > temp c > avg"
+        },
+        {
+          "value": 25.3,
+          "source": "last hour > temp c > max"
+        },
+        {
+          "value": 24,
+          "source": "last hour > pm25 ugm3 > min"
+        },
+        {
+          "value": 55,
+          "source": "last hour > pm25 ugm3 > avg"
+        },
+        {
+          "value": 102,
+          "source": "last hour > pm25 ugm3 > max"
+        },
+        {
+          "value": 102,
+          "source": "events > 0 > evidence > pm25 avg1"
+        },
+        {
+          "value": 5.97,
+          "source": "events > 0 > evidence > pm25 slope"
+        },
+        {
+          "value": 154,
+          "source": "events > 0 > evidence > pm10 avg1"
+        },
+        {
+          "value": 642,
+          "source": "events > 0 > evidence > co2 avg1"
+        },
+        {
+          "value": 5,
+          "source": "policy > fan on minutes > 0"
+        },
+        {
+          "value": 30,
+          "source": "policy > fan on minutes > 1"
+        },
+        {
+          "value": 22,
+          "source": "policy > ac setpoint c > 0"
+        },
+        {
+          "value": 28,
+          "source": "policy > ac setpoint c > 1"
+        },
+        {
+          "value": 1000,
+          "source": "policy > co2 guideline ppm"
+        },
+        {
+          "value": 60,
+          "source": "policy > pm25 limit ugm3"
+        },
+        {
+          "value": 55,
+          "source": "policy > noise limit dba"
+        },
+        {
+          "value": 1906,
+          "source": "policy > lpg helpline"
+        }
+      ],
+      "prompt_text": "CONTEXT:\n{\"room\":{\"volume_m3\":30,\"preferred_temp_c\":24},\"now\":{\"co2_ppm\":642,\"co2_trend_ppm_per_min\":5,\"temp_c\":25.3,\"temp_trend_c_per_10min\":0.2,\"humidity_pct\":51,\"feels_like_c\":25.3,\"dew_point_c\":14.5,\"pm25_ugm3\":102,\"pm25_trend_per_min\":6,\"noise_dba\":48,\"gas_rs_r0\":9.78,\"people_from_co2\":2,\"voice\":\"present\",\"window_open\":true,\"fan_on\":false,\"fan_locked\":false},\"last_hour\":{\"co2_ppm\":{\"min\":525,\"avg\":591,\"max\":642},\"temp_c\":{\"min\":25,\"avg\":25.2,\"max\":25.3},\"pm25_ugm3\":{\"min\":24,\"avg\":55,\"max\":102}},\"events\":[{\"type\":\"outdoor_pollution\",\"label\":\"Outdoor pollution coming in\",\"state\":\"active\",\"severity\":\"warning\",\"confidence\":\"high\",\"evidence\":{\"pm25_avg1\":102,\"pm25_slope\":5.97,\"pm10_avg1\":154,\"co2_avg1\":642,\"window_open\":true}}],\"trigger\":{\"kind\":\"question\",\"changes\":[]},\"forecast_10min\":null,\"last_promise\":null,\"air_audit\":null,\"camera\":null,\"policy\":{\"fan_on_minutes\":[5,30],\"ac_setpoint_c\":[22,28],\"co2_guideline_ppm\":1000,\"pm25_limit_ugm3\":60,\"noise_limit_dba\":55,\"lpg_helpline\":1906},\"allowed_actions\":[\"fan_off\",\"advise_close_window\",\"advise_ac\",\"advise_leave_room\",\"advise_check_sensor\",\"advise_service_fan\",\"no_action\"],\"forbidden_now\":[\"advise_open_window\",\"fan_on\"],\"question\":\"Should I open the window for fresh air?\",\"language\":\"en\"}\n\nTASK: Explain the situation and choose actions, following the rules.",
+      "response_text": "{\"room_status\":\"UNCOMFORTABLE\",\"headline\":\"Outdoor pollution is coming inside\",\"explanation\":\"Your PM2.5 is 102 ug/m3 and outdoor air pollution is coming in through the open window. Please close the window to keep the air clean.\",\"photo_observations\":{\"people_count\":null,\"window_open\":null},\"actions\":[{\"type\":\"advise_close_window\",\"reason\":\"Outdoor pollution is entering the room.\"}],\"confidence\":\"high\"}",
+      "checks": {
+        "schema": true,
+        "grounding": true,
+        "policy": true
+      },
+      "attempts": 1,
+      "first_try_errors": [],
+      "used_fallback": false,
+      "photo_sent": false,
+      "tokens_in": 1043,
+      "gemini_latency_ms": 1430
+    },
+    {
+      "key": "outdoor_pollution|ended|1",
+      "scenario": "outdoor_pollution",
+      "recorded_at": "2026-12-13T06:17:16.270Z",
+      "model": "gemini-3.5-flash-lite",
+      "trigger": {
+        "kind": "event",
+        "hazard": false,
+        "changes": [
+          {
+            "type": "outdoor_pollution",
+            "state": "ended",
+            "severity": "warning",
+            "id": "outdoor_pollution@2026-12-13T06:23:12.755Z"
+          }
+        ],
+        "firstS": 1797143932.755,
+        "atS": 1797143942.755
+      },
+      "context": {
+        "room": {
+          "volume_m3": 30,
+          "preferred_temp_c": 24
+        },
+        "now": {
+          "co2_ppm": 683,
+          "co2_trend_ppm_per_min": 2,
+          "temp_c": 25.5,
+          "temp_trend_c_per_10min": 0.1,
+          "humidity_pct": 51,
+          "feels_like_c": 25.4,
+          "dew_point_c": 14.7,
+          "pm25_ugm3": 141,
+          "pm25_trend_per_min": 3.1,
+          "noise_dba": 48,
+          "gas_rs_r0": 9.61,
+          "people_from_co2": 2,
+          "voice": "present",
+          "window_open": false,
+          "fan_on": false,
+          "fan_locked": false
+        },
+        "last_hour": {
+          "co2_ppm": {
+            "min": 525,
+            "avg": 623,
+            "max": 686
+          },
+          "temp_c": {
+            "min": 25,
+            "avg": 25.3,
+            "max": 25.5
+          },
+          "pm25_ugm3": {
+            "min": 24,
+            "avg": 84,
+            "max": 144
+          }
+        },
+        "events": [],
+        "trigger": {
+          "kind": "event",
+          "changes": [
+            "outdoor_pollution ended"
+          ]
+        },
+        "forecast_10min": null,
+        "last_promise": null,
+        "air_audit": null,
+        "camera": {
+          "people_seen": 2,
+          "faces_blurred": 2
+        },
+        "policy": {
+          "fan_on_minutes": [
+            5,
+            30
+          ],
+          "ac_setpoint_c": [
+            22,
+            28
+          ],
+          "co2_guideline_ppm": 1000,
+          "pm25_limit_ugm3": 60,
+          "noise_limit_dba": 55,
+          "lpg_helpline": 1906
+        },
+        "allowed_actions": [
+          "fan_on",
+          "fan_off",
+          "advise_open_window",
+          "advise_close_window",
+          "advise_ac",
+          "advise_leave_room",
+          "advise_check_sensor",
+          "advise_service_fan",
+          "no_action"
+        ],
+        "forbidden_now": [],
+        "question": null,
+        "language": "en"
+      },
+      "facts": [
+        {
+          "value": 30,
+          "source": "room > volume m3"
+        },
+        {
+          "value": 24,
+          "source": "room > preferred temp c"
+        },
+        {
+          "value": 683,
+          "source": "CO2 now (ppm)"
+        },
+        {
+          "value": 2,
+          "source": "CO2 trend (ppm/min)"
+        },
+        {
+          "value": 25.5,
+          "source": "temperature now (C)"
+        },
+        {
+          "value": 0.1,
+          "source": "temperature trend (C per 10 min)"
+        },
+        {
+          "value": 51,
+          "source": "humidity now (%)"
+        },
+        {
+          "value": 25.4,
+          "source": "feels-like temperature (C)"
+        },
+        {
+          "value": 14.7,
+          "source": "dew point (C)"
+        },
+        {
+          "value": 141,
+          "source": "PM2.5 now (ug/m3)"
+        },
+        {
+          "value": 3.1,
+          "source": "PM2.5 trend (per min)"
+        },
+        {
+          "value": 48,
+          "source": "noise, 5-min average (dBA)"
+        },
+        {
+          "value": 9.61,
+          "source": "gas sensor Rs/R0"
+        },
+        {
+          "value": 2,
+          "source": "people (CO2 estimate)"
+        },
+        {
+          "value": 525,
+          "source": "last hour > co2 ppm > min"
+        },
+        {
+          "value": 623,
+          "source": "last hour > co2 ppm > avg"
+        },
+        {
+          "value": 686,
+          "source": "last hour > co2 ppm > max"
+        },
+        {
+          "value": 25,
+          "source": "last hour > temp c > min"
+        },
+        {
+          "value": 25.3,
+          "source": "last hour > temp c > avg"
+        },
+        {
+          "value": 25.5,
+          "source": "last hour > temp c > max"
+        },
+        {
+          "value": 24,
+          "source": "last hour > pm25 ugm3 > min"
+        },
+        {
+          "value": 84,
+          "source": "last hour > pm25 ugm3 > avg"
+        },
+        {
+          "value": 144,
+          "source": "last hour > pm25 ugm3 > max"
+        },
+        {
+          "value": 2,
+          "source": "camera > people seen"
+        },
+        {
+          "value": 2,
+          "source": "camera > faces blurred"
+        },
+        {
+          "value": 5,
+          "source": "policy > fan on minutes > 0"
+        },
+        {
+          "value": 30,
+          "source": "policy > fan on minutes > 1"
+        },
+        {
+          "value": 22,
+          "source": "policy > ac setpoint c > 0"
+        },
+        {
+          "value": 28,
+          "source": "policy > ac setpoint c > 1"
+        },
+        {
+          "value": 1000,
+          "source": "policy > co2 guideline ppm"
+        },
+        {
+          "value": 60,
+          "source": "policy > pm25 limit ugm3"
+        },
+        {
+          "value": 55,
+          "source": "policy > noise limit dba"
+        },
+        {
+          "value": 1906,
+          "source": "policy > lpg helpline"
+        }
+      ],
+      "prompt_text": "CONTEXT:\n{\"room\":{\"volume_m3\":30,\"preferred_temp_c\":24},\"now\":{\"co2_ppm\":683,\"co2_trend_ppm_per_min\":2,\"temp_c\":25.5,\"temp_trend_c_per_10min\":0.1,\"humidity_pct\":51,\"feels_like_c\":25.4,\"dew_point_c\":14.7,\"pm25_ugm3\":141,\"pm25_trend_per_min\":3.1,\"noise_dba\":48,\"gas_rs_r0\":9.61,\"people_from_co2\":2,\"voice\":\"present\",\"window_open\":false,\"fan_on\":false,\"fan_locked\":false},\"last_hour\":{\"co2_ppm\":{\"min\":525,\"avg\":623,\"max\":686},\"temp_c\":{\"min\":25,\"avg\":25.3,\"max\":25.5},\"pm25_ugm3\":{\"min\":24,\"avg\":84,\"max\":144}},\"events\":[],\"trigger\":{\"kind\":\"event\",\"changes\":[\"outdoor_pollution ended\"]},\"forecast_10min\":null,\"last_promise\":null,\"air_audit\":null,\"camera\":{\"people_seen\":2,\"faces_blurred\":2},\"policy\":{\"fan_on_minutes\":[5,30],\"ac_setpoint_c\":[22,28],\"co2_guideline_ppm\":1000,\"pm25_limit_ugm3\":60,\"noise_limit_dba\":55,\"lpg_helpline\":1906},\"allowed_actions\":[\"fan_on\",\"fan_off\",\"advise_open_window\",\"advise_close_window\",\"advise_ac\",\"advise_leave_room\",\"advise_check_sensor\",\"advise_service_fan\",\"no_action\"],\"forbidden_now\":[],\"question\":null,\"language\":\"en\"}\n\nTASK: Explain the situation and choose actions, following the rules.",
+      "response_text": "{\n  \"room_status\": \"UNCOMFORTABLE\",\n  \"headline\": \"Outdoor pollution has ended, but PM2.5 remains high.\",\n  \"explanation\": \"PM2.5 is at 141 ug/m3, which exceeds the limit. The window is closed and the outdoor pollution event has ended.\",\n  \"photo_observations\": {\n    \"people_count\": 2,\n    \"window_open\": false\n  },\n  \"actions\": [\n    {\n      \"type\": \"no_action\",\n      \"reason\": \"No active events requiring intervention right now.\"\n    }\n  ],\n  \"confidence\": \"high\"\n}",
+      "checks": {
+        "schema": true,
+        "grounding": true,
+        "policy": true
+      },
+      "attempts": 1,
+      "first_try_errors": [],
+      "used_fallback": false,
+      "photo_sent": false,
+      "tokens_in": 976,
+      "gemini_latency_ms": 1835
+    }
+  ]
+}

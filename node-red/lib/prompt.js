@@ -16,9 +16,12 @@ Decide what to tell the occupants and which actions to take. Rules:
 4. You cannot control, silence or override the gas alarm or the fan lock. During a gas hazard never switch
    the fan; tell people to leave, not to touch switches, and to call the LPG helpline.
 5. room_status: HAZARD only for an active gas hazard (lpg_leak or smoke_fire); SENSOR_FAULT for a sensor fault;
-   STUFFY for stale air, crowding or cooking fumes; UNCOMFORTABLE for heat, damp air, noise or outdoor
+   STUFFY for stale air, crowding, cooking fumes or a weak fan; UNCOMFORTABLE for heat, damp air, noise or outdoor
    pollution; GOOD when nothing is wrong.
 6. If last_promise is "broken", say so honestly in one short phrase and use its diagnosis.
+   air_audit, if present, is a MEASUREMENT of the real fresh-air rate (CO2 fading in the empty room):
+   use it to explain a broken promise or a fan that did not help. Advise servicing the fan only when
+   the weak_fan event is active.
 7. photo_observations: what you see in the photo (people count, window open), or null if there is no photo.
 8. Plain, calm, friendly English. headline: at most 12 words. explanation: at most 60 words.
    Reply only with JSON in the given schema.`;

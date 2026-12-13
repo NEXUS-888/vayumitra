@@ -1,0 +1,141 @@
+{
+  "generated_at": "2026-12-13T06:19:03+00:00",
+  "ai_mode": "record",
+  "scenarios": 1,
+  "edge_anomaly_response": {
+    "trials": 0,
+    "fired": 0,
+    "median_ms": null,
+    "max_ms": null,
+    "offline_trials": 0,
+    "offline_fired": 0,
+    "offline_max_ms": null,
+    "fan_switched_during_alarm": 0,
+    "rows": []
+  },
+  "structured_output_integrity": {
+    "decisions": 3,
+    "ai_answers": 3,
+    "first_try_pass_pct": 100.0,
+    "pass_after_retry_pct": 100.0,
+    "fallbacks": 0,
+    "fallback_reasons": [],
+    "final_valid_pct": 100.0,
+    "grounded_pct": 100.0,
+    "unsafe_fan_cmds_sent": 0,
+    "forbidden_actions_shown": 0
+  },
+  "contextual_relevance": {
+    "scenarios_correct": 1,
+    "scenarios": 1,
+    "pct": 100.0
+  },
+  "event_accuracy": {
+    "scenarios_fully_correct": 1,
+    "recall_pct": 100.0,
+    "precision_pct": 100.0,
+    "alarms_correct": 1
+  },
+  "promise_ledger": {
+    "promises_resolved": 0,
+    "kept": 0,
+    "broken": 0,
+    "not_followed": 0,
+    "accuracy_pct": null,
+    "mean_abs_error_ppm": null
+  },
+  "privacy": {
+    "snapshots_checked": 1,
+    "faces_detectable_after_blur": 0,
+    "raw_images_published": 0
+  },
+  "data_reduction": {
+    "simulated_minutes": 35.0,
+    "raw_readings": 14280,
+    "ai_calls_for_events": 2,
+    "readings_per_day": 587520,
+    "ai_calls_per_day": 82.3,
+    "median_prompt_tokens": 1040
+  },
+  "ai_latency": {
+    "median_gemini_ms": 1558,
+    "max_gemini_ms": 1835,
+    "answers_measured": 3
+  },
+  "air_audit": {
+    "hidden_faults": [],
+    "audits_run": 0,
+    "false_weak_fan_scenarios": []
+  },
+  "closed_loop": {
+    "fan_not_helping_detected": false
+  },
+  "tests": {
+    "python": "79 passed in 36.90s",
+    "js": "122 passed, 0 failed",
+    "red_team": {
+      "cases": 24,
+      "blocked": 24,
+      "suite_failures": 0
+    }
+  },
+  "per_scenario": {
+    "outdoor_pollution": {
+      "events_detected": {
+        "outdoor_pollution": -0.5
+      },
+      "events_missing": [],
+      "events_unexpected": [],
+      "events_correct": true,
+      "alarm_fired": false,
+      "alarm_expected": false,
+      "decisions": 3,
+      "ai_answers": 3,
+      "sources": {
+        "gemini": 3,
+        "replay": 0,
+        "fallback": 0
+      },
+      "relevance": {
+        "pass": true,
+        "cause_keyword": true,
+        "required_actions": true,
+        "status": true,
+        "statuses": [
+          "UNCOMFORTABLE"
+        ],
+        "actions": [
+          "advise_close_window",
+          "no_action"
+        ]
+      },
+      "forbidden_shown": [],
+      "unsafe_fan_cmds": 0,
+      "fan_cmds": 0,
+      "ledger": [],
+      "snapshots": [
+        "outdoor_pollution_20261213_114528_770.jpg"
+      ],
+      "example": {
+        "headline": "Outdoor pollution is entering the room",
+        "explanation": "PM2.5 has risen to 75 ug/m3 with the window open. Please close the window to keep outside air out.",
+        "actions": [
+          "advise_close_window"
+        ],
+        "source": "gemini",
+        "grounding": [
+          {
+            "where": "explanation",
+            "text": "75",
+            "value": 75,
+            "source": "PM2.5 now (ug/m3)"
+          }
+        ]
+      },
+      "readings": 14280,
+      "event_calls": 2,
+      "air_audits": [],
+      "hidden_fan_pct": null
+    }
+  }
+}

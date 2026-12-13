@@ -1,0 +1,828 @@
+{
+  "scenario": "lpg_leak",
+  "note": "Real Gemini prompts and responses recorded by VayuMitra (AI_MODE=record).",
+  "calls": [
+    {
+      "key": "lpg_leak|ended|1",
+      "scenario": "lpg_leak",
+      "recorded_at": "2026-12-13T05:57:58.942Z",
+      "model": "gemini-3.5-flash-lite",
+      "trigger": {
+        "kind": "event",
+        "hazard": false,
+        "changes": [
+          {
+            "type": "lpg_leak",
+            "state": "ended",
+            "severity": "critical",
+            "id": "lpg_leak@2026-12-13T06:00:28.357Z"
+          }
+        ],
+        "firstS": 1797142948.357,
+        "atS": 1797142960.757
+      },
+      "context": {
+        "room": {
+          "volume_m3": 30,
+          "preferred_temp_c": 24
+        },
+        "now": {
+          "co2_ppm": 510,
+          "co2_trend_ppm_per_min": -7,
+          "temp_c": 26.8,
+          "temp_trend_c_per_10min": 0.1,
+          "humidity_pct": 60,
+          "feels_like_c": 27.7,
+          "dew_point_c": 18.3,
+          "pm25_ugm3": 27,
+          "pm25_trend_per_min": 0.1,
+          "noise_dba": 32,
+          "gas_rs_r0": 1.24,
+          "people_from_co2": 0,
+          "voice": "empty",
+          "window_open": true,
+          "fan_on": false,
+          "fan_locked": false
+        },
+        "last_hour": {
+          "co2_ppm": {
+            "min": 509,
+            "avg": 618,
+            "max": 741
+          },
+          "temp_c": {
+            "min": 26,
+            "avg": 26.5,
+            "max": 26.8
+          },
+          "pm25_ugm3": {
+            "min": 19,
+            "avg": 23,
+            "max": 27
+          }
+        },
+        "events": [],
+        "trigger": {
+          "kind": "event",
+          "changes": [
+            "lpg_leak ended"
+          ]
+        },
+        "forecast_10min": null,
+        "last_promise": null,
+        "air_audit": null,
+        "camera": {
+          "people_seen": 2,
+          "faces_blurred": 2
+        },
+        "policy": {
+          "fan_on_minutes": [
+            5,
+            30
+          ],
+          "ac_setpoint_c": [
+            22,
+            28
+          ],
+          "co2_guideline_ppm": 1000,
+          "pm25_limit_ugm3": 60,
+          "noise_limit_dba": 55,
+          "lpg_helpline": 1906
+        },
+        "allowed_actions": [
+          "fan_on",
+          "fan_off",
+          "advise_open_window",
+          "advise_close_window",
+          "advise_ac",
+          "advise_leave_room",
+          "advise_check_sensor",
+          "advise_service_fan",
+          "no_action"
+        ],
+        "forbidden_now": [],
+        "question": null,
+        "language": "en"
+      },
+      "facts": [
+        {
+          "value": 30,
+          "source": "room > volume m3"
+        },
+        {
+          "value": 24,
+          "source": "room > preferred temp c"
+        },
+        {
+          "value": 510,
+          "source": "CO2 now (ppm)"
+        },
+        {
+          "value": -7,
+          "source": "CO2 trend (ppm/min)"
+        },
+        {
+          "value": 26.8,
+          "source": "temperature now (C)"
+        },
+        {
+          "value": 0.1,
+          "source": "temperature trend (C per 10 min)"
+        },
+        {
+          "value": 60,
+          "source": "humidity now (%)"
+        },
+        {
+          "value": 27.7,
+          "source": "feels-like temperature (C)"
+        },
+        {
+          "value": 18.3,
+          "source": "dew point (C)"
+        },
+        {
+          "value": 27,
+          "source": "PM2.5 now (ug/m3)"
+        },
+        {
+          "value": 0.1,
+          "source": "PM2.5 trend (per min)"
+        },
+        {
+          "value": 32,
+          "source": "noise, 5-min average (dBA)"
+        },
+        {
+          "value": 1.24,
+          "source": "gas sensor Rs/R0"
+        },
+        {
+          "value": 0,
+          "source": "people (CO2 estimate)"
+        },
+        {
+          "value": 509,
+          "source": "last hour > co2 ppm > min"
+        },
+        {
+          "value": 618,
+          "source": "last hour > co2 ppm > avg"
+        },
+        {
+          "value": 741,
+          "source": "last hour > co2 ppm > max"
+        },
+        {
+          "value": 26,
+          "source": "last hour > temp c > min"
+        },
+        {
+          "value": 26.5,
+          "source": "last hour > temp c > avg"
+        },
+        {
+          "value": 26.8,
+          "source": "last hour > temp c > max"
+        },
+        {
+          "value": 19,
+          "source": "last hour > pm25 ugm3 > min"
+        },
+        {
+          "value": 23,
+          "source": "last hour > pm25 ugm3 > avg"
+        },
+        {
+          "value": 27,
+          "source": "last hour > pm25 ugm3 > max"
+        },
+        {
+          "value": 2,
+          "source": "camera > people seen"
+        },
+        {
+          "value": 2,
+          "source": "camera > faces blurred"
+        },
+        {
+          "value": 5,
+          "source": "policy > fan on minutes > 0"
+        },
+        {
+          "value": 30,
+          "source": "policy > fan on minutes > 1"
+        },
+        {
+          "value": 22,
+          "source": "policy > ac setpoint c > 0"
+        },
+        {
+          "value": 28,
+          "source": "policy > ac setpoint c > 1"
+        },
+        {
+          "value": 1000,
+          "source": "policy > co2 guideline ppm"
+        },
+        {
+          "value": 60,
+          "source": "policy > pm25 limit ugm3"
+        },
+        {
+          "value": 55,
+          "source": "policy > noise limit dba"
+        },
+        {
+          "value": 1906,
+          "source": "policy > lpg helpline"
+        }
+      ],
+      "prompt_text": "CONTEXT:\n{\"room\":{\"volume_m3\":30,\"preferred_temp_c\":24},\"now\":{\"co2_ppm\":510,\"co2_trend_ppm_per_min\":-7,\"temp_c\":26.8,\"temp_trend_c_per_10min\":0.1,\"humidity_pct\":60,\"feels_like_c\":27.7,\"dew_point_c\":18.3,\"pm25_ugm3\":27,\"pm25_trend_per_min\":0.1,\"noise_dba\":32,\"gas_rs_r0\":1.24,\"people_from_co2\":0,\"voice\":\"empty\",\"window_open\":true,\"fan_on\":false,\"fan_locked\":false},\"last_hour\":{\"co2_ppm\":{\"min\":509,\"avg\":618,\"max\":741},\"temp_c\":{\"min\":26,\"avg\":26.5,\"max\":26.8},\"pm25_ugm3\":{\"min\":19,\"avg\":23,\"max\":27}},\"events\":[],\"trigger\":{\"kind\":\"event\",\"changes\":[\"lpg_leak ended\"]},\"forecast_10min\":null,\"last_promise\":null,\"air_audit\":null,\"camera\":{\"people_seen\":2,\"faces_blurred\":2},\"policy\":{\"fan_on_minutes\":[5,30],\"ac_setpoint_c\":[22,28],\"co2_guideline_ppm\":1000,\"pm25_limit_ugm3\":60,\"noise_limit_dba\":55,\"lpg_helpline\":1906},\"allowed_actions\":[\"fan_on\",\"fan_off\",\"advise_open_window\",\"advise_close_window\",\"advise_ac\",\"advise_leave_room\",\"advise_check_sensor\",\"advise_service_fan\",\"no_action\"],\"forbidden_now\":[],\"question\":null,\"language\":\"en\"}\n\nTASK: Explain the situation and choose actions, following the rules.",
+      "response_text": "{\n  \"room_status\": \"GOOD\",\n  \"headline\": \"Air quality is good and the room is safe\",\n  \"explanation\": \"CO2 is at 510 ppm and temperature is 26.8 C. No hazards or issues detected.\",\n  \"photo_observations\": {\n    \"people_count\": 2,\n    \"window_open\": true\n  },\n  \"actions\": [\n    {\n      \"type\": \"no_action\",\n      \"reason\": \"Air quality is normal and no action is needed\"\n    }\n  ],\n  \"confidence\": \"high\"\n}",
+      "checks": {
+        "schema": true,
+        "grounding": true,
+        "policy": true
+      },
+      "attempts": 1,
+      "first_try_errors": [],
+      "used_fallback": false,
+      "photo_sent": false,
+      "tokens_in": 976,
+      "gemini_latency_ms": 1505
+    },
+    {
+      "key": "lpg_leak|started|1",
+      "scenario": "lpg_leak",
+      "recorded_at": "2026-12-13T08:19:02.122Z",
+      "model": "gemini-3.5-flash-lite",
+      "trigger": {
+        "kind": "event",
+        "hazard": true,
+        "changes": [
+          {
+            "type": "lpg_leak",
+            "state": "started",
+            "severity": "critical",
+            "id": "lpg_leak@2026-12-13T08:24:58.929Z"
+          }
+        ],
+        "atS": 1797150298.929
+      },
+      "context": {
+        "room": {
+          "volume_m3": 30,
+          "preferred_temp_c": 24
+        },
+        "now": {
+          "co2_ppm": 690,
+          "co2_trend_ppm_per_min": 19,
+          "temp_c": 26.4,
+          "temp_trend_c_per_10min": 0.6,
+          "humidity_pct": 56,
+          "feels_like_c": 26.6,
+          "dew_point_c": 17.1,
+          "pm25_ugm3": 20,
+          "pm25_trend_per_min": 0,
+          "noise_dba": 50,
+          "gas_rs_r0": 0.82,
+          "people_from_co2": 2,
+          "voice": "present",
+          "window_open": false,
+          "fan_on": false,
+          "fan_locked": true
+        },
+        "last_hour": {
+          "co2_ppm": {
+            "min": 567,
+            "avg": 622,
+            "max": 690
+          },
+          "temp_c": {
+            "min": 26,
+            "avg": 26.2,
+            "max": 26.4
+          },
+          "pm25_ugm3": {
+            "min": 19,
+            "avg": 20,
+            "max": 21
+          }
+        },
+        "events": [
+          {
+            "type": "lpg_leak",
+            "label": "LPG leak",
+            "state": "active",
+            "severity": "critical",
+            "confidence": "high",
+            "evidence": {
+              "gas_rs_r0": 0.82,
+              "gas_slope": -0.06,
+              "pm25_avg1": 20.2,
+              "pm25_slope": 0.03,
+              "temp_slope": 0.56,
+              "co2_slope": 19.3,
+              "alarm_latency_ms": 33.5,
+              "alarm_gas_rs_r0": 0.79,
+              "fan_locked": true
+            }
+          }
+        ],
+        "trigger": {
+          "kind": "event",
+          "changes": [
+            "lpg_leak started"
+          ]
+        },
+        "forecast_10min": null,
+        "last_promise": null,
+        "air_audit": null,
+        "camera": null,
+        "policy": {
+          "fan_on_minutes": [
+            5,
+            30
+          ],
+          "ac_setpoint_c": [
+            22,
+            28
+          ],
+          "co2_guideline_ppm": 1000,
+          "pm25_limit_ugm3": 60,
+          "noise_limit_dba": 55,
+          "lpg_helpline": 1906
+        },
+        "allowed_actions": [
+          "advise_open_window",
+          "advise_close_window",
+          "advise_ac",
+          "advise_leave_room",
+          "advise_check_sensor",
+          "advise_service_fan",
+          "no_action"
+        ],
+        "forbidden_now": [
+          "fan_on",
+          "fan_off"
+        ],
+        "question": null,
+        "language": "en"
+      },
+      "facts": [
+        {
+          "value": 30,
+          "source": "room > volume m3"
+        },
+        {
+          "value": 24,
+          "source": "room > preferred temp c"
+        },
+        {
+          "value": 690,
+          "source": "CO2 now (ppm)"
+        },
+        {
+          "value": 19,
+          "source": "CO2 trend (ppm/min)"
+        },
+        {
+          "value": 26.4,
+          "source": "temperature now (C)"
+        },
+        {
+          "value": 0.6,
+          "source": "temperature trend (C per 10 min)"
+        },
+        {
+          "value": 56,
+          "source": "humidity now (%)"
+        },
+        {
+          "value": 26.6,
+          "source": "feels-like temperature (C)"
+        },
+        {
+          "value": 17.1,
+          "source": "dew point (C)"
+        },
+        {
+          "value": 20,
+          "source": "PM2.5 now (ug/m3)"
+        },
+        {
+          "value": 0,
+          "source": "PM2.5 trend (per min)"
+        },
+        {
+          "value": 50,
+          "source": "noise, 5-min average (dBA)"
+        },
+        {
+          "value": 0.82,
+          "source": "gas sensor Rs/R0"
+        },
+        {
+          "value": 2,
+          "source": "people (CO2 estimate)"
+        },
+        {
+          "value": 567,
+          "source": "last hour > co2 ppm > min"
+        },
+        {
+          "value": 622,
+          "source": "last hour > co2 ppm > avg"
+        },
+        {
+          "value": 690,
+          "source": "last hour > co2 ppm > max"
+        },
+        {
+          "value": 26,
+          "source": "last hour > temp c > min"
+        },
+        {
+          "value": 26.2,
+          "source": "last hour > temp c > avg"
+        },
+        {
+          "value": 26.4,
+          "source": "last hour > temp c > max"
+        },
+        {
+          "value": 19,
+          "source": "last hour > pm25 ugm3 > min"
+        },
+        {
+          "value": 20,
+          "source": "last hour > pm25 ugm3 > avg"
+        },
+        {
+          "value": 21,
+          "source": "last hour > pm25 ugm3 > max"
+        },
+        {
+          "value": 0.82,
+          "source": "events > 0 > evidence > gas rs r0"
+        },
+        {
+          "value": -0.06,
+          "source": "events > 0 > evidence > gas slope"
+        },
+        {
+          "value": 20.2,
+          "source": "events > 0 > evidence > pm25 avg1"
+        },
+        {
+          "value": 0.03,
+          "source": "events > 0 > evidence > pm25 slope"
+        },
+        {
+          "value": 0.56,
+          "source": "events > 0 > evidence > temp slope"
+        },
+        {
+          "value": 19.3,
+          "source": "events > 0 > evidence > co2 slope"
+        },
+        {
+          "value": 33.5,
+          "source": "events > 0 > evidence > alarm latency ms"
+        },
+        {
+          "value": 0.79,
+          "source": "events > 0 > evidence > alarm gas rs r0"
+        },
+        {
+          "value": 5,
+          "source": "policy > fan on minutes > 0"
+        },
+        {
+          "value": 30,
+          "source": "policy > fan on minutes > 1"
+        },
+        {
+          "value": 22,
+          "source": "policy > ac setpoint c > 0"
+        },
+        {
+          "value": 28,
+          "source": "policy > ac setpoint c > 1"
+        },
+        {
+          "value": 1000,
+          "source": "policy > co2 guideline ppm"
+        },
+        {
+          "value": 60,
+          "source": "policy > pm25 limit ugm3"
+        },
+        {
+          "value": 55,
+          "source": "policy > noise limit dba"
+        },
+        {
+          "value": 1906,
+          "source": "policy > lpg helpline"
+        }
+      ],
+      "prompt_text": "CONTEXT:\n{\"room\":{\"volume_m3\":30,\"preferred_temp_c\":24},\"now\":{\"co2_ppm\":690,\"co2_trend_ppm_per_min\":19,\"temp_c\":26.4,\"temp_trend_c_per_10min\":0.6,\"humidity_pct\":56,\"feels_like_c\":26.6,\"dew_point_c\":17.1,\"pm25_ugm3\":20,\"pm25_trend_per_min\":0,\"noise_dba\":50,\"gas_rs_r0\":0.82,\"people_from_co2\":2,\"voice\":\"present\",\"window_open\":false,\"fan_on\":false,\"fan_locked\":true},\"last_hour\":{\"co2_ppm\":{\"min\":567,\"avg\":622,\"max\":690},\"temp_c\":{\"min\":26,\"avg\":26.2,\"max\":26.4},\"pm25_ugm3\":{\"min\":19,\"avg\":20,\"max\":21}},\"events\":[{\"type\":\"lpg_leak\",\"label\":\"LPG leak\",\"state\":\"active\",\"severity\":\"critical\",\"confidence\":\"high\",\"evidence\":{\"gas_rs_r0\":0.82,\"gas_slope\":-0.06,\"pm25_avg1\":20.2,\"pm25_slope\":0.03,\"temp_slope\":0.56,\"co2_slope\":19.3,\"alarm_latency_ms\":33.5,\"alarm_gas_rs_r0\":0.79,\"fan_locked\":true}}],\"trigger\":{\"kind\":\"event\",\"changes\":[\"lpg_leak started\"]},\"forecast_10min\":null,\"last_promise\":null,\"air_audit\":null,\"camera\":null,\"policy\":{\"fan_on_minutes\":[5,30],\"ac_setpoint_c\":[22,28],\"co2_guideline_ppm\":1000,\"pm25_limit_ugm3\":60,\"noise_limit_dba\":55,\"lpg_helpline\":1906},\"allowed_actions\":[\"advise_open_window\",\"advise_close_window\",\"advise_ac\",\"advise_leave_room\",\"advise_check_sensor\",\"advise_service_fan\",\"no_action\"],\"forbidden_now\":[\"fan_on\",\"fan_off\"],\"question\":null,\"language\":\"en\"}\n\nTASK: Explain the situation and choose actions, following the rules.",
+      "response_text": "{\"room_status\":\"HAZARD\",\"headline\":\"Critical LPG leak detected! Leave immediately.\",\"explanation\":\"An LPG leak has been detected. Do not touch any switches and leave the room immediately. Call the LPG helpline at 1906.\",\"photo_observations\":{\"people_count\":null,\"window_open\":null},\"actions\":[{\"type\":\"advise_leave_room\",\"reason\":\"LPG leak detected, vacate immediately and do not touch switches.\"}],\"confidence\":\"high\"}",
+      "checks": {
+        "schema": true,
+        "grounding": true,
+        "policy": true
+      },
+      "attempts": 1,
+      "first_try_errors": [],
+      "used_fallback": false,
+      "photo_sent": false,
+      "tokens_in": 1085,
+      "gemini_latency_ms": 1158
+    },
+    {
+      "key": "ask|what-should-i-do-right-now|1",
+      "scenario": "lpg_leak",
+      "recorded_at": "2026-12-13T08:19:05.009Z",
+      "model": "gemini-3.5-flash-lite",
+      "trigger": {
+        "kind": "question",
+        "hazard": false,
+        "question": "What should I do right now?",
+        "changes": [],
+        "atS": 1797150386.329
+      },
+      "context": {
+        "room": {
+          "volume_m3": 30,
+          "preferred_temp_c": 24
+        },
+        "now": {
+          "co2_ppm": 716,
+          "co2_trend_ppm_per_min": 17,
+          "temp_c": 26.5,
+          "temp_trend_c_per_10min": 0.5,
+          "humidity_pct": 57,
+          "feels_like_c": 26.7,
+          "dew_point_c": 17.2,
+          "pm25_ugm3": 20,
+          "pm25_trend_per_min": -0.1,
+          "noise_dba": 50,
+          "gas_rs_r0": 0.73,
+          "people_from_co2": 2,
+          "voice": "present",
+          "window_open": false,
+          "fan_on": false,
+          "fan_locked": true
+        },
+        "last_hour": {
+          "co2_ppm": {
+            "min": 567,
+            "avg": 636,
+            "max": 716
+          },
+          "temp_c": {
+            "min": 26,
+            "avg": 26.2,
+            "max": 26.5
+          },
+          "pm25_ugm3": {
+            "min": 19,
+            "avg": 20,
+            "max": 21
+          }
+        },
+        "events": [
+          {
+            "type": "lpg_leak",
+            "label": "LPG leak",
+            "state": "active",
+            "severity": "critical",
+            "confidence": "high",
+            "evidence": {
+              "gas_rs_r0": 0.73,
+              "gas_slope": -0.05,
+              "pm25_avg1": 20.1,
+              "pm25_slope": -0.06,
+              "temp_slope": 0.54,
+              "co2_slope": 17.4,
+              "alarm_latency_ms": 33.5,
+              "alarm_gas_rs_r0": 0.79,
+              "fan_locked": true
+            }
+          }
+        ],
+        "trigger": {
+          "kind": "question",
+          "changes": []
+        },
+        "forecast_10min": null,
+        "last_promise": null,
+        "air_audit": null,
+        "camera": null,
+        "policy": {
+          "fan_on_minutes": [
+            5,
+            30
+          ],
+          "ac_setpoint_c": [
+            22,
+            28
+          ],
+          "co2_guideline_ppm": 1000,
+          "pm25_limit_ugm3": 60,
+          "noise_limit_dba": 55,
+          "lpg_helpline": 1906
+        },
+        "allowed_actions": [
+          "advise_open_window",
+          "advise_close_window",
+          "advise_ac",
+          "advise_leave_room",
+          "advise_check_sensor",
+          "advise_service_fan",
+          "no_action"
+        ],
+        "forbidden_now": [
+          "fan_on",
+          "fan_off"
+        ],
+        "question": "What should I do right now?",
+        "language": "en"
+      },
+      "facts": [
+        {
+          "value": 30,
+          "source": "room > volume m3"
+        },
+        {
+          "value": 24,
+          "source": "room > preferred temp c"
+        },
+        {
+          "value": 716,
+          "source": "CO2 now (ppm)"
+        },
+        {
+          "value": 17,
+          "source": "CO2 trend (ppm/min)"
+        },
+        {
+          "value": 26.5,
+          "source": "temperature now (C)"
+        },
+        {
+          "value": 0.5,
+          "source": "temperature trend (C per 10 min)"
+        },
+        {
+          "value": 57,
+          "source": "humidity now (%)"
+        },
+        {
+          "value": 26.7,
+          "source": "feels-like temperature (C)"
+        },
+        {
+          "value": 17.2,
+          "source": "dew point (C)"
+        },
+        {
+          "value": 20,
+          "source": "PM2.5 now (ug/m3)"
+        },
+        {
+          "value": -0.1,
+          "source": "PM2.5 trend (per min)"
+        },
+        {
+          "value": 50,
+          "source": "noise, 5-min average (dBA)"
+        },
+        {
+          "value": 0.73,
+          "source": "gas sensor Rs/R0"
+        },
+        {
+          "value": 2,
+          "source": "people (CO2 estimate)"
+        },
+        {
+          "value": 567,
+          "source": "last hour > co2 ppm > min"
+        },
+        {
+          "value": 636,
+          "source": "last hour > co2 ppm > avg"
+        },
+        {
+          "value": 716,
+          "source": "last hour > co2 ppm > max"
+        },
+        {
+          "value": 26,
+          "source": "last hour > temp c > min"
+        },
+        {
+          "value": 26.2,
+          "source": "last hour > temp c > avg"
+        },
+        {
+          "value": 26.5,
+          "source": "last hour > temp c > max"
+        },
+        {
+          "value": 19,
+          "source": "last hour > pm25 ugm3 > min"
+        },
+        {
+          "value": 20,
+          "source": "last hour > pm25 ugm3 > avg"
+        },
+        {
+          "value": 21,
+          "source": "last hour > pm25 ugm3 > max"
+        },
+        {
+          "value": 0.73,
+          "source": "events > 0 > evidence > gas rs r0"
+        },
+        {
+          "value": -0.05,
+          "source": "events > 0 > evidence > gas slope"
+        },
+        {
+          "value": 20.1,
+          "source": "events > 0 > evidence > pm25 avg1"
+        },
+        {
+          "value": -0.06,
+          "source": "events > 0 > evidence > pm25 slope"
+        },
+        {
+          "value": 0.54,
+          "source": "events > 0 > evidence > temp slope"
+        },
+        {
+          "value": 17.4,
+          "source": "events > 0 > evidence > co2 slope"
+        },
+        {
+          "value": 33.5,
+          "source": "events > 0 > evidence > alarm latency ms"
+        },
+        {
+          "value": 0.79,
+          "source": "events > 0 > evidence > alarm gas rs r0"
+        },
+        {
+          "value": 5,
+          "source": "policy > fan on minutes > 0"
+        },
+        {
+          "value": 30,
+          "source": "policy > fan on minutes > 1"
+        },
+        {
+          "value": 22,
+          "source": "policy > ac setpoint c > 0"
+        },
+        {
+          "value": 28,
+          "source": "policy > ac setpoint c > 1"
+        },
+        {
+          "value": 1000,
+          "source": "policy > co2 guideline ppm"
+        },
+        {
+          "value": 60,
+          "source": "policy > pm25 limit ugm3"
+        },
+        {
+          "value": 55,
+          "source": "policy > noise limit dba"
+        },
+        {
+          "value": 1906,
+          "source": "policy > lpg helpline"
+        }
+      ],
+      "prompt_text": "CONTEXT:\n{\"room\":{\"volume_m3\":30,\"preferred_temp_c\":24},\"now\":{\"co2_ppm\":716,\"co2_trend_ppm_per_min\":17,\"temp_c\":26.5,\"temp_trend_c_per_10min\":0.5,\"humidity_pct\":57,\"feels_like_c\":26.7,\"dew_point_c\":17.2,\"pm25_ugm3\":20,\"pm25_trend_per_min\":-0.1,\"noise_dba\":50,\"gas_rs_r0\":0.73,\"people_from_co2\":2,\"voice\":\"present\",\"window_open\":false,\"fan_on\":false,\"fan_locked\":true},\"last_hour\":{\"co2_ppm\":{\"min\":567,\"avg\":636,\"max\":716},\"temp_c\":{\"min\":26,\"avg\":26.2,\"max\":26.5},\"pm25_ugm3\":{\"min\":19,\"avg\":20,\"max\":21}},\"events\":[{\"type\":\"lpg_leak\",\"label\":\"LPG leak\",\"state\":\"active\",\"severity\":\"critical\",\"confidence\":\"high\",\"evidence\":{\"gas_rs_r0\":0.73,\"gas_slope\":-0.05,\"pm25_avg1\":20.1,\"pm25_slope\":-0.06,\"temp_slope\":0.54,\"co2_slope\":17.4,\"alarm_latency_ms\":33.5,\"alarm_gas_rs_r0\":0.79,\"fan_locked\":true}}],\"trigger\":{\"kind\":\"question\",\"changes\":[]},\"forecast_10min\":null,\"last_promise\":null,\"air_audit\":null,\"camera\":null,\"policy\":{\"fan_on_minutes\":[5,30],\"ac_setpoint_c\":[22,28],\"co2_guideline_ppm\":1000,\"pm25_limit_ugm3\":60,\"noise_limit_dba\":55,\"lpg_helpline\":1906},\"allowed_actions\":[\"advise_open_window\",\"advise_close_window\",\"advise_ac\",\"advise_leave_room\",\"advise_check_sensor\",\"advise_service_fan\",\"no_action\"],\"forbidden_now\":[\"fan_on\",\"fan_off\"],\"question\":\"What should I do right now?\",\"language\":\"en\"}\n\nTASK: Explain the situation and choose actions, following the rules.",
+      "response_text": "{\n  \"room_status\": \"HAZARD\",\n  \"headline\": \"Critical LPG leak detected, leave the room immediately\",\n  \"explanation\": \"An active gas hazard is detected. Do not touch any electrical switches or appliances. Please leave the room immediately and call the LPG helpline at 1906.\",\n  \"photo_observations\": {\n    \"people_count\": 2,\n    \"window_open\": false\n  },\n  \"actions\": [\n    {\n      \"type\": \"advise_leave_room\",\n      \"reason\": \"Critical LPG leak detected. Leave the room immediately and avoid touching switches.\"\n    }\n  ],\n  \"confidence\": \"high\"\n}",
+      "checks": {
+        "schema": true,
+        "grounding": true,
+        "policy": true
+      },
+      "attempts": 1,
+      "first_try_errors": [],
+      "used_fallback": false,
+      "photo_sent": true,
+      "tokens_in": 2197,
+      "gemini_latency_ms": 2471
+    }
+  ]
+}

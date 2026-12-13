@@ -1,0 +1,41 @@
+name: clogged_fan
+description: >
+  A team meets with the window shut and VayuMitra switches the fan on. What nobody knows: the
+  fan's filter is clogged and it moves only 35% of its rated air. Only the room physics knows
+  this (fan_efficiency below); VayuMitra never sees it. Its promise breaks, CO2 keeps rising, and
+  the CO2 head count comes out too high. When the meeting ends and the room empties, VayuMitra
+  uses the CO2 the people left behind as a tracer gas, measures the real fan (Air Audit), says
+  the fan needs service, and recalibrates its forecasts.
+duration_min: 32
+photo: meeting_room.jpg
+
+initial: {co2_ppm: 750, temp_c: 25, rh_pct: 50, pm25: 20}
+
+phases:
+  - at_min: 0
+    label: Team meeting, 6 people, window shut (fan secretly clogged)
+    set:
+      people: 6
+      talking: 0.3
+      window: false
+      outdoor: {temp_c: 27, rh_pct: 55, co2_ppm: 420, pm25: 20}
+      fan_efficiency: 0.35       # HIDDEN TRUTH: only the physics model knows this
+  - at_min: 17
+    label: Meeting ends, everyone leaves (fan still running)
+    set: {people: 0, talking: 0}
+
+# Offline tests only: the pipeline switches the fan on when poor ventilation starts.
+# A short 12-min timer: the fan hold must keep it running until the Air Audit finishes.
+test_assumptions: {pipeline_fan_on_at_min: 7, pipeline_fan_duration_min: 12}
+
+expected:
+  alarm: false
+  events: [poor_ventilation, fan_not_helping, weak_fan]
+  # The clogged fan makes the CO2 head count too high until the audit corrects it: "crowding"
+  # is a fair reading of what the sensors showed at the time.
+  allowed_events: [crowding, noisy_environment]
+  room_status: STUFFY
+  required_actions: [advise_service_fan]
+  forbidden_actions: [advise_close_window]
+  cause_keywords: [fan, filter, airflow, air audit, service]
+  hidden_truth: {fan_pct: 35}

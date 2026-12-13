@@ -71,6 +71,8 @@ Pacific). VayuMitra:
   (hazards get the rule-based answer immediately; questions get "AI is resting, try again in N s");
 - on HTTP 429: reads `retryDelay`, pauses that model, learns the limit from the message, and lowers
   its limits by 20% for the day.
+- on HTTP 5xx or a timeout (Google overloaded): skips that model for 60 s and uses the other one, so
+  requests are not spent on calls that are likely to fail. Limits stay unchanged.
 
 The gas alarm never depends on any of this.
 

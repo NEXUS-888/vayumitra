@@ -14,9 +14,12 @@ function createRoomState() {
     if (!f || typeof f !== 'object') return false;
     const t = Date.parse(f.ts) / 1000;
     if (!Number.isFinite(t)) return false;
-    const changed = s.scenario !== null && f.scenario && f.scenario !== s.scenario;
+    // A new story: another scenario, or the same one played again (new run_id)
+    const changed = (s.scenario !== null && f.scenario && f.scenario !== s.scenario)
+      || Boolean(s.run && f.run_id && f.run_id !== s.run);
     if (changed) s = fresh();
     s.scenario = f.scenario || s.scenario;
+    s.run = f.run_id || s.run;
     s.features = f;
     s.nowS = t;
     s.fanOn = Boolean(f.fan_on);

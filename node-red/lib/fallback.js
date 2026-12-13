@@ -23,6 +23,9 @@ const TEMPLATES = {
     actions: [{ type: 'no_action', reason: 'Noise is a comfort issue; no device action helps' }] },
   sensor_fault: { status: 'SENSOR_FAULT', headline: 'A sensor needs checking',
     actions: [{ type: 'advise_check_sensor', reason: 'Its readings are ignored until it recovers' }] },
+  weak_fan: { status: 'STUFFY', headline: 'The fan needs service: it moves too little air',
+    actions: [{ type: 'advise_service_fan', reason: 'Measured airflow is far below the rated value: clean the filter' },
+      { type: 'advise_open_window', reason: 'Until then, a window brings in the fresh air the fan cannot' }] },
   occupancy_mismatch: { status: 'STUFFY', headline: 'Camera and CO2 disagree on people',
     actions: [{ type: 'advise_check_sensor', reason: 'Ventilation or a sensor may be off' }] },
 };
@@ -32,8 +35,18 @@ function primaryEvent(events) {
   return [...events].sort((a, b) => (RANK[b.severity] || 0) - (RANK[a.severity] || 0))[0] || null;
 }
 
+// The answer is about the most severe event; between equally severe ones, the one that just
+// started (the reason for this call). A gas hazard always wins.
+function mainEvent(events, batch) {
+  const top = primaryEvent(events);
+  const fresh = (batch.changes || []).filter((c) => c.state === 'started').map((c) => c.type);
+  const pick = events.find((e) => fresh.includes(e.type) && TEMPLATES[e.type]
+    && (RANK[e.severity] || 0) === (RANK[top && top.severity] || 0));
+  return pick || top;
+}
+
 function fallbackDecision({ batch = {}, events = [], reason = 'failed_checks', waitS = null }) {
-  const main = primaryEvent(events);
+  const main = mainEvent(events, batch);
   const tpl = main ? TEMPLATES[main.type] : null;
   let headline = tpl ? tpl.headline : 'The air is fine right now';
   let explanation = main ? main.summary : 'No problems detected: readings are within comfortable limits.';

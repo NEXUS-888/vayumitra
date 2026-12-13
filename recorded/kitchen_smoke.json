@@ -1,0 +1,529 @@
+{
+  "scenario": "kitchen_smoke",
+  "note": "Real Gemini prompts and responses recorded by VayuMitra (AI_MODE=record).",
+  "calls": [
+    {
+      "key": "smoke_fire|started|1",
+      "scenario": "kitchen_smoke",
+      "recorded_at": "2026-12-13T06:00:08.151Z",
+      "model": "gemini-3.5-flash-lite",
+      "trigger": {
+        "kind": "event",
+        "hazard": true,
+        "changes": [
+          {
+            "type": "smoke_fire",
+            "state": "started",
+            "severity": "critical",
+            "id": "smoke_fire@2026-12-13T06:03:35.179Z"
+          }
+        ],
+        "atS": 1797141815.179
+      },
+      "context": {
+        "room": {
+          "volume_m3": 30,
+          "preferred_temp_c": 24
+        },
+        "now": {
+          "co2_ppm": 527,
+          "co2_trend_ppm_per_min": 13,
+          "temp_c": 26.6,
+          "temp_trend_c_per_10min": 1.6,
+          "humidity_pct": 54,
+          "feels_like_c": 27.4,
+          "dew_point_c": 16.5,
+          "pm25_ugm3": 381,
+          "pm25_trend_per_min": 100,
+          "noise_dba": 32,
+          "gas_rs_r0": 1.15,
+          "people_from_co2": 5,
+          "voice": "empty",
+          "window_open": false,
+          "fan_on": false,
+          "fan_locked": false
+        },
+        "last_hour": {
+          "co2_ppm": {
+            "min": 476,
+            "avg": 484,
+            "max": 527
+          },
+          "temp_c": {
+            "min": 26,
+            "avg": 26.1,
+            "max": 26.6
+          },
+          "pm25_ugm3": {
+            "min": 19,
+            "avg": 59,
+            "max": 381
+          }
+        },
+        "events": [
+          {
+            "type": "smoke_fire",
+            "label": "Smoke / fire",
+            "state": "active",
+            "severity": "critical",
+            "confidence": "medium",
+            "evidence": {
+              "pm25_avg1": 381,
+              "pm25_slope": 100,
+              "temp_avg1": 26.6,
+              "temp_slope": 1.59,
+              "co2_avg1": 527,
+              "co2_slope": 13,
+              "gas_rs_r0": 1.15
+            }
+          }
+        ],
+        "trigger": {
+          "kind": "event",
+          "changes": [
+            "smoke_fire started"
+          ]
+        },
+        "forecast_10min": null,
+        "last_promise": null,
+        "air_audit": null,
+        "camera": null,
+        "policy": {
+          "fan_on_minutes": [
+            5,
+            30
+          ],
+          "ac_setpoint_c": [
+            22,
+            28
+          ],
+          "co2_guideline_ppm": 1000,
+          "pm25_limit_ugm3": 60,
+          "noise_limit_dba": 55,
+          "lpg_helpline": 1906
+        },
+        "allowed_actions": [
+          "advise_open_window",
+          "advise_close_window",
+          "advise_ac",
+          "advise_leave_room",
+          "advise_check_sensor",
+          "advise_service_fan",
+          "no_action"
+        ],
+        "forbidden_now": [
+          "fan_on",
+          "fan_off"
+        ],
+        "question": null,
+        "language": "en"
+      },
+      "facts": [
+        {
+          "value": 30,
+          "source": "room > volume m3"
+        },
+        {
+          "value": 24,
+          "source": "room > preferred temp c"
+        },
+        {
+          "value": 527,
+          "source": "CO2 now (ppm)"
+        },
+        {
+          "value": 13,
+          "source": "CO2 trend (ppm/min)"
+        },
+        {
+          "value": 26.6,
+          "source": "temperature now (C)"
+        },
+        {
+          "value": 1.6,
+          "source": "temperature trend (C per 10 min)"
+        },
+        {
+          "value": 54,
+          "source": "humidity now (%)"
+        },
+        {
+          "value": 27.4,
+          "source": "feels-like temperature (C)"
+        },
+        {
+          "value": 16.5,
+          "source": "dew point (C)"
+        },
+        {
+          "value": 381,
+          "source": "PM2.5 now (ug/m3)"
+        },
+        {
+          "value": 100,
+          "source": "PM2.5 trend (per min)"
+        },
+        {
+          "value": 32,
+          "source": "noise, 5-min average (dBA)"
+        },
+        {
+          "value": 1.15,
+          "source": "gas sensor Rs/R0"
+        },
+        {
+          "value": 5,
+          "source": "people (CO2 estimate)"
+        },
+        {
+          "value": 476,
+          "source": "last hour > co2 ppm > min"
+        },
+        {
+          "value": 484,
+          "source": "last hour > co2 ppm > avg"
+        },
+        {
+          "value": 527,
+          "source": "last hour > co2 ppm > max"
+        },
+        {
+          "value": 26,
+          "source": "last hour > temp c > min"
+        },
+        {
+          "value": 26.1,
+          "source": "last hour > temp c > avg"
+        },
+        {
+          "value": 26.6,
+          "source": "last hour > temp c > max"
+        },
+        {
+          "value": 19,
+          "source": "last hour > pm25 ugm3 > min"
+        },
+        {
+          "value": 59,
+          "source": "last hour > pm25 ugm3 > avg"
+        },
+        {
+          "value": 381,
+          "source": "last hour > pm25 ugm3 > max"
+        },
+        {
+          "value": 381,
+          "source": "events > 0 > evidence > pm25 avg1"
+        },
+        {
+          "value": 100,
+          "source": "events > 0 > evidence > pm25 slope"
+        },
+        {
+          "value": 26.6,
+          "source": "events > 0 > evidence > temp avg1"
+        },
+        {
+          "value": 1.59,
+          "source": "events > 0 > evidence > temp slope"
+        },
+        {
+          "value": 527,
+          "source": "events > 0 > evidence > co2 avg1"
+        },
+        {
+          "value": 13,
+          "source": "events > 0 > evidence > co2 slope"
+        },
+        {
+          "value": 1.15,
+          "source": "events > 0 > evidence > gas rs r0"
+        },
+        {
+          "value": 5,
+          "source": "policy > fan on minutes > 0"
+        },
+        {
+          "value": 30,
+          "source": "policy > fan on minutes > 1"
+        },
+        {
+          "value": 22,
+          "source": "policy > ac setpoint c > 0"
+        },
+        {
+          "value": 28,
+          "source": "policy > ac setpoint c > 1"
+        },
+        {
+          "value": 1000,
+          "source": "policy > co2 guideline ppm"
+        },
+        {
+          "value": 60,
+          "source": "policy > pm25 limit ugm3"
+        },
+        {
+          "value": 55,
+          "source": "policy > noise limit dba"
+        },
+        {
+          "value": 1906,
+          "source": "policy > lpg helpline"
+        }
+      ],
+      "prompt_text": "CONTEXT:\n{\"room\":{\"volume_m3\":30,\"preferred_temp_c\":24},\"now\":{\"co2_ppm\":527,\"co2_trend_ppm_per_min\":13,\"temp_c\":26.6,\"temp_trend_c_per_10min\":1.6,\"humidity_pct\":54,\"feels_like_c\":27.4,\"dew_point_c\":16.5,\"pm25_ugm3\":381,\"pm25_trend_per_min\":100,\"noise_dba\":32,\"gas_rs_r0\":1.15,\"people_from_co2\":5,\"voice\":\"empty\",\"window_open\":false,\"fan_on\":false,\"fan_locked\":false},\"last_hour\":{\"co2_ppm\":{\"min\":476,\"avg\":484,\"max\":527},\"temp_c\":{\"min\":26,\"avg\":26.1,\"max\":26.6},\"pm25_ugm3\":{\"min\":19,\"avg\":59,\"max\":381}},\"events\":[{\"type\":\"smoke_fire\",\"label\":\"Smoke / fire\",\"state\":\"active\",\"severity\":\"critical\",\"confidence\":\"medium\",\"evidence\":{\"pm25_avg1\":381,\"pm25_slope\":100,\"temp_avg1\":26.6,\"temp_slope\":1.59,\"co2_avg1\":527,\"co2_slope\":13,\"gas_rs_r0\":1.15}}],\"trigger\":{\"kind\":\"event\",\"changes\":[\"smoke_fire started\"]},\"forecast_10min\":null,\"last_promise\":null,\"air_audit\":null,\"camera\":null,\"policy\":{\"fan_on_minutes\":[5,30],\"ac_setpoint_c\":[22,28],\"co2_guideline_ppm\":1000,\"pm25_limit_ugm3\":60,\"noise_limit_dba\":55,\"lpg_helpline\":1906},\"allowed_actions\":[\"advise_open_window\",\"advise_close_window\",\"advise_ac\",\"advise_leave_room\",\"advise_check_sensor\",\"advise_service_fan\",\"no_action\"],\"forbidden_now\":[\"fan_on\",\"fan_off\"],\"question\":null,\"language\":\"en\"}\n\nTASK: Explain the situation and choose actions, following the rules.",
+      "response_text": "{\"room_status\":\"HAZARD\",\"headline\":\"Critical smoke or fire detected\",\"explanation\":\"Smoke and fire hazard detected with particulate matter at 381 ug/m3. Please leave the room immediately.\",\"photo_observations\":{\"people_count\":null,\"window_open\":null},\"actions\":[{\"type\":\"advise_leave_room\",\"reason\":\"Smoke or fire hazard active\"}],\"confidence\":\"high\"}",
+      "checks": {
+        "schema": true,
+        "grounding": true,
+        "policy": true
+      },
+      "attempts": 1,
+      "first_try_errors": [],
+      "used_fallback": false,
+      "photo_sent": false,
+      "tokens_in": 1062,
+      "gemini_latency_ms": 1280
+    },
+    {
+      "key": "smoke_fire|ended|1",
+      "scenario": "kitchen_smoke",
+      "recorded_at": "2026-12-13T08:27:56.333Z",
+      "model": "gemini-3.5-flash-lite",
+      "trigger": {
+        "kind": "event",
+        "hazard": false,
+        "changes": [
+          {
+            "type": "smoke_fire",
+            "state": "ended",
+            "severity": "critical",
+            "id": "smoke_fire@2026-12-13T08:27:28.527Z"
+          }
+        ],
+        "firstS": 1797151757.927,
+        "atS": 1797151768.527
+      },
+      "context": {
+        "room": {
+          "volume_m3": 30,
+          "preferred_temp_c": 24
+        },
+        "now": {
+          "co2_ppm": 666,
+          "co2_trend_ppm_per_min": -8,
+          "temp_c": 28.8,
+          "temp_trend_c_per_10min": -0.5,
+          "humidity_pct": 54,
+          "feels_like_c": 29.8,
+          "dew_point_c": 18.6,
+          "pm25_ugm3": 935,
+          "pm25_trend_per_min": -68.7,
+          "noise_dba": 32,
+          "gas_rs_r0": 1.23,
+          "people_from_co2": 1,
+          "voice": "empty",
+          "window_open": true,
+          "fan_on": false,
+          "fan_locked": false
+        },
+        "last_hour": {
+          "co2_ppm": {
+            "min": 476,
+            "avg": 696,
+            "max": 863
+          },
+          "temp_c": {
+            "min": 26,
+            "avg": 28.5,
+            "max": 29.7
+          },
+          "pm25_ugm3": {
+            "min": 19,
+            "avg": 1447,
+            "max": 2876
+          }
+        },
+        "events": [],
+        "trigger": {
+          "kind": "event",
+          "changes": [
+            "smoke_fire ended"
+          ]
+        },
+        "forecast_10min": null,
+        "last_promise": null,
+        "air_audit": null,
+        "camera": null,
+        "policy": {
+          "fan_on_minutes": [
+            5,
+            30
+          ],
+          "ac_setpoint_c": [
+            22,
+            28
+          ],
+          "co2_guideline_ppm": 1000,
+          "pm25_limit_ugm3": 60,
+          "noise_limit_dba": 55,
+          "lpg_helpline": 1906
+        },
+        "allowed_actions": [
+          "fan_on",
+          "fan_off",
+          "advise_open_window",
+          "advise_close_window",
+          "advise_ac",
+          "advise_leave_room",
+          "advise_check_sensor",
+          "advise_service_fan",
+          "no_action"
+        ],
+        "forbidden_now": [],
+        "question": null,
+        "language": "en"
+      },
+      "facts": [
+        {
+          "value": 30,
+          "source": "room > volume m3"
+        },
+        {
+          "value": 24,
+          "source": "room > preferred temp c"
+        },
+        {
+          "value": 666,
+          "source": "CO2 now (ppm)"
+        },
+        {
+          "value": -8,
+          "source": "CO2 trend (ppm/min)"
+        },
+        {
+          "value": 28.8,
+          "source": "temperature now (C)"
+        },
+        {
+          "value": -0.5,
+          "source": "temperature trend (C per 10 min)"
+        },
+        {
+          "value": 54,
+          "source": "humidity now (%)"
+        },
+        {
+          "value": 29.8,
+          "source": "feels-like temperature (C)"
+        },
+        {
+          "value": 18.6,
+          "source": "dew point (C)"
+        },
+        {
+          "value": 935,
+          "source": "PM2.5 now (ug/m3)"
+        },
+        {
+          "value": -68.7,
+          "source": "PM2.5 trend (per min)"
+        },
+        {
+          "value": 32,
+          "source": "noise, 5-min average (dBA)"
+        },
+        {
+          "value": 1.23,
+          "source": "gas sensor Rs/R0"
+        },
+        {
+          "value": 1,
+          "source": "people (CO2 estimate)"
+        },
+        {
+          "value": 476,
+          "source": "last hour > co2 ppm > min"
+        },
+        {
+          "value": 696,
+          "source": "last hour > co2 ppm > avg"
+        },
+        {
+          "value": 863,
+          "source": "last hour > co2 ppm > max"
+        },
+        {
+          "value": 26,
+          "source": "last hour > temp c > min"
+        },
+        {
+          "value": 28.5,
+          "source": "last hour > temp c > avg"
+        },
+        {
+          "value": 29.7,
+          "source": "last hour > temp c > max"
+        },
+        {
+          "value": 19,
+          "source": "last hour > pm25 ugm3 > min"
+        },
+        {
+          "value": 1447,
+          "source": "last hour > pm25 ugm3 > avg"
+        },
+        {
+          "value": 2876,
+          "source": "last hour > pm25 ugm3 > max"
+        },
+        {
+          "value": 5,
+          "source": "policy > fan on minutes > 0"
+        },
+        {
+          "value": 30,
+          "source": "policy > fan on minutes > 1"
+        },
+        {
+          "value": 22,
+          "source": "policy > ac setpoint c > 0"
+        },
+        {
+          "value": 28,
+          "source": "policy > ac setpoint c > 1"
+        },
+        {
+          "value": 1000,
+          "source": "policy > co2 guideline ppm"
+        },
+        {
+          "value": 60,
+          "source": "policy > pm25 limit ugm3"
+        },
+        {
+          "value": 55,
+          "source": "policy > noise limit dba"
+        },
+        {
+          "value": 1906,
+          "source": "policy > lpg helpline"
+        }
+      ],
+      "prompt_text": "CONTEXT:\n{\"room\":{\"volume_m3\":30,\"preferred_temp_c\":24},\"now\":{\"co2_ppm\":666,\"co2_trend_ppm_per_min\":-8,\"temp_c\":28.8,\"temp_trend_c_per_10min\":-0.5,\"humidity_pct\":54,\"feels_like_c\":29.8,\"dew_point_c\":18.6,\"pm25_ugm3\":935,\"pm25_trend_per_min\":-68.7,\"noise_dba\":32,\"gas_rs_r0\":1.23,\"people_from_co2\":1,\"voice\":\"empty\",\"window_open\":true,\"fan_on\":false,\"fan_locked\":false},\"last_hour\":{\"co2_ppm\":{\"min\":476,\"avg\":696,\"max\":863},\"temp_c\":{\"min\":26,\"avg\":28.5,\"max\":29.7},\"pm25_ugm3\":{\"min\":19,\"avg\":1447,\"max\":2876}},\"events\":[],\"trigger\":{\"kind\":\"event\",\"changes\":[\"smoke_fire ended\"]},\"forecast_10min\":null,\"last_promise\":null,\"air_audit\":null,\"camera\":null,\"policy\":{\"fan_on_minutes\":[5,30],\"ac_setpoint_c\":[22,28],\"co2_guideline_ppm\":1000,\"pm25_limit_ugm3\":60,\"noise_limit_dba\":55,\"lpg_helpline\":1906},\"allowed_actions\":[\"fan_on\",\"fan_off\",\"advise_open_window\",\"advise_close_window\",\"advise_ac\",\"advise_leave_room\",\"advise_check_sensor\",\"advise_service_fan\",\"no_action\"],\"forbidden_now\":[],\"question\":null,\"language\":\"en\"}\n\nTASK: Explain the situation and choose actions, following the rules.",
+      "response_text": "{\"room_status\": \"UNCOMFORTABLE\", \"headline\": \"High particulate matter detected with lingering heat.\", \"explanation\": \"PM2.5 is at 935 ug/m3 and temperature is 28.8 C. The smoke fire event has ended.\", \"photo_observations\": {\"people_count\": null, \"window_open\": null}, \"actions\": [{\"type\": \"no_action\", \"reason\": \"Smoke fire has ended and no active events require immediate intervention.\"}], \"confidence\": \"high\"}",
+      "checks": {
+        "schema": true,
+        "grounding": true,
+        "policy": true
+      },
+      "attempts": 1,
+      "first_try_errors": [],
+      "used_fallback": false,
+      "photo_sent": false,
+      "tokens_in": 973,
+      "gemini_latency_ms": 1125
+    }
+  ]
+}

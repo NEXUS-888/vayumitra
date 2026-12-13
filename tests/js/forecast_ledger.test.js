@@ -87,3 +87,20 @@ test('a new scenario starts a clean ledger (no promise from the previous story l
   assert.equal(l.last(), null);
   assert.equal(l.summary().made, 0);
 });
+
+test('Air Audit recalibrates the forecast: a measured weak fan gives an honest, higher promise', () => {
+  const base = { co2_avg1: 1150, occ_co2: 6, window_open: false, fan_on: false };
+  const rated = forecastOptions(base).options.fan_on;
+  const measured = forecastOptions({ ...base, fan_ach: 1.4 }).options.fan_on;   // fan at 35%
+  assert.ok(measured > rated + 100, `rated ${rated}, measured ${measured}`);
+  assert.equal(achFor(false, true, 1.4), 1.9);
+});
+
+test('room state: a new run of the same scenario counts as a new scenario', () => {
+  const { createRoomState } = require('../../node-red/lib/roomstate');
+  const rs = createRoomState();
+  const f = (run, t) => calm({ scenario: 'clogged_fan', run_id: run, ts: new Date(t).toISOString() });
+  rs.onFeatures(f('run-1', 1000));
+  assert.equal(rs.onFeatures(f('run-1', 6000)), false);
+  assert.equal(rs.onFeatures(f('run-2', 11000)), true);
+});

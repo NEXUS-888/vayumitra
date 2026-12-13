@@ -1,0 +1,129 @@
+@echo off
+REM ==================================================================
+REM  VayuMitra one-click start (Windows). Just double-click this file.
+REM
+REM  1. Makes sure Docker Desktop is running (starts it if needed)
+REM  2. First run only: creates .env from .env.example (replay mode, no key needed)
+REM  3. Starts everything: Mosquitto, Node-RED, InfluxDB, Telegraf, Grafana
+REM     and the edge room simulator
+REM  4. Waits for the Copilot UI, then opens it and Grafana in your browser
+REM
+REM  To stop everything: double-click stop.bat
+REM ==================================================================
+setlocal
+cd /d "%~dp0"
+title VayuMitra launcher
+
+echo.
+echo   VayuMitra - indoor climate and safety copilot
+echo   ---------------------------------------------
+echo.
+
+REM ---- 1. Docker --------------------------------------------------
+where docker >nul 2>&1
+if errorlevel 1 (
+  echo   [X] Docker is not installed.
+  echo       Install Docker Desktop: https://www.docker.com/products/docker-desktop/
+  goto :fail
+)
+
+docker info >nul 2>&1
+if not errorlevel 1 goto :docker_ready
+
+echo   [1/4] Starting Docker Desktop, this can take a minute...
+if exist "%ProgramFiles%\Docker\Docker\Docker Desktop.exe" start "" "%ProgramFiles%\Docker\Docker\Docker Desktop.exe"
+set /a tries=0
+:wait_docker
+timeout /t 3 /nobreak >nul
+docker info >nul 2>&1
+if not errorlevel 1 goto :docker_ready
+set /a tries+=1
+if %tries% lss 60 goto :wait_docker
+echo   [X] Docker did not start within 3 minutes.
+echo       Open Docker Desktop yourself, wait for it to say "running", then run this again.
+goto :fail
+
+:docker_ready
+echo   [1/4] Docker is running.
+
+REM ---- 2. Settings file -------------------------------------------
+if exist ".env" goto :env_ready
+copy ".env.example" ".env" >nul
+echo   [2/4] Created .env from .env.example. Replay mode: no Gemini key needed.
+goto :env_done
+:env_ready
+echo   [2/4] Using your existing .env file.
+:env_done
+
+REM Show the AI mode (never the key)
+set "AIMODE=replay"
+for /f "tokens=2 delims==" %%a in ('findstr /b /c:"AI_MODE=" .env') do set "AIMODE=%%a"
+echo         AI mode: %AIMODE%
+if /i not "%AIMODE%"=="replay" echo         Note: %AIMODE% mode calls Gemini and uses your free-tier quota.
+
+REM ---- 3. Start the stack -----------------------------------------
+echo   [3/4] Starting the stack. The first run downloads images and can take several minutes...
+docker compose up -d --build
+if errorlevel 1 (
+  echo   [X] docker compose failed. Read the messages above.
+  echo       If it says "ports are not available ... forbidden by its access permissions",
+  echo       Windows has reserved that port. Double-click fix_ports_windows.bat once,
+  echo       then run start.bat again.
+  goto :fail
+)
+
+REM ---- 4. Wait for the Copilot UI, then open the browser ----------
+echo   [4/4] Waiting for the Copilot UI...
+set /a tries=0
+:wait_ui
+curl.exe -s -f -o nul http://localhost:1880/copilot/ >nul 2>&1
+if not errorlevel 1 goto :ui_ready
+set /a tries+=1
+if %tries% geq 60 (
+  echo   [X] The Copilot UI did not answer within 2 minutes.
+  echo       Check with:  docker compose ps   and   docker compose logs node-red
+  goto :fail
+)
+timeout /t 2 /nobreak >nul
+goto :wait_ui
+
+:ui_ready
+REM The page gets live data from Mosquitto on port 9001 (MQTT over WebSockets).
+REM If Windows networking was reset, a running container can lose its port: recreate it.
+call :port_open 9001
+if errorlevel 1 (
+  echo         Live-data port 9001 not reachable: restarting the MQTT broker...
+  docker compose up -d --force-recreate mosquitto >nul 2>&1
+  timeout /t 3 /nobreak >nul
+  call :port_open 9001
+  if errorlevel 1 (
+    echo   [X] Port 9001 is still blocked. Run fix_ports_windows.bat once, then start.bat again.
+    goto :fail
+  )
+)
+
+echo         Opening the Copilot website in your browser...
+start "" "http://localhost:1880/copilot/"
+
+echo.
+echo   VayuMitra is running.
+echo     Copilot UI : http://localhost:1880/copilot/
+echo     Grafana    : http://localhost:3000
+echo     Node-RED   : http://localhost:1880
+echo.
+echo   The room simulator plays all 11 scenarios in a loop.
+echo   You can close this window; VayuMitra keeps running.
+echo   To stop it, double-click stop.bat
+echo.
+pause
+exit /b 0
+
+REM ---- helper: exit code 0 if something accepts TCP connections on 127.0.0.1:<port>
+:port_open
+powershell -NoProfile -Command "try { (New-Object Net.Sockets.TcpClient('127.0.0.1', %1)).Close(); exit 0 } catch { exit 1 }"
+exit /b %errorlevel%
+
+:fail
+echo.
+pause
+exit /b 1

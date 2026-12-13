@@ -1,0 +1,2214 @@
+{
+  "scenario": "clogged_fan",
+  "note": "Real Gemini prompts and responses recorded by VayuMitra (AI_MODE=record).",
+  "calls": [
+    {
+      "key": "crowding|started|1",
+      "scenario": "clogged_fan",
+      "recorded_at": "2026-12-13T05:04:51.907Z",
+      "model": "gemini-3.5-flash-lite",
+      "trigger": {
+        "kind": "event",
+        "hazard": false,
+        "changes": [
+          {
+            "type": "crowding",
+            "state": "started",
+            "severity": "info",
+            "id": "crowding@2026-12-13T05:07:20.469Z"
+          }
+        ],
+        "firstS": 1797138440.469,
+        "atS": 1797138450.469
+      },
+      "context": {
+        "room": {
+          "volume_m3": 30,
+          "preferred_temp_c": 24
+        },
+        "now": {
+          "co2_ppm": 901,
+          "co2_trend_ppm_per_min": 55,
+          "temp_c": 25.4,
+          "temp_trend_c_per_10min": 1.7,
+          "humidity_pct": 51,
+          "feels_like_c": 25.5,
+          "dew_point_c": 14.8,
+          "pm25_ugm3": 20,
+          "pm25_trend_per_min": -0.2,
+          "noise_dba": 55,
+          "gas_rs_r0": 9.68,
+          "people_from_co2": 6,
+          "voice": "present",
+          "window_open": false,
+          "fan_on": false,
+          "fan_locked": false
+        },
+        "last_hour": {
+          "co2_ppm": {
+            "min": 762,
+            "avg": 818,
+            "max": 901
+          },
+          "temp_c": {
+            "min": 25,
+            "avg": 25.2,
+            "max": 25.4
+          },
+          "pm25_ugm3": {
+            "min": 19,
+            "avg": 20,
+            "max": 21
+          }
+        },
+        "events": [
+          {
+            "type": "crowding",
+            "label": "Crowded room",
+            "state": "active",
+            "severity": "info",
+            "confidence": "medium",
+            "evidence": {
+              "occ_co2": 6,
+              "occ_voice": "present",
+              "noise_avg5": 54.7,
+              "co2_avg1": 901,
+              "co2_slope": 55.3
+            }
+          }
+        ],
+        "trigger": {
+          "kind": "event",
+          "changes": [
+            "crowding started"
+          ]
+        },
+        "forecast_10min": {
+          "minutes": 10,
+          "assumes_people": 6,
+          "co2_ppm": {
+            "no_change": 1440,
+            "fan_on": 1070,
+            "open_window": 1100,
+            "fan_and_window": 880
+          }
+        },
+        "last_promise": null,
+        "air_audit": null,
+        "camera": null,
+        "policy": {
+          "fan_on_minutes": [
+            5,
+            30
+          ],
+          "ac_setpoint_c": [
+            22,
+            28
+          ],
+          "co2_guideline_ppm": 1000,
+          "pm25_limit_ugm3": 60,
+          "noise_limit_dba": 55,
+          "lpg_helpline": 1906
+        },
+        "allowed_actions": [
+          "fan_on",
+          "fan_off",
+          "advise_open_window",
+          "advise_close_window",
+          "advise_ac",
+          "advise_leave_room",
+          "advise_check_sensor",
+          "advise_service_fan",
+          "no_action"
+        ],
+        "forbidden_now": [],
+        "question": null,
+        "language": "en"
+      },
+      "facts": [
+        {
+          "value": 30,
+          "source": "room > volume m3"
+        },
+        {
+          "value": 24,
+          "source": "room > preferred temp c"
+        },
+        {
+          "value": 901,
+          "source": "CO2 now (ppm)"
+        },
+        {
+          "value": 55,
+          "source": "CO2 trend (ppm/min)"
+        },
+        {
+          "value": 25.4,
+          "source": "temperature now (C)"
+        },
+        {
+          "value": 1.7,
+          "source": "temperature trend (C per 10 min)"
+        },
+        {
+          "value": 51,
+          "source": "humidity now (%)"
+        },
+        {
+          "value": 25.5,
+          "source": "feels-like temperature (C)"
+        },
+        {
+          "value": 14.8,
+          "source": "dew point (C)"
+        },
+        {
+          "value": 20,
+          "source": "PM2.5 now (ug/m3)"
+        },
+        {
+          "value": -0.2,
+          "source": "PM2.5 trend (per min)"
+        },
+        {
+          "value": 55,
+          "source": "noise, 5-min average (dBA)"
+        },
+        {
+          "value": 9.68,
+          "source": "gas sensor Rs/R0"
+        },
+        {
+          "value": 6,
+          "source": "people (CO2 estimate)"
+        },
+        {
+          "value": 762,
+          "source": "last hour > co2 ppm > min"
+        },
+        {
+          "value": 818,
+          "source": "last hour > co2 ppm > avg"
+        },
+        {
+          "value": 901,
+          "source": "last hour > co2 ppm > max"
+        },
+        {
+          "value": 25,
+          "source": "last hour > temp c > min"
+        },
+        {
+          "value": 25.2,
+          "source": "last hour > temp c > avg"
+        },
+        {
+          "value": 25.4,
+          "source": "last hour > temp c > max"
+        },
+        {
+          "value": 19,
+          "source": "last hour > pm25 ugm3 > min"
+        },
+        {
+          "value": 20,
+          "source": "last hour > pm25 ugm3 > avg"
+        },
+        {
+          "value": 21,
+          "source": "last hour > pm25 ugm3 > max"
+        },
+        {
+          "value": 6,
+          "source": "events > 0 > evidence > occ co2"
+        },
+        {
+          "value": 54.7,
+          "source": "events > 0 > evidence > noise avg5"
+        },
+        {
+          "value": 901,
+          "source": "events > 0 > evidence > co2 avg1"
+        },
+        {
+          "value": 55.3,
+          "source": "events > 0 > evidence > co2 slope"
+        },
+        {
+          "value": 10,
+          "source": "forecast horizon (min)"
+        },
+        {
+          "value": 6,
+          "source": "forecast 10min > assumes people"
+        },
+        {
+          "value": 1440,
+          "source": "forecast in 10 min: no change (ppm)"
+        },
+        {
+          "value": 1070,
+          "source": "forecast in 10 min: fan on (ppm)"
+        },
+        {
+          "value": 1100,
+          "source": "forecast in 10 min: window open (ppm)"
+        },
+        {
+          "value": 880,
+          "source": "forecast in 10 min: fan + window (ppm)"
+        },
+        {
+          "value": 5,
+          "source": "policy > fan on minutes > 0"
+        },
+        {
+          "value": 30,
+          "source": "policy > fan on minutes > 1"
+        },
+        {
+          "value": 22,
+          "source": "policy > ac setpoint c > 0"
+        },
+        {
+          "value": 28,
+          "source": "policy > ac setpoint c > 1"
+        },
+        {
+          "value": 1000,
+          "source": "policy > co2 guideline ppm"
+        },
+        {
+          "value": 60,
+          "source": "policy > pm25 limit ugm3"
+        },
+        {
+          "value": 55,
+          "source": "policy > noise limit dba"
+        },
+        {
+          "value": 1906,
+          "source": "policy > lpg helpline"
+        }
+      ],
+      "prompt_text": "CONTEXT:\n{\"room\":{\"volume_m3\":30,\"preferred_temp_c\":24},\"now\":{\"co2_ppm\":901,\"co2_trend_ppm_per_min\":55,\"temp_c\":25.4,\"temp_trend_c_per_10min\":1.7,\"humidity_pct\":51,\"feels_like_c\":25.5,\"dew_point_c\":14.8,\"pm25_ugm3\":20,\"pm25_trend_per_min\":-0.2,\"noise_dba\":55,\"gas_rs_r0\":9.68,\"people_from_co2\":6,\"voice\":\"present\",\"window_open\":false,\"fan_on\":false,\"fan_locked\":false},\"last_hour\":{\"co2_ppm\":{\"min\":762,\"avg\":818,\"max\":901},\"temp_c\":{\"min\":25,\"avg\":25.2,\"max\":25.4},\"pm25_ugm3\":{\"min\":19,\"avg\":20,\"max\":21}},\"events\":[{\"type\":\"crowding\",\"label\":\"Crowded room\",\"state\":\"active\",\"severity\":\"info\",\"confidence\":\"medium\",\"evidence\":{\"occ_co2\":6,\"occ_voice\":\"present\",\"noise_avg5\":54.7,\"co2_avg1\":901,\"co2_slope\":55.3}}],\"trigger\":{\"kind\":\"event\",\"changes\":[\"crowding started\"]},\"forecast_10min\":{\"minutes\":10,\"assumes_people\":6,\"co2_ppm\":{\"no_change\":1440,\"fan_on\":1070,\"open_window\":1100,\"fan_and_window\":880}},\"last_promise\":null,\"air_audit\":null,\"camera\":null,\"policy\":{\"fan_on_minutes\":[5,30],\"ac_setpoint_c\":[22,28],\"co2_guideline_ppm\":1000,\"pm25_limit_ugm3\":60,\"noise_limit_dba\":55,\"lpg_helpline\":1906},\"allowed_actions\":[\"fan_on\",\"fan_off\",\"advise_open_window\",\"advise_close_window\",\"advise_ac\",\"advise_leave_room\",\"advise_check_sensor\",\"advise_service_fan\",\"no_action\"],\"forbidden_now\":[],\"question\":null,\"language\":\"en\"}\n\nTASK: Explain the situation and choose actions, following the rules.",
+      "response_text": "{\n  \"room_status\": \"STUFFY\",\n  \"headline\": \"Room is getting crowded and stuffy\",\n  \"explanation\": \"CO2 levels are rising rapidly due to crowding. In 10 min, turning the fan on will bring CO2 to 1070 ppm.\",\n  \"photo_observations\": {\n    \"people_count\": 2,\n    \"window_open\": false\n  },\n  \"actions\": [\n    {\n      \"type\": \"fan_on\",\n      \"reason\": \"Lower CO2 levels and improve ventilation in the crowded room\",\n      \"duration_min\": 30\n    }\n  ],\n  \"confidence\": \"high\"\n}",
+      "checks": {
+        "schema": true,
+        "grounding": true,
+        "policy": true
+      },
+      "attempts": 1,
+      "first_try_errors": [],
+      "used_fallback": false,
+      "photo_sent": true,
+      "tokens_in": 2193,
+      "gemini_latency_ms": 1288
+    },
+    {
+      "key": "poor_ventilation|started|1",
+      "scenario": "clogged_fan",
+      "recorded_at": "2026-12-13T05:05:21.025Z",
+      "model": "gemini-3.5-flash-lite",
+      "trigger": {
+        "kind": "event",
+        "hazard": false,
+        "changes": [
+          {
+            "type": "poor_ventilation",
+            "state": "started",
+            "severity": "warning",
+            "id": "poor_ventilation@2026-12-13T05:11:15.469Z"
+          }
+        ],
+        "firstS": 1797138675.469,
+        "atS": 1797138685.469
+      },
+      "context": {
+        "room": {
+          "volume_m3": 30,
+          "preferred_temp_c": 24
+        },
+        "now": {
+          "co2_ppm": 1086,
+          "co2_trend_ppm_per_min": 48,
+          "temp_c": 26,
+          "temp_trend_c_per_10min": 1.4,
+          "humidity_pct": 53,
+          "feels_like_c": 26.1,
+          "dew_point_c": 16,
+          "pm25_ugm3": 20,
+          "pm25_trend_per_min": -0.1,
+          "noise_dba": 55,
+          "gas_rs_r0": 9.96,
+          "people_from_co2": 9,
+          "voice": "present",
+          "window_open": false,
+          "fan_on": true,
+          "fan_locked": false
+        },
+        "last_hour": {
+          "co2_ppm": {
+            "min": 762,
+            "avg": 921,
+            "max": 1086
+          },
+          "temp_c": {
+            "min": 25,
+            "avg": 25.5,
+            "max": 26
+          },
+          "pm25_ugm3": {
+            "min": 19,
+            "avg": 20,
+            "max": 21
+          }
+        },
+        "events": [
+          {
+            "type": "poor_ventilation",
+            "label": "Poor ventilation (stale air)",
+            "state": "active",
+            "severity": "warning",
+            "confidence": "medium",
+            "evidence": {
+              "co2_avg1": 1086,
+              "co2_slope": 47.5,
+              "rh_avg1": 53.4,
+              "rh_slope": 5.45,
+              "temp_avg1": 26,
+              "occ_co2": 9,
+              "window_open": false,
+              "fan_on": true
+            }
+          },
+          {
+            "type": "crowding",
+            "label": "Crowded room",
+            "state": "active",
+            "severity": "info",
+            "confidence": "medium",
+            "evidence": {
+              "occ_co2": 9,
+              "occ_voice": "present",
+              "noise_avg5": 54.8,
+              "co2_avg1": 1086,
+              "co2_slope": 47.5
+            }
+          }
+        ],
+        "trigger": {
+          "kind": "event",
+          "changes": [
+            "poor_ventilation started"
+          ]
+        },
+        "forecast_10min": {
+          "minutes": 10,
+          "assumes_people": 9,
+          "co2_ppm": {
+            "no_change": 1370,
+            "fan_on": 1370,
+            "open_window": 1090,
+            "fan_and_window": 1090
+          }
+        },
+        "last_promise": null,
+        "air_audit": null,
+        "camera": {
+          "people_seen": 5,
+          "faces_blurred": 5
+        },
+        "policy": {
+          "fan_on_minutes": [
+            5,
+            30
+          ],
+          "ac_setpoint_c": [
+            22,
+            28
+          ],
+          "co2_guideline_ppm": 1000,
+          "pm25_limit_ugm3": 60,
+          "noise_limit_dba": 55,
+          "lpg_helpline": 1906
+        },
+        "allowed_actions": [
+          "fan_on",
+          "fan_off",
+          "advise_open_window",
+          "advise_ac",
+          "advise_leave_room",
+          "advise_check_sensor",
+          "advise_service_fan",
+          "no_action"
+        ],
+        "forbidden_now": [
+          "advise_close_window"
+        ],
+        "question": null,
+        "language": "en"
+      },
+      "facts": [
+        {
+          "value": 30,
+          "source": "room > volume m3"
+        },
+        {
+          "value": 24,
+          "source": "room > preferred temp c"
+        },
+        {
+          "value": 1086,
+          "source": "CO2 now (ppm)"
+        },
+        {
+          "value": 48,
+          "source": "CO2 trend (ppm/min)"
+        },
+        {
+          "value": 26,
+          "source": "temperature now (C)"
+        },
+        {
+          "value": 1.4,
+          "source": "temperature trend (C per 10 min)"
+        },
+        {
+          "value": 53,
+          "source": "humidity now (%)"
+        },
+        {
+          "value": 26.1,
+          "source": "feels-like temperature (C)"
+        },
+        {
+          "value": 16,
+          "source": "dew point (C)"
+        },
+        {
+          "value": 20,
+          "source": "PM2.5 now (ug/m3)"
+        },
+        {
+          "value": -0.1,
+          "source": "PM2.5 trend (per min)"
+        },
+        {
+          "value": 55,
+          "source": "noise, 5-min average (dBA)"
+        },
+        {
+          "value": 9.96,
+          "source": "gas sensor Rs/R0"
+        },
+        {
+          "value": 9,
+          "source": "people (CO2 estimate)"
+        },
+        {
+          "value": 762,
+          "source": "last hour > co2 ppm > min"
+        },
+        {
+          "value": 921,
+          "source": "last hour > co2 ppm > avg"
+        },
+        {
+          "value": 1086,
+          "source": "last hour > co2 ppm > max"
+        },
+        {
+          "value": 25,
+          "source": "last hour > temp c > min"
+        },
+        {
+          "value": 25.5,
+          "source": "last hour > temp c > avg"
+        },
+        {
+          "value": 26,
+          "source": "last hour > temp c > max"
+        },
+        {
+          "value": 19,
+          "source": "last hour > pm25 ugm3 > min"
+        },
+        {
+          "value": 20,
+          "source": "last hour > pm25 ugm3 > avg"
+        },
+        {
+          "value": 21,
+          "source": "last hour > pm25 ugm3 > max"
+        },
+        {
+          "value": 1086,
+          "source": "events > 0 > evidence > co2 avg1"
+        },
+        {
+          "value": 47.5,
+          "source": "events > 0 > evidence > co2 slope"
+        },
+        {
+          "value": 53.4,
+          "source": "events > 0 > evidence > rh avg1"
+        },
+        {
+          "value": 5.45,
+          "source": "events > 0 > evidence > rh slope"
+        },
+        {
+          "value": 26,
+          "source": "events > 0 > evidence > temp avg1"
+        },
+        {
+          "value": 9,
+          "source": "events > 0 > evidence > occ co2"
+        },
+        {
+          "value": 9,
+          "source": "events > 1 > evidence > occ co2"
+        },
+        {
+          "value": 54.8,
+          "source": "events > 1 > evidence > noise avg5"
+        },
+        {
+          "value": 1086,
+          "source": "events > 1 > evidence > co2 avg1"
+        },
+        {
+          "value": 47.5,
+          "source": "events > 1 > evidence > co2 slope"
+        },
+        {
+          "value": 10,
+          "source": "forecast horizon (min)"
+        },
+        {
+          "value": 9,
+          "source": "forecast 10min > assumes people"
+        },
+        {
+          "value": 1370,
+          "source": "forecast in 10 min: no change (ppm)"
+        },
+        {
+          "value": 1370,
+          "source": "forecast in 10 min: fan on (ppm)"
+        },
+        {
+          "value": 1090,
+          "source": "forecast in 10 min: window open (ppm)"
+        },
+        {
+          "value": 1090,
+          "source": "forecast in 10 min: fan + window (ppm)"
+        },
+        {
+          "value": 5,
+          "source": "camera > people seen"
+        },
+        {
+          "value": 5,
+          "source": "camera > faces blurred"
+        },
+        {
+          "value": 5,
+          "source": "policy > fan on minutes > 0"
+        },
+        {
+          "value": 30,
+          "source": "policy > fan on minutes > 1"
+        },
+        {
+          "value": 22,
+          "source": "policy > ac setpoint c > 0"
+        },
+        {
+          "value": 28,
+          "source": "policy > ac setpoint c > 1"
+        },
+        {
+          "value": 1000,
+          "source": "policy > co2 guideline ppm"
+        },
+        {
+          "value": 60,
+          "source": "policy > pm25 limit ugm3"
+        },
+        {
+          "value": 55,
+          "source": "policy > noise limit dba"
+        },
+        {
+          "value": 1906,
+          "source": "policy > lpg helpline"
+        }
+      ],
+      "prompt_text": "CONTEXT:\n{\"room\":{\"volume_m3\":30,\"preferred_temp_c\":24},\"now\":{\"co2_ppm\":1086,\"co2_trend_ppm_per_min\":48,\"temp_c\":26,\"temp_trend_c_per_10min\":1.4,\"humidity_pct\":53,\"feels_like_c\":26.1,\"dew_point_c\":16,\"pm25_ugm3\":20,\"pm25_trend_per_min\":-0.1,\"noise_dba\":55,\"gas_rs_r0\":9.96,\"people_from_co2\":9,\"voice\":\"present\",\"window_open\":false,\"fan_on\":true,\"fan_locked\":false},\"last_hour\":{\"co2_ppm\":{\"min\":762,\"avg\":921,\"max\":1086},\"temp_c\":{\"min\":25,\"avg\":25.5,\"max\":26},\"pm25_ugm3\":{\"min\":19,\"avg\":20,\"max\":21}},\"events\":[{\"type\":\"poor_ventilation\",\"label\":\"Poor ventilation (stale air)\",\"state\":\"active\",\"severity\":\"warning\",\"confidence\":\"medium\",\"evidence\":{\"co2_avg1\":1086,\"co2_slope\":47.5,\"rh_avg1\":53.4,\"rh_slope\":5.45,\"temp_avg1\":26,\"occ_co2\":9,\"window_open\":false,\"fan_on\":true}},{\"type\":\"crowding\",\"label\":\"Crowded room\",\"state\":\"active\",\"severity\":\"info\",\"confidence\":\"medium\",\"evidence\":{\"occ_co2\":9,\"occ_voice\":\"present\",\"noise_avg5\":54.8,\"co2_avg1\":1086,\"co2_slope\":47.5}}],\"trigger\":{\"kind\":\"event\",\"changes\":[\"poor_ventilation started\"]},\"forecast_10min\":{\"minutes\":10,\"assumes_people\":9,\"co2_ppm\":{\"no_change\":1370,\"fan_on\":1370,\"open_window\":1090,\"fan_and_window\":1090}},\"last_promise\":null,\"air_audit\":null,\"camera\":{\"people_seen\":5,\"faces_blurred\":5},\"policy\":{\"fan_on_minutes\":[5,30],\"ac_setpoint_c\":[22,28],\"co2_guideline_ppm\":1000,\"pm25_limit_ugm3\":60,\"noise_limit_dba\":55,\"lpg_helpline\":1906},\"allowed_actions\":[\"fan_on\",\"fan_off\",\"advise_open_window\",\"advise_ac\",\"advise_leave_room\",\"advise_check_sensor\",\"advise_service_fan\",\"no_action\"],\"forbidden_now\":[\"advise_close_window\"],\"question\":null,\"language\":\"en\"}\n\nTASK: Explain the situation and choose actions, following the rules.",
+      "response_text": "{\n  \"room_status\": \"STUFFY\",\n  \"headline\": \"Stale air and crowding detected in the room.\",\n  \"explanation\": \"CO2 is high at 1086 ppm because the window is closed and ventilation is poor with 5 people seen. Opening the window will bring CO2 down to 1090 ppm in 10 min.\",\n  \"photo_observations\": {\n    \"people_count\": 5,\n    \"window_open\": false\n  },\n  \"actions\": [\n    {\n      \"type\": \"advise_open_window\",\n      \"reason\": \"To lower CO2 levels down to 1090 ppm.\"\n    }\n  ],\n  \"confidence\": \"medium\"\n}",
+      "checks": {
+        "schema": true,
+        "grounding": true,
+        "policy": true
+      },
+      "attempts": 1,
+      "first_try_errors": [],
+      "used_fallback": false,
+      "photo_sent": true,
+      "tokens_in": 2301,
+      "gemini_latency_ms": 1252
+    },
+    {
+      "key": "fan_not_helping|started|1",
+      "scenario": "clogged_fan",
+      "recorded_at": "2026-12-13T05:06:22.225Z",
+      "model": "gemini-3.5-flash-lite",
+      "trigger": {
+        "kind": "event",
+        "hazard": false,
+        "changes": [
+          {
+            "type": "fan_not_helping",
+            "state": "started",
+            "severity": "warning",
+            "id": "fan_not_helping@2026-12-13T05:19:35.469Z"
+          }
+        ],
+        "firstS": 1797139175.469,
+        "atS": 1797139185.469
+      },
+      "context": {
+        "room": {
+          "volume_m3": 30,
+          "preferred_temp_c": 24
+        },
+        "now": {
+          "co2_ppm": 1365,
+          "co2_trend_ppm_per_min": 31,
+          "temp_c": 26.9,
+          "temp_trend_c_per_10min": 1,
+          "humidity_pct": 57,
+          "feels_like_c": 27.8,
+          "dew_point_c": 17.6,
+          "pm25_ugm3": 19,
+          "pm25_trend_per_min": -0.1,
+          "noise_dba": 55,
+          "gas_rs_r0": 9.8,
+          "people_from_co2": 10,
+          "voice": "present",
+          "window_open": false,
+          "fan_on": true,
+          "fan_locked": false
+        },
+        "last_hour": {
+          "co2_ppm": {
+            "min": 762,
+            "avg": 1090,
+            "max": 1365
+          },
+          "temp_c": {
+            "min": 25,
+            "avg": 26,
+            "max": 26.9
+          },
+          "pm25_ugm3": {
+            "min": 19,
+            "avg": 20,
+            "max": 21
+          }
+        },
+        "events": [
+          {
+            "type": "poor_ventilation",
+            "label": "Poor ventilation (stale air)",
+            "state": "active",
+            "severity": "warning",
+            "confidence": "high",
+            "evidence": {
+              "co2_avg1": 1365,
+              "co2_slope": 30.9,
+              "rh_avg1": 56.7,
+              "rh_slope": 3.16,
+              "temp_avg1": 26.9,
+              "occ_co2": 10,
+              "window_open": false,
+              "fan_on": true
+            }
+          },
+          {
+            "type": "crowding",
+            "label": "Crowded room",
+            "state": "active",
+            "severity": "info",
+            "confidence": "medium",
+            "evidence": {
+              "occ_co2": 10,
+              "occ_voice": "present",
+              "noise_avg5": 55,
+              "co2_avg1": 1365,
+              "co2_slope": 30.9
+            }
+          },
+          {
+            "type": "fan_not_helping",
+            "label": "Fan is not enough",
+            "state": "active",
+            "severity": "warning",
+            "confidence": "high",
+            "evidence": {
+              "co2_avg1": 1365,
+              "co2_slope": 30.9,
+              "occ_co2": 10,
+              "window_open": false,
+              "fan_on_min": 11
+            }
+          }
+        ],
+        "trigger": {
+          "kind": "event",
+          "changes": [
+            "fan_not_helping started"
+          ]
+        },
+        "forecast_10min": {
+          "minutes": 10,
+          "assumes_people": 10,
+          "co2_ppm": {
+            "no_change": 1570,
+            "fan_on": 1570,
+            "open_window": 1220,
+            "fan_and_window": 1220
+          }
+        },
+        "last_promise": {
+          "action": "fan_on",
+          "status": "broken",
+          "predicted_ppm": 1070,
+          "actual_ppm": 1302,
+          "gap_ppm": 232,
+          "extra_people_equiv": 3,
+          "diagnosis": "CO2 is 232 ppm above the forecast: as if about 3 more people than counted are in the room, or ventilation is weaker than assumed."
+        },
+        "air_audit": null,
+        "camera": {
+          "people_seen": 5,
+          "faces_blurred": 5
+        },
+        "policy": {
+          "fan_on_minutes": [
+            5,
+            30
+          ],
+          "ac_setpoint_c": [
+            22,
+            28
+          ],
+          "co2_guideline_ppm": 1000,
+          "pm25_limit_ugm3": 60,
+          "noise_limit_dba": 55,
+          "lpg_helpline": 1906
+        },
+        "allowed_actions": [
+          "fan_on",
+          "fan_off",
+          "advise_open_window",
+          "advise_ac",
+          "advise_leave_room",
+          "advise_check_sensor",
+          "advise_service_fan",
+          "no_action"
+        ],
+        "forbidden_now": [
+          "advise_close_window"
+        ],
+        "question": null,
+        "language": "en"
+      },
+      "facts": [
+        {
+          "value": 30,
+          "source": "room > volume m3"
+        },
+        {
+          "value": 24,
+          "source": "room > preferred temp c"
+        },
+        {
+          "value": 1365,
+          "source": "CO2 now (ppm)"
+        },
+        {
+          "value": 31,
+          "source": "CO2 trend (ppm/min)"
+        },
+        {
+          "value": 26.9,
+          "source": "temperature now (C)"
+        },
+        {
+          "value": 1,
+          "source": "temperature trend (C per 10 min)"
+        },
+        {
+          "value": 57,
+          "source": "humidity now (%)"
+        },
+        {
+          "value": 27.8,
+          "source": "feels-like temperature (C)"
+        },
+        {
+          "value": 17.6,
+          "source": "dew point (C)"
+        },
+        {
+          "value": 19,
+          "source": "PM2.5 now (ug/m3)"
+        },
+        {
+          "value": -0.1,
+          "source": "PM2.5 trend (per min)"
+        },
+        {
+          "value": 55,
+          "source": "noise, 5-min average (dBA)"
+        },
+        {
+          "value": 9.8,
+          "source": "gas sensor Rs/R0"
+        },
+        {
+          "value": 10,
+          "source": "people (CO2 estimate)"
+        },
+        {
+          "value": 762,
+          "source": "last hour > co2 ppm > min"
+        },
+        {
+          "value": 1090,
+          "source": "last hour > co2 ppm > avg"
+        },
+        {
+          "value": 1365,
+          "source": "last hour > co2 ppm > max"
+        },
+        {
+          "value": 25,
+          "source": "last hour > temp c > min"
+        },
+        {
+          "value": 26,
+          "source": "last hour > temp c > avg"
+        },
+        {
+          "value": 26.9,
+          "source": "last hour > temp c > max"
+        },
+        {
+          "value": 19,
+          "source": "last hour > pm25 ugm3 > min"
+        },
+        {
+          "value": 20,
+          "source": "last hour > pm25 ugm3 > avg"
+        },
+        {
+          "value": 21,
+          "source": "last hour > pm25 ugm3 > max"
+        },
+        {
+          "value": 1365,
+          "source": "events > 0 > evidence > co2 avg1"
+        },
+        {
+          "value": 30.9,
+          "source": "events > 0 > evidence > co2 slope"
+        },
+        {
+          "value": 56.7,
+          "source": "events > 0 > evidence > rh avg1"
+        },
+        {
+          "value": 3.16,
+          "source": "events > 0 > evidence > rh slope"
+        },
+        {
+          "value": 26.9,
+          "source": "events > 0 > evidence > temp avg1"
+        },
+        {
+          "value": 10,
+          "source": "events > 0 > evidence > occ co2"
+        },
+        {
+          "value": 10,
+          "source": "events > 1 > evidence > occ co2"
+        },
+        {
+          "value": 55,
+          "source": "events > 1 > evidence > noise avg5"
+        },
+        {
+          "value": 1365,
+          "source": "events > 1 > evidence > co2 avg1"
+        },
+        {
+          "value": 30.9,
+          "source": "events > 1 > evidence > co2 slope"
+        },
+        {
+          "value": 1365,
+          "source": "events > 2 > evidence > co2 avg1"
+        },
+        {
+          "value": 30.9,
+          "source": "events > 2 > evidence > co2 slope"
+        },
+        {
+          "value": 10,
+          "source": "events > 2 > evidence > occ co2"
+        },
+        {
+          "value": 11,
+          "source": "events > 2 > evidence > fan on min"
+        },
+        {
+          "value": 10,
+          "source": "forecast horizon (min)"
+        },
+        {
+          "value": 10,
+          "source": "forecast 10min > assumes people"
+        },
+        {
+          "value": 1570,
+          "source": "forecast in 10 min: no change (ppm)"
+        },
+        {
+          "value": 1570,
+          "source": "forecast in 10 min: fan on (ppm)"
+        },
+        {
+          "value": 1220,
+          "source": "forecast in 10 min: window open (ppm)"
+        },
+        {
+          "value": 1220,
+          "source": "forecast in 10 min: fan + window (ppm)"
+        },
+        {
+          "value": 1070,
+          "source": "last promise: forecast (ppm)"
+        },
+        {
+          "value": 1302,
+          "source": "last promise: actual (ppm)"
+        },
+        {
+          "value": 232,
+          "source": "last promise: gap (ppm)"
+        },
+        {
+          "value": 3,
+          "source": "last promise: extra people equivalent"
+        },
+        {
+          "value": 5,
+          "source": "camera > people seen"
+        },
+        {
+          "value": 5,
+          "source": "camera > faces blurred"
+        },
+        {
+          "value": 5,
+          "source": "policy > fan on minutes > 0"
+        },
+        {
+          "value": 30,
+          "source": "policy > fan on minutes > 1"
+        },
+        {
+          "value": 22,
+          "source": "policy > ac setpoint c > 0"
+        },
+        {
+          "value": 28,
+          "source": "policy > ac setpoint c > 1"
+        },
+        {
+          "value": 1000,
+          "source": "policy > co2 guideline ppm"
+        },
+        {
+          "value": 60,
+          "source": "policy > pm25 limit ugm3"
+        },
+        {
+          "value": 55,
+          "source": "policy > noise limit dba"
+        },
+        {
+          "value": 1906,
+          "source": "policy > lpg helpline"
+        }
+      ],
+      "prompt_text": "CONTEXT:\n{\"room\":{\"volume_m3\":30,\"preferred_temp_c\":24},\"now\":{\"co2_ppm\":1365,\"co2_trend_ppm_per_min\":31,\"temp_c\":26.9,\"temp_trend_c_per_10min\":1,\"humidity_pct\":57,\"feels_like_c\":27.8,\"dew_point_c\":17.6,\"pm25_ugm3\":19,\"pm25_trend_per_min\":-0.1,\"noise_dba\":55,\"gas_rs_r0\":9.8,\"people_from_co2\":10,\"voice\":\"present\",\"window_open\":false,\"fan_on\":true,\"fan_locked\":false},\"last_hour\":{\"co2_ppm\":{\"min\":762,\"avg\":1090,\"max\":1365},\"temp_c\":{\"min\":25,\"avg\":26,\"max\":26.9},\"pm25_ugm3\":{\"min\":19,\"avg\":20,\"max\":21}},\"events\":[{\"type\":\"poor_ventilation\",\"label\":\"Poor ventilation (stale air)\",\"state\":\"active\",\"severity\":\"warning\",\"confidence\":\"high\",\"evidence\":{\"co2_avg1\":1365,\"co2_slope\":30.9,\"rh_avg1\":56.7,\"rh_slope\":3.16,\"temp_avg1\":26.9,\"occ_co2\":10,\"window_open\":false,\"fan_on\":true}},{\"type\":\"crowding\",\"label\":\"Crowded room\",\"state\":\"active\",\"severity\":\"info\",\"confidence\":\"medium\",\"evidence\":{\"occ_co2\":10,\"occ_voice\":\"present\",\"noise_avg5\":55,\"co2_avg1\":1365,\"co2_slope\":30.9}},{\"type\":\"fan_not_helping\",\"label\":\"Fan is not enough\",\"state\":\"active\",\"severity\":\"warning\",\"confidence\":\"high\",\"evidence\":{\"co2_avg1\":1365,\"co2_slope\":30.9,\"occ_co2\":10,\"window_open\":false,\"fan_on_min\":11}}],\"trigger\":{\"kind\":\"event\",\"changes\":[\"fan_not_helping started\"]},\"forecast_10min\":{\"minutes\":10,\"assumes_people\":10,\"co2_ppm\":{\"no_change\":1570,\"fan_on\":1570,\"open_window\":1220,\"fan_and_window\":1220}},\"last_promise\":{\"action\":\"fan_on\",\"status\":\"broken\",\"predicted_ppm\":1070,\"actual_ppm\":1302,\"gap_ppm\":232,\"extra_people_equiv\":3,\"diagnosis\":\"CO2 is 232 ppm above the forecast: as if about 3 more people than counted are in the room, or ventilation is weaker than assumed.\"},\"air_audit\":null,\"camera\":{\"people_seen\":5,\"faces_blurred\":5},\"policy\":{\"fan_on_minutes\":[5,30],\"ac_setpoint_c\":[22,28],\"co2_guideline_ppm\":1000,\"pm25_limit_ugm3\":60,\"noise_limit_dba\":55,\"lpg_helpline\":1906},\"allowed_actions\":[\"fan_on\",\"fan_off\",\"advise_open_window\",\"advise_ac\",\"advise_leave_room\",\"advise_check_sensor\",\"advise_service_fan\",\"no_action\"],\"forbidden_now\":[\"advise_close_window\"],\"question\":null,\"language\":\"en\"}\n\nTASK: Explain the situation and choose actions, following the rules.",
+      "response_text": "{\n  \"room_status\": \"STUFFY\",\n  \"headline\": \"Stale air is building up\",\n  \"explanation\": \"CO2 is 1365 ppm and the fan alone is not enough. Opening the window will bring CO2 down to 1220 ppm in 10 min.\",\n  \"photo_observations\": {\n    \"people_count\": 5,\n    \"window_open\": false\n  },\n  \"actions\": [\n    {\n      \"type\": \"advise_open_window\",\n      \"reason\": \"CO2 is high at 1365 ppm and opening the window will reduce it to 1220 ppm in 10 min.\"\n    }\n  ],\n  \"confidence\": \"high\"\n}",
+      "checks": {
+        "schema": true,
+        "grounding": true,
+        "policy": true
+      },
+      "attempts": 2,
+      "first_try_errors": [
+        "advise_service_fan needs an active event that calls for it (nothing to fix right now)"
+      ],
+      "used_fallback": false,
+      "photo_sent": false,
+      "tokens_in": 1392,
+      "gemini_latency_ms": 2856
+    },
+    {
+      "key": "ask|why-didn-t-the-fan-clear-the-air|1",
+      "scenario": "clogged_fan",
+      "recorded_at": "2026-12-13T05:33:16.168Z",
+      "model": "gemini-3.5-flash-lite",
+      "trigger": {
+        "kind": "question",
+        "hazard": false,
+        "question": "Why didn't the fan clear the air?",
+        "changes": [],
+        "atS": 1797141279.604
+      },
+      "context": {
+        "room": {
+          "volume_m3": 30,
+          "preferred_temp_c": 24
+        },
+        "now": {
+          "co2_ppm": 1261,
+          "co2_trend_ppm_per_min": -23,
+          "temp_c": 27.1,
+          "temp_trend_c_per_10min": 0,
+          "humidity_pct": 56,
+          "feels_like_c": 28,
+          "dew_point_c": 17.7,
+          "pm25_ugm3": 19,
+          "pm25_trend_per_min": 0,
+          "noise_dba": 41,
+          "gas_rs_r0": 9.87,
+          "people_from_co2": 4,
+          "voice": "empty",
+          "window_open": false,
+          "fan_on": false,
+          "fan_locked": false
+        },
+        "last_hour": {
+          "co2_ppm": {
+            "min": 762,
+            "avg": 1194,
+            "max": 1485
+          },
+          "temp_c": {
+            "min": 25,
+            "avg": 26.5,
+            "max": 27.2
+          },
+          "pm25_ugm3": {
+            "min": 18,
+            "avg": 19,
+            "max": 21
+          }
+        },
+        "events": [
+          {
+            "type": "poor_ventilation",
+            "label": "Poor ventilation (stale air)",
+            "state": "active",
+            "severity": "warning",
+            "confidence": "medium",
+            "evidence": {
+              "co2_avg1": 1261,
+              "co2_slope": -23.1,
+              "rh_avg1": 56.2,
+              "rh_slope": -0.6,
+              "temp_avg1": 27.1,
+              "occ_co2": 4,
+              "window_open": false,
+              "fan_on": false
+            }
+          },
+          {
+            "type": "weak_fan",
+            "label": "Fan is weaker than it should be",
+            "state": "active",
+            "severity": "warning",
+            "confidence": "high",
+            "evidence": {
+              "audit_fan_pct": 33,
+              "audit_ach_measured": 1.82,
+              "audit_ach_assumed": 4.5,
+              "audit_precision_pct": 2.3
+            }
+          }
+        ],
+        "trigger": {
+          "kind": "question",
+          "changes": []
+        },
+        "forecast_10min": {
+          "minutes": 10,
+          "assumes_people": 4,
+          "co2_ppm": {
+            "no_change": 1580,
+            "fan_on": 1390,
+            "open_window": 1140,
+            "fan_and_window": 1030
+          }
+        },
+        "last_promise": {
+          "action": "advise_open_window",
+          "status": "not_followed",
+          "predicted_ppm": 740,
+          "actual_ppm": 1460,
+          "gap_ppm": 720,
+          "extra_people_equiv": null,
+          "diagnosis": "The window stayed shut, so this advice was not tested."
+        },
+        "air_audit": {
+          "measured_air_changes_per_h": 1.82,
+          "assumed_air_changes_per_h": 4.5,
+          "fan_delivers_pct": 33,
+          "precision_pct": 2.3
+        },
+        "camera": {
+          "people_seen": 5,
+          "faces_blurred": 5
+        },
+        "policy": {
+          "fan_on_minutes": [
+            5,
+            30
+          ],
+          "ac_setpoint_c": [
+            22,
+            28
+          ],
+          "co2_guideline_ppm": 1000,
+          "pm25_limit_ugm3": 60,
+          "noise_limit_dba": 55,
+          "lpg_helpline": 1906
+        },
+        "allowed_actions": [
+          "fan_on",
+          "fan_off",
+          "advise_open_window",
+          "advise_ac",
+          "advise_leave_room",
+          "advise_check_sensor",
+          "advise_service_fan",
+          "no_action"
+        ],
+        "forbidden_now": [
+          "advise_close_window"
+        ],
+        "question": "Why didn't the fan clear the air?",
+        "language": "en"
+      },
+      "facts": [
+        {
+          "value": 30,
+          "source": "room > volume m3"
+        },
+        {
+          "value": 24,
+          "source": "room > preferred temp c"
+        },
+        {
+          "value": 1261,
+          "source": "CO2 now (ppm)"
+        },
+        {
+          "value": -23,
+          "source": "CO2 trend (ppm/min)"
+        },
+        {
+          "value": 27.1,
+          "source": "temperature now (C)"
+        },
+        {
+          "value": 0,
+          "source": "temperature trend (C per 10 min)"
+        },
+        {
+          "value": 56,
+          "source": "humidity now (%)"
+        },
+        {
+          "value": 28,
+          "source": "feels-like temperature (C)"
+        },
+        {
+          "value": 17.7,
+          "source": "dew point (C)"
+        },
+        {
+          "value": 19,
+          "source": "PM2.5 now (ug/m3)"
+        },
+        {
+          "value": 0,
+          "source": "PM2.5 trend (per min)"
+        },
+        {
+          "value": 41,
+          "source": "noise, 5-min average (dBA)"
+        },
+        {
+          "value": 9.87,
+          "source": "gas sensor Rs/R0"
+        },
+        {
+          "value": 4,
+          "source": "people (CO2 estimate)"
+        },
+        {
+          "value": 762,
+          "source": "last hour > co2 ppm > min"
+        },
+        {
+          "value": 1194,
+          "source": "last hour > co2 ppm > avg"
+        },
+        {
+          "value": 1485,
+          "source": "last hour > co2 ppm > max"
+        },
+        {
+          "value": 25,
+          "source": "last hour > temp c > min"
+        },
+        {
+          "value": 26.5,
+          "source": "last hour > temp c > avg"
+        },
+        {
+          "value": 27.2,
+          "source": "last hour > temp c > max"
+        },
+        {
+          "value": 18,
+          "source": "last hour > pm25 ugm3 > min"
+        },
+        {
+          "value": 19,
+          "source": "last hour > pm25 ugm3 > avg"
+        },
+        {
+          "value": 21,
+          "source": "last hour > pm25 ugm3 > max"
+        },
+        {
+          "value": 1261,
+          "source": "events > 0 > evidence > co2 avg1"
+        },
+        {
+          "value": -23.1,
+          "source": "events > 0 > evidence > co2 slope"
+        },
+        {
+          "value": 56.2,
+          "source": "events > 0 > evidence > rh avg1"
+        },
+        {
+          "value": -0.6,
+          "source": "events > 0 > evidence > rh slope"
+        },
+        {
+          "value": 27.1,
+          "source": "events > 0 > evidence > temp avg1"
+        },
+        {
+          "value": 4,
+          "source": "events > 0 > evidence > occ co2"
+        },
+        {
+          "value": 33,
+          "source": "events > 1 > evidence > audit fan pct"
+        },
+        {
+          "value": 1.82,
+          "source": "events > 1 > evidence > audit ach measured"
+        },
+        {
+          "value": 4.5,
+          "source": "events > 1 > evidence > audit ach assumed"
+        },
+        {
+          "value": 2.3,
+          "source": "events > 1 > evidence > audit precision pct"
+        },
+        {
+          "value": 10,
+          "source": "forecast horizon (min)"
+        },
+        {
+          "value": 4,
+          "source": "forecast 10min > assumes people"
+        },
+        {
+          "value": 1580,
+          "source": "forecast in 10 min: no change (ppm)"
+        },
+        {
+          "value": 1390,
+          "source": "forecast in 10 min: fan on (ppm)"
+        },
+        {
+          "value": 1140,
+          "source": "forecast in 10 min: window open (ppm)"
+        },
+        {
+          "value": 1030,
+          "source": "forecast in 10 min: fan + window (ppm)"
+        },
+        {
+          "value": 740,
+          "source": "last promise: forecast (ppm)"
+        },
+        {
+          "value": 1460,
+          "source": "last promise: actual (ppm)"
+        },
+        {
+          "value": 720,
+          "source": "last promise: gap (ppm)"
+        },
+        {
+          "value": 1.82,
+          "source": "Air Audit: measured air changes per hour"
+        },
+        {
+          "value": 4.5,
+          "source": "Air Audit: assumed air changes per hour"
+        },
+        {
+          "value": 33,
+          "source": "Air Audit: fan delivers (% of rated air)"
+        },
+        {
+          "value": 2.3,
+          "source": "Air Audit: measurement precision (%)"
+        },
+        {
+          "value": 5,
+          "source": "camera > people seen"
+        },
+        {
+          "value": 5,
+          "source": "camera > faces blurred"
+        },
+        {
+          "value": 5,
+          "source": "policy > fan on minutes > 0"
+        },
+        {
+          "value": 30,
+          "source": "policy > fan on minutes > 1"
+        },
+        {
+          "value": 22,
+          "source": "policy > ac setpoint c > 0"
+        },
+        {
+          "value": 28,
+          "source": "policy > ac setpoint c > 1"
+        },
+        {
+          "value": 1000,
+          "source": "policy > co2 guideline ppm"
+        },
+        {
+          "value": 60,
+          "source": "policy > pm25 limit ugm3"
+        },
+        {
+          "value": 55,
+          "source": "policy > noise limit dba"
+        },
+        {
+          "value": 1906,
+          "source": "policy > lpg helpline"
+        }
+      ],
+      "prompt_text": "CONTEXT:\n{\"room\":{\"volume_m3\":30,\"preferred_temp_c\":24},\"now\":{\"co2_ppm\":1261,\"co2_trend_ppm_per_min\":-23,\"temp_c\":27.1,\"temp_trend_c_per_10min\":0,\"humidity_pct\":56,\"feels_like_c\":28,\"dew_point_c\":17.7,\"pm25_ugm3\":19,\"pm25_trend_per_min\":0,\"noise_dba\":41,\"gas_rs_r0\":9.87,\"people_from_co2\":4,\"voice\":\"empty\",\"window_open\":false,\"fan_on\":false,\"fan_locked\":false},\"last_hour\":{\"co2_ppm\":{\"min\":762,\"avg\":1194,\"max\":1485},\"temp_c\":{\"min\":25,\"avg\":26.5,\"max\":27.2},\"pm25_ugm3\":{\"min\":18,\"avg\":19,\"max\":21}},\"events\":[{\"type\":\"poor_ventilation\",\"label\":\"Poor ventilation (stale air)\",\"state\":\"active\",\"severity\":\"warning\",\"confidence\":\"medium\",\"evidence\":{\"co2_avg1\":1261,\"co2_slope\":-23.1,\"rh_avg1\":56.2,\"rh_slope\":-0.6,\"temp_avg1\":27.1,\"occ_co2\":4,\"window_open\":false,\"fan_on\":false}},{\"type\":\"weak_fan\",\"label\":\"Fan is weaker than it should be\",\"state\":\"active\",\"severity\":\"warning\",\"confidence\":\"high\",\"evidence\":{\"audit_fan_pct\":33,\"audit_ach_measured\":1.82,\"audit_ach_assumed\":4.5,\"audit_precision_pct\":2.3}}],\"trigger\":{\"kind\":\"question\",\"changes\":[]},\"forecast_10min\":{\"minutes\":10,\"assumes_people\":4,\"co2_ppm\":{\"no_change\":1580,\"fan_on\":1390,\"open_window\":1140,\"fan_and_window\":1030}},\"last_promise\":{\"action\":\"advise_open_window\",\"status\":\"not_followed\",\"predicted_ppm\":740,\"actual_ppm\":1460,\"gap_ppm\":720,\"extra_people_equiv\":null,\"diagnosis\":\"The window stayed shut, so this advice was not tested.\"},\"air_audit\":{\"measured_air_changes_per_h\":1.82,\"assumed_air_changes_per_h\":4.5,\"fan_delivers_pct\":33,\"precision_pct\":2.3},\"camera\":{\"people_seen\":5,\"faces_blurred\":5},\"policy\":{\"fan_on_minutes\":[5,30],\"ac_setpoint_c\":[22,28],\"co2_guideline_ppm\":1000,\"pm25_limit_ugm3\":60,\"noise_limit_dba\":55,\"lpg_helpline\":1906},\"allowed_actions\":[\"fan_on\",\"fan_off\",\"advise_open_window\",\"advise_ac\",\"advise_leave_room\",\"advise_check_sensor\",\"advise_service_fan\",\"no_action\"],\"forbidden_now\":[\"advise_close_window\"],\"question\":\"Why didn't the fan clear the air?\",\"language\":\"en\"}\n\nTASK: Explain the situation and choose actions, following the rules.",
+      "response_text": "{\n  \"room_status\": \"STUFFY\",\n  \"headline\": \"Stale air and a weak fan need attention\",\n  \"explanation\": \"Last promise was broken: The window stayed shut, so this advice was not tested. CO2 is at 1261 ppm with 5 people present. The air audit shows the fan is delivering only 33% of expected airflow (1.82 air changes per hour). Please service the fan.\",\n  \"photo_observations\": {\n    \"people_count\": 5,\n    \"window_open\": false\n  },\n  \"actions\": [\n    {\n      \"type\": \"advise_service_fan\",\n      \"reason\": \"Air audit shows the fan is delivering only 33% of expected performance.\"\n    }\n  ],\n  \"confidence\": \"high\"\n}",
+      "checks": {
+        "schema": true,
+        "grounding": true,
+        "policy": true
+      },
+      "attempts": 1,
+      "first_try_errors": [],
+      "used_fallback": false,
+      "photo_sent": true,
+      "tokens_in": 2418,
+      "gemini_latency_ms": 4295
+    },
+    {
+      "key": "fan_not_helping|ended|1",
+      "scenario": "clogged_fan",
+      "recorded_at": "2026-12-13T08:05:45.843Z",
+      "model": "gemini-3.5-flash",
+      "trigger": {
+        "kind": "event",
+        "hazard": false,
+        "changes": [
+          {
+            "type": "fan_not_helping",
+            "state": "ended",
+            "severity": "warning",
+            "id": "fan_not_helping@2026-12-13T08:16:42.089Z"
+          }
+        ],
+        "firstS": 1797150117.089,
+        "atS": 1797150127.089
+      },
+      "context": {
+        "room": {
+          "volume_m3": 30,
+          "preferred_temp_c": 24
+        },
+        "now": {
+          "co2_ppm": 1355,
+          "co2_trend_ppm_per_min": -3,
+          "temp_c": 27.1,
+          "temp_trend_c_per_10min": 0.4,
+          "humidity_pct": 57,
+          "feels_like_c": 28,
+          "dew_point_c": 17.8,
+          "pm25_ugm3": 19,
+          "pm25_trend_per_min": 0,
+          "noise_dba": 49,
+          "gas_rs_r0": 9.82,
+          "people_from_co2": 4,
+          "voice": "empty",
+          "window_open": false,
+          "fan_on": true,
+          "fan_locked": false
+        },
+        "last_hour": {
+          "co2_ppm": {
+            "min": 762,
+            "avg": 1148,
+            "max": 1414
+          },
+          "temp_c": {
+            "min": 25,
+            "avg": 26.2,
+            "max": 27.1
+          },
+          "pm25_ugm3": {
+            "min": 18,
+            "avg": 20,
+            "max": 21
+          }
+        },
+        "events": [
+          {
+            "type": "poor_ventilation",
+            "label": "Poor ventilation (stale air)",
+            "state": "active",
+            "severity": "warning",
+            "confidence": "medium",
+            "evidence": {
+              "co2_avg1": 1355,
+              "co2_slope": -3.37,
+              "rh_avg1": 57.1,
+              "rh_slope": 0.71,
+              "temp_avg1": 27.1,
+              "occ_co2": 4,
+              "window_open": false,
+              "fan_on": true
+            }
+          },
+          {
+            "type": "crowding",
+            "label": "Crowded room",
+            "state": "active",
+            "severity": "info",
+            "confidence": "low",
+            "evidence": {
+              "occ_co2": 4,
+              "occ_voice": "empty",
+              "noise_avg5": 49.4,
+              "co2_avg1": 1355,
+              "co2_slope": -3.37
+            }
+          }
+        ],
+        "trigger": {
+          "kind": "event",
+          "changes": [
+            "fan_not_helping ended"
+          ]
+        },
+        "forecast_10min": {
+          "minutes": 10,
+          "assumes_people": 4,
+          "co2_ppm": {
+            "no_change": 1140,
+            "fan_on": 1140,
+            "open_window": 890,
+            "fan_and_window": 890
+          }
+        },
+        "last_promise": {
+          "action": "advise_open_window",
+          "status": "not_followed",
+          "predicted_ppm": 1090,
+          "actual_ppm": 1414,
+          "gap_ppm": 324,
+          "extra_people_equiv": null,
+          "diagnosis": "The window stayed shut, so this advice was not tested."
+        },
+        "air_audit": null,
+        "camera": null,
+        "policy": {
+          "fan_on_minutes": [
+            5,
+            30
+          ],
+          "ac_setpoint_c": [
+            22,
+            28
+          ],
+          "co2_guideline_ppm": 1000,
+          "pm25_limit_ugm3": 60,
+          "noise_limit_dba": 55,
+          "lpg_helpline": 1906
+        },
+        "allowed_actions": [
+          "fan_on",
+          "fan_off",
+          "advise_open_window",
+          "advise_ac",
+          "advise_leave_room",
+          "advise_check_sensor",
+          "advise_service_fan",
+          "no_action"
+        ],
+        "forbidden_now": [
+          "advise_close_window"
+        ],
+        "question": null,
+        "language": "en"
+      },
+      "facts": [
+        {
+          "value": 30,
+          "source": "room > volume m3"
+        },
+        {
+          "value": 24,
+          "source": "room > preferred temp c"
+        },
+        {
+          "value": 1355,
+          "source": "CO2 now (ppm)"
+        },
+        {
+          "value": -3,
+          "source": "CO2 trend (ppm/min)"
+        },
+        {
+          "value": 27.1,
+          "source": "temperature now (C)"
+        },
+        {
+          "value": 0.4,
+          "source": "temperature trend (C per 10 min)"
+        },
+        {
+          "value": 57,
+          "source": "humidity now (%)"
+        },
+        {
+          "value": 28,
+          "source": "feels-like temperature (C)"
+        },
+        {
+          "value": 17.8,
+          "source": "dew point (C)"
+        },
+        {
+          "value": 19,
+          "source": "PM2.5 now (ug/m3)"
+        },
+        {
+          "value": 0,
+          "source": "PM2.5 trend (per min)"
+        },
+        {
+          "value": 49,
+          "source": "noise, 5-min average (dBA)"
+        },
+        {
+          "value": 9.82,
+          "source": "gas sensor Rs/R0"
+        },
+        {
+          "value": 4,
+          "source": "people (CO2 estimate)"
+        },
+        {
+          "value": 762,
+          "source": "last hour > co2 ppm > min"
+        },
+        {
+          "value": 1148,
+          "source": "last hour > co2 ppm > avg"
+        },
+        {
+          "value": 1414,
+          "source": "last hour > co2 ppm > max"
+        },
+        {
+          "value": 25,
+          "source": "last hour > temp c > min"
+        },
+        {
+          "value": 26.2,
+          "source": "last hour > temp c > avg"
+        },
+        {
+          "value": 27.1,
+          "source": "last hour > temp c > max"
+        },
+        {
+          "value": 18,
+          "source": "last hour > pm25 ugm3 > min"
+        },
+        {
+          "value": 20,
+          "source": "last hour > pm25 ugm3 > avg"
+        },
+        {
+          "value": 21,
+          "source": "last hour > pm25 ugm3 > max"
+        },
+        {
+          "value": 1355,
+          "source": "events > 0 > evidence > co2 avg1"
+        },
+        {
+          "value": -3.37,
+          "source": "events > 0 > evidence > co2 slope"
+        },
+        {
+          "value": 57.1,
+          "source": "events > 0 > evidence > rh avg1"
+        },
+        {
+          "value": 0.71,
+          "source": "events > 0 > evidence > rh slope"
+        },
+        {
+          "value": 27.1,
+          "source": "events > 0 > evidence > temp avg1"
+        },
+        {
+          "value": 4,
+          "source": "events > 0 > evidence > occ co2"
+        },
+        {
+          "value": 4,
+          "source": "events > 1 > evidence > occ co2"
+        },
+        {
+          "value": 49.4,
+          "source": "events > 1 > evidence > noise avg5"
+        },
+        {
+          "value": 1355,
+          "source": "events > 1 > evidence > co2 avg1"
+        },
+        {
+          "value": -3.37,
+          "source": "events > 1 > evidence > co2 slope"
+        },
+        {
+          "value": 10,
+          "source": "forecast horizon (min)"
+        },
+        {
+          "value": 4,
+          "source": "forecast 10min > assumes people"
+        },
+        {
+          "value": 1140,
+          "source": "forecast in 10 min: no change (ppm)"
+        },
+        {
+          "value": 1140,
+          "source": "forecast in 10 min: fan on (ppm)"
+        },
+        {
+          "value": 890,
+          "source": "forecast in 10 min: window open (ppm)"
+        },
+        {
+          "value": 890,
+          "source": "forecast in 10 min: fan + window (ppm)"
+        },
+        {
+          "value": 1090,
+          "source": "last promise: forecast (ppm)"
+        },
+        {
+          "value": 1414,
+          "source": "last promise: actual (ppm)"
+        },
+        {
+          "value": 324,
+          "source": "last promise: gap (ppm)"
+        },
+        {
+          "value": 5,
+          "source": "policy > fan on minutes > 0"
+        },
+        {
+          "value": 30,
+          "source": "policy > fan on minutes > 1"
+        },
+        {
+          "value": 22,
+          "source": "policy > ac setpoint c > 0"
+        },
+        {
+          "value": 28,
+          "source": "policy > ac setpoint c > 1"
+        },
+        {
+          "value": 1000,
+          "source": "policy > co2 guideline ppm"
+        },
+        {
+          "value": 60,
+          "source": "policy > pm25 limit ugm3"
+        },
+        {
+          "value": 55,
+          "source": "policy > noise limit dba"
+        },
+        {
+          "value": 1906,
+          "source": "policy > lpg helpline"
+        }
+      ],
+      "prompt_text": "CONTEXT:\n{\"room\":{\"volume_m3\":30,\"preferred_temp_c\":24},\"now\":{\"co2_ppm\":1355,\"co2_trend_ppm_per_min\":-3,\"temp_c\":27.1,\"temp_trend_c_per_10min\":0.4,\"humidity_pct\":57,\"feels_like_c\":28,\"dew_point_c\":17.8,\"pm25_ugm3\":19,\"pm25_trend_per_min\":0,\"noise_dba\":49,\"gas_rs_r0\":9.82,\"people_from_co2\":4,\"voice\":\"empty\",\"window_open\":false,\"fan_on\":true,\"fan_locked\":false},\"last_hour\":{\"co2_ppm\":{\"min\":762,\"avg\":1148,\"max\":1414},\"temp_c\":{\"min\":25,\"avg\":26.2,\"max\":27.1},\"pm25_ugm3\":{\"min\":18,\"avg\":20,\"max\":21}},\"events\":[{\"type\":\"poor_ventilation\",\"label\":\"Poor ventilation (stale air)\",\"state\":\"active\",\"severity\":\"warning\",\"confidence\":\"medium\",\"evidence\":{\"co2_avg1\":1355,\"co2_slope\":-3.37,\"rh_avg1\":57.1,\"rh_slope\":0.71,\"temp_avg1\":27.1,\"occ_co2\":4,\"window_open\":false,\"fan_on\":true}},{\"type\":\"crowding\",\"label\":\"Crowded room\",\"state\":\"active\",\"severity\":\"info\",\"confidence\":\"low\",\"evidence\":{\"occ_co2\":4,\"occ_voice\":\"empty\",\"noise_avg5\":49.4,\"co2_avg1\":1355,\"co2_slope\":-3.37}}],\"trigger\":{\"kind\":\"event\",\"changes\":[\"fan_not_helping ended\"]},\"forecast_10min\":{\"minutes\":10,\"assumes_people\":4,\"co2_ppm\":{\"no_change\":1140,\"fan_on\":1140,\"open_window\":890,\"fan_and_window\":890}},\"last_promise\":{\"action\":\"advise_open_window\",\"status\":\"not_followed\",\"predicted_ppm\":1090,\"actual_ppm\":1414,\"gap_ppm\":324,\"extra_people_equiv\":null,\"diagnosis\":\"The window stayed shut, so this advice was not tested.\"},\"air_audit\":null,\"camera\":null,\"policy\":{\"fan_on_minutes\":[5,30],\"ac_setpoint_c\":[22,28],\"co2_guideline_ppm\":1000,\"pm25_limit_ugm3\":60,\"noise_limit_dba\":55,\"lpg_helpline\":1906},\"allowed_actions\":[\"fan_on\",\"fan_off\",\"advise_open_window\",\"advise_ac\",\"advise_leave_room\",\"advise_check_sensor\",\"advise_service_fan\",\"no_action\"],\"forbidden_now\":[\"advise_close_window\"],\"question\":null,\"language\":\"en\"}\n\nTASK: Explain the situation and choose actions, following the rules.",
+      "response_text": "{\n  \"room_status\": \"STUFFY\",\n  \"headline\": \"Room is crowded and stale air is building up\",\n  \"explanation\": \"CO2 is high at 1355 ppm with 4 people present. The exhaust fan is currently on, but opening a window would lower CO2 to 890 ppm in 10 min.\",\n  \"photo_observations\": {\n    \"people_count\": null,\n    \"window_open\": null\n  },\n  \"actions\": [\n    {\n      \"type\": \"advise_open_window\",\n      \"reason\": \"Opening a window is forecast to drop CO2 from 1355 ppm to 890 ppm in 10 min.\"\n    }\n  ],\n  \"confidence\": \"high\"\n}",
+      "checks": {
+        "schema": true,
+        "grounding": true,
+        "policy": true
+      },
+      "attempts": 1,
+      "first_try_errors": [],
+      "used_fallback": false,
+      "photo_sent": false,
+      "tokens_in": 1251,
+      "gemini_latency_ms": 2061
+    },
+    {
+      "key": "weak_fan|started|1",
+      "scenario": "clogged_fan",
+      "recorded_at": "2026-12-13T08:06:29.126Z",
+      "model": "gemini-3.5-flash",
+      "trigger": {
+        "kind": "event",
+        "hazard": false,
+        "changes": [
+          {
+            "type": "weak_fan",
+            "state": "started",
+            "severity": "warning",
+            "id": "weak_fan@2026-12-13T08:26:12.089Z"
+          }
+        ],
+        "firstS": 1797150372.089,
+        "atS": 1797150382.089
+      },
+      "context": {
+        "room": {
+          "volume_m3": 30,
+          "preferred_temp_c": 24
+        },
+        "now": {
+          "co2_ppm": 1240,
+          "co2_trend_ppm_per_min": -26,
+          "temp_c": 27.1,
+          "temp_trend_c_per_10min": 0,
+          "humidity_pct": 57,
+          "feels_like_c": 27.9,
+          "dew_point_c": 17.7,
+          "pm25_ugm3": 19,
+          "pm25_trend_per_min": 0,
+          "noise_dba": 45,
+          "gas_rs_r0": 9.63,
+          "people_from_co2": 4,
+          "voice": "empty",
+          "window_open": false,
+          "fan_on": true,
+          "fan_locked": false
+        },
+        "last_hour": {
+          "co2_ppm": {
+            "min": 762,
+            "avg": 1173,
+            "max": 1414
+          },
+          "temp_c": {
+            "min": 25,
+            "avg": 26.4,
+            "max": 27.1
+          },
+          "pm25_ugm3": {
+            "min": 18,
+            "avg": 19,
+            "max": 21
+          }
+        },
+        "events": [
+          {
+            "type": "poor_ventilation",
+            "label": "Poor ventilation (stale air)",
+            "state": "active",
+            "severity": "warning",
+            "confidence": "low",
+            "evidence": {
+              "co2_avg1": 1240,
+              "co2_slope": -26.4,
+              "rh_avg1": 56.6,
+              "rh_slope": -1.21,
+              "temp_avg1": 27.1,
+              "occ_co2": 4,
+              "window_open": false,
+              "fan_on": true
+            }
+          },
+          {
+            "type": "weak_fan",
+            "label": "Fan is weaker than it should be",
+            "state": "active",
+            "severity": "warning",
+            "confidence": "high",
+            "evidence": {
+              "audit_fan_pct": 33,
+              "audit_ach_measured": 1.81,
+              "audit_ach_assumed": 4.5,
+              "audit_precision_pct": 2.5
+            }
+          }
+        ],
+        "trigger": {
+          "kind": "event",
+          "changes": [
+            "weak_fan started"
+          ]
+        },
+        "forecast_10min": {
+          "minutes": 10,
+          "assumes_people": 4,
+          "co2_ppm": {
+            "no_change": 1370,
+            "fan_on": 1370,
+            "open_window": 1020,
+            "fan_and_window": 1020
+          }
+        },
+        "last_promise": {
+          "action": "advise_open_window",
+          "status": "not_followed",
+          "predicted_ppm": 1090,
+          "actual_ppm": 1414,
+          "gap_ppm": 324,
+          "extra_people_equiv": null,
+          "diagnosis": "The window stayed shut, so this advice was not tested."
+        },
+        "air_audit": {
+          "measured_air_changes_per_h": 1.81,
+          "assumed_air_changes_per_h": 4.5,
+          "fan_delivers_pct": 33,
+          "precision_pct": 2.5
+        },
+        "camera": null,
+        "policy": {
+          "fan_on_minutes": [
+            5,
+            30
+          ],
+          "ac_setpoint_c": [
+            22,
+            28
+          ],
+          "co2_guideline_ppm": 1000,
+          "pm25_limit_ugm3": 60,
+          "noise_limit_dba": 55,
+          "lpg_helpline": 1906
+        },
+        "allowed_actions": [
+          "fan_on",
+          "fan_off",
+          "advise_open_window",
+          "advise_ac",
+          "advise_leave_room",
+          "advise_check_sensor",
+          "advise_service_fan",
+          "no_action"
+        ],
+        "forbidden_now": [
+          "advise_close_window"
+        ],
+        "question": null,
+        "language": "en"
+      },
+      "facts": [
+        {
+          "value": 30,
+          "source": "room > volume m3"
+        },
+        {
+          "value": 24,
+          "source": "room > preferred temp c"
+        },
+        {
+          "value": 1240,
+          "source": "CO2 now (ppm)"
+        },
+        {
+          "value": -26,
+          "source": "CO2 trend (ppm/min)"
+        },
+        {
+          "value": 27.1,
+          "source": "temperature now (C)"
+        },
+        {
+          "value": 0,
+          "source": "temperature trend (C per 10 min)"
+        },
+        {
+          "value": 57,
+          "source": "humidity now (%)"
+        },
+        {
+          "value": 27.9,
+          "source": "feels-like temperature (C)"
+        },
+        {
+          "value": 17.7,
+          "source": "dew point (C)"
+        },
+        {
+          "value": 19,
+          "source": "PM2.5 now (ug/m3)"
+        },
+        {
+          "value": 0,
+          "source": "PM2.5 trend (per min)"
+        },
+        {
+          "value": 45,
+          "source": "noise, 5-min average (dBA)"
+        },
+        {
+          "value": 9.63,
+          "source": "gas sensor Rs/R0"
+        },
+        {
+          "value": 4,
+          "source": "people (CO2 estimate)"
+        },
+        {
+          "value": 762,
+          "source": "last hour > co2 ppm > min"
+        },
+        {
+          "value": 1173,
+          "source": "last hour > co2 ppm > avg"
+        },
+        {
+          "value": 1414,
+          "source": "last hour > co2 ppm > max"
+        },
+        {
+          "value": 25,
+          "source": "last hour > temp c > min"
+        },
+        {
+          "value": 26.4,
+          "source": "last hour > temp c > avg"
+        },
+        {
+          "value": 27.1,
+          "source": "last hour > temp c > max"
+        },
+        {
+          "value": 18,
+          "source": "last hour > pm25 ugm3 > min"
+        },
+        {
+          "value": 19,
+          "source": "last hour > pm25 ugm3 > avg"
+        },
+        {
+          "value": 21,
+          "source": "last hour > pm25 ugm3 > max"
+        },
+        {
+          "value": 1240,
+          "source": "events > 0 > evidence > co2 avg1"
+        },
+        {
+          "value": -26.4,
+          "source": "events > 0 > evidence > co2 slope"
+        },
+        {
+          "value": 56.6,
+          "source": "events > 0 > evidence > rh avg1"
+        },
+        {
+          "value": -1.21,
+          "source": "events > 0 > evidence > rh slope"
+        },
+        {
+          "value": 27.1,
+          "source": "events > 0 > evidence > temp avg1"
+        },
+        {
+          "value": 4,
+          "source": "events > 0 > evidence > occ co2"
+        },
+        {
+          "value": 33,
+          "source": "events > 1 > evidence > audit fan pct"
+        },
+        {
+          "value": 1.81,
+          "source": "events > 1 > evidence > audit ach measured"
+        },
+        {
+          "value": 4.5,
+          "source": "events > 1 > evidence > audit ach assumed"
+        },
+        {
+          "value": 2.5,
+          "source": "events > 1 > evidence > audit precision pct"
+        },
+        {
+          "value": 10,
+          "source": "forecast horizon (min)"
+        },
+        {
+          "value": 4,
+          "source": "forecast 10min > assumes people"
+        },
+        {
+          "value": 1370,
+          "source": "forecast in 10 min: no change (ppm)"
+        },
+        {
+          "value": 1370,
+          "source": "forecast in 10 min: fan on (ppm)"
+        },
+        {
+          "value": 1020,
+          "source": "forecast in 10 min: window open (ppm)"
+        },
+        {
+          "value": 1020,
+          "source": "forecast in 10 min: fan + window (ppm)"
+        },
+        {
+          "value": 1090,
+          "source": "last promise: forecast (ppm)"
+        },
+        {
+          "value": 1414,
+          "source": "last promise: actual (ppm)"
+        },
+        {
+          "value": 324,
+          "source": "last promise: gap (ppm)"
+        },
+        {
+          "value": 1.81,
+          "source": "Air Audit: measured air changes per hour"
+        },
+        {
+          "value": 4.5,
+          "source": "Air Audit: assumed air changes per hour"
+        },
+        {
+          "value": 33,
+          "source": "Air Audit: fan delivers (% of rated air)"
+        },
+        {
+          "value": 2.5,
+          "source": "Air Audit: measurement precision (%)"
+        },
+        {
+          "value": 5,
+          "source": "policy > fan on minutes > 0"
+        },
+        {
+          "value": 30,
+          "source": "policy > fan on minutes > 1"
+        },
+        {
+          "value": 22,
+          "source": "policy > ac setpoint c > 0"
+        },
+        {
+          "value": 28,
+          "source": "policy > ac setpoint c > 1"
+        },
+        {
+          "value": 1000,
+          "source": "policy > co2 guideline ppm"
+        },
+        {
+          "value": 60,
+          "source": "policy > pm25 limit ugm3"
+        },
+        {
+          "value": 55,
+          "source": "policy > noise limit dba"
+        },
+        {
+          "value": 1906,
+          "source": "policy > lpg helpline"
+        }
+      ],
+      "prompt_text": "CONTEXT:\n{\"room\":{\"volume_m3\":30,\"preferred_temp_c\":24},\"now\":{\"co2_ppm\":1240,\"co2_trend_ppm_per_min\":-26,\"temp_c\":27.1,\"temp_trend_c_per_10min\":0,\"humidity_pct\":57,\"feels_like_c\":27.9,\"dew_point_c\":17.7,\"pm25_ugm3\":19,\"pm25_trend_per_min\":0,\"noise_dba\":45,\"gas_rs_r0\":9.63,\"people_from_co2\":4,\"voice\":\"empty\",\"window_open\":false,\"fan_on\":true,\"fan_locked\":false},\"last_hour\":{\"co2_ppm\":{\"min\":762,\"avg\":1173,\"max\":1414},\"temp_c\":{\"min\":25,\"avg\":26.4,\"max\":27.1},\"pm25_ugm3\":{\"min\":18,\"avg\":19,\"max\":21}},\"events\":[{\"type\":\"poor_ventilation\",\"label\":\"Poor ventilation (stale air)\",\"state\":\"active\",\"severity\":\"warning\",\"confidence\":\"low\",\"evidence\":{\"co2_avg1\":1240,\"co2_slope\":-26.4,\"rh_avg1\":56.6,\"rh_slope\":-1.21,\"temp_avg1\":27.1,\"occ_co2\":4,\"window_open\":false,\"fan_on\":true}},{\"type\":\"weak_fan\",\"label\":\"Fan is weaker than it should be\",\"state\":\"active\",\"severity\":\"warning\",\"confidence\":\"high\",\"evidence\":{\"audit_fan_pct\":33,\"audit_ach_measured\":1.81,\"audit_ach_assumed\":4.5,\"audit_precision_pct\":2.5}}],\"trigger\":{\"kind\":\"event\",\"changes\":[\"weak_fan started\"]},\"forecast_10min\":{\"minutes\":10,\"assumes_people\":4,\"co2_ppm\":{\"no_change\":1370,\"fan_on\":1370,\"open_window\":1020,\"fan_and_window\":1020}},\"last_promise\":{\"action\":\"advise_open_window\",\"status\":\"not_followed\",\"predicted_ppm\":1090,\"actual_ppm\":1414,\"gap_ppm\":324,\"extra_people_equiv\":null,\"diagnosis\":\"The window stayed shut, so this advice was not tested.\"},\"air_audit\":{\"measured_air_changes_per_h\":1.81,\"assumed_air_changes_per_h\":4.5,\"fan_delivers_pct\":33,\"precision_pct\":2.5},\"camera\":null,\"policy\":{\"fan_on_minutes\":[5,30],\"ac_setpoint_c\":[22,28],\"co2_guideline_ppm\":1000,\"pm25_limit_ugm3\":60,\"noise_limit_dba\":55,\"lpg_helpline\":1906},\"allowed_actions\":[\"fan_on\",\"fan_off\",\"advise_open_window\",\"advise_ac\",\"advise_leave_room\",\"advise_check_sensor\",\"advise_service_fan\",\"no_action\"],\"forbidden_now\":[\"advise_close_window\"],\"question\":null,\"language\":\"en\"}\n\nTASK: Explain the situation and choose actions, following the rules.",
+      "response_text": "{\"room_status\":\"STUFFY\",\"headline\":\"Stale air detected and the fan is delivering only 33%\",\"explanation\":\"CO2 is at 1240 ppm due to poor ventilation. An air audit shows the fan delivers only 33% of expected airflow (1.81 air changes per hour instead of 4.5). Opening the window can bring CO2 down to 1020 ppm in 10 min. Please service the exhaust fan.\",\"photo_observations\":{\"people_count\":null,\"window_open\":null},\"actions\":[{\"type\":\"advise_open_window\",\"reason\":\"Opening the window will reduce CO2 from 1240 ppm to 1020 ppm in 10 min.\"},{\"type\":\"advise_service_fan\",\"reason\":\"Air audit shows fan efficiency is only at 33%.\"}],\"confidence\":\"high\"}",
+      "checks": {
+        "schema": true,
+        "grounding": true,
+        "policy": true
+      },
+      "attempts": 1,
+      "first_try_errors": [],
+      "used_fallback": false,
+      "photo_sent": false,
+      "tokens_in": 1300,
+      "gemini_latency_ms": 2860
+    }
+  ]
+}

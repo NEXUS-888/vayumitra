@@ -159,11 +159,14 @@ function createEngine() {
     const nowS = Date.parse(f.ts) / 1000;
     if (!Number.isFinite(nowS)) return [];
     const out = [];
-    if (st.scenario !== null && f.scenario && f.scenario !== st.scenario) {
+    // A new story: another scenario, or the same one played again (new run_id)
+    const newRun = st.run && f.run_id && f.run_id !== st.run;
+    if ((st.scenario !== null && f.scenario && f.scenario !== st.scenario) || newRun) {
       out.push(...endAll('scenario changed'));
       st = fresh();
     }
     st.scenario = f.scenario || st.scenario;
+    st.run = f.run_id || st.run;
     st.nowS = nowS;
     st.last = f;
     for (const sensor of [...(f.fault_flatline || []), ...(f.fault_jump || [])]) st.faultAt[sensor] = nowS;
@@ -175,6 +178,13 @@ function createEngine() {
   // The edge gas alarm: hazards start NOW, using the latest features for classification.
   function onSafety(msg) {
     if (!msg || typeof msg.alarm !== 'boolean') return [];
+    // The edge sends an all-clear when a new scenario starts (it clears the retained alarm).
+    // That is a fresh story, not the end of a leak: close old events quietly (no AI call).
+    if (msg.reason === 'new scenario') {
+      const out = endAll('scenario changed');
+      st = fresh();
+      return out;
+    }
     st.alarm = msg.alarm;
     st.alarmInfo = msg;
     const t = Date.parse(msg.ts) / 1000;

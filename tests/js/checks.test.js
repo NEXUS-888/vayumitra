@@ -88,3 +88,33 @@ test('policy: fan and AC need an active event that calls for them (no "fan on" o
   const ac = goodDecision({ room_status: 'GOOD', actions: [{ type: 'advise_ac', setpoint_c: 24, mode: 'cool', reason: 'x' }] });
   assert.ok(!checkPolicy(ac, NO_EVENT_STATE).ok);
 });
+
+test('policy: "service the fan" only after an Air Audit measured it weak (no blaming the fan on a guess)', () => {
+  const svc = goodDecision({ actions: [{ type: 'advise_service_fan', reason: 'Fan seems weak' }] });
+  assert.ok(!checkPolicy(svc, CALM_STATE).ok, 'poor ventilation alone does not prove the fan is weak');
+  const WEAK = { ...CALM_STATE, activeEvents: [...CALM_STATE.activeEvents,
+    { type: 'weak_fan', advice: { actions: ['advise_service_fan', 'advise_open_window'], forbid: [] } }] };
+  assert.ok(checkPolicy(svc, WEAK).ok);
+});
+
+// ---- Fallback answers ----
+const { fallbackDecision } = require('../../node-red/lib/fallback');
+
+test('fallback answers about the event that triggered the call, not just the first severe one', () => {
+  const events = [
+    { type: 'poor_ventilation', severity: 'warning', summary: 'Stale air.', confidence: 'high' },
+    { type: 'weak_fan', severity: 'warning', summary: 'Fan at 33%.', confidence: 'high' },
+  ];
+  const d = fallbackDecision({ batch: { kind: 'event', changes: [{ type: 'weak_fan', state: 'started' }] }, events });
+  assert.match(d.headline, /fan needs service/i);
+  assert.ok(d.actions.some((a) => a.type === 'advise_service_fan'));
+});
+
+test('fallback: a gas hazard always wins, whatever triggered the call', () => {
+  const events = [
+    { type: 'weak_fan', severity: 'warning', summary: 'Fan at 33%.' },
+    { type: 'lpg_leak', severity: 'critical', summary: 'Gas.' },
+  ];
+  const d = fallbackDecision({ batch: { kind: 'event', changes: [{ type: 'weak_fan', state: 'started' }] }, events });
+  assert.equal(d.room_status, 'HAZARD');
+});

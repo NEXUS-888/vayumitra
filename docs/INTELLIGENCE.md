@@ -54,6 +54,7 @@ the UI, the AI and judges see *why* an event started.
 | `crowding` | ≥ 6 people by CO₂, or ≥ 5 with voices heard | ≤ 3 people | Two independent people estimates | open window / fan |
 | `occupancy_mismatch` | camera count and CO₂ estimate differ by ≥ 3 | agree again / photo older than 10 min | Ventilation differs from assumed, or a sensor is off | — |
 | `fan_not_helping` | fan on ≥ 10 min, CO₂ ≥ 1,000 and still rising | CO₂ stops rising / fan off | **Closed loop**: it checks its own action and escalates | open window |
+| `weak_fan` | an Air Audit measured the fan below 60% of its rated air (CO₂ decay in the empty room) | a later audit finds it at 80%+ | **Discovers what no sensor sees**: a clogged fan. See [AIR_AUDIT.md](AIR_AUDIT.md) | service the fan, open window |
 | `heat_discomfort` | feels-like ≥ 30 °C, getting hotter or ≥ 32 °C, CO₂ < 1,000, no cooking | feels-like < 28 °C | Cause is heat, not stale air | **AC (cool), never fan** |
 | `muggy_air` | dew point ≥ 20 °C, temperature < 28 °C, CO₂ < 1,000 | dew point < 18 °C | A fan only moves damp air | **AC (dry), never fan** |
 | `lpg_leak` | edge gas alarm on, and no combustion signs | alarm cleared | Gas without fire | leave room; **no fan switching** |
@@ -73,7 +74,7 @@ Rules for all events:
 
 ### Proof
 
-`tests/js/scenarios.test.js` plays the real simulator output of all 10 scenarios
+`tests/js/scenarios.test.js` plays the real simulator output of all 11 scenarios
 (`tests/js/fixtures/`, made by `python -m edge.export_streams`) through the rule engine and checks
 that each produces its expected events and nothing unexpected.
 

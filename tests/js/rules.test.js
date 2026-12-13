@@ -205,3 +205,37 @@ test('stock photos (simulation) never feed the people count; only a real camera 
   s.feed({ occ_co2: 2 }, 30);
   assert.ok(!s.started().includes('occupancy_mismatch'));
 });
+
+// ---- Air Audit: a measured weak fan becomes an event ----
+const AUDIT_WEAK = { ...STALE, co2_avg1: 1300, co2_slope: -25, occ_voice: 'empty', window_open: false,
+  audit_fan_pct: 33, audit_ach_measured: 1.82, audit_ach_assumed: 4.5, audit_precision_pct: 0.9 };
+
+test('weak_fan: an Air Audit measuring the fan below 60% raises it at once, with the numbers', () => {
+  const s = stream();
+  s.feed(AUDIT_WEAK, 5);
+  assert.ok(s.started().includes('weak_fan'));
+  const ev = s.events.find((e) => e.type === 'weak_fan' && e.state === 'started');
+  assert.equal(ev.evidence.audit_fan_pct, 33);
+  assert.equal(ev.evidence.audit_ach_measured, 1.82);
+  assert.ok(ruleById('weak_fan').advice.actions.includes('advise_service_fan'));
+});
+
+test('weak_fan: no audit yet (null), or a healthy fan, raises nothing', () => {
+  const s = stream();
+  s.feed({ ...STALE, audit_fan_pct: null, audit_ach_measured: null }, 300);
+  s.feed({ ...STALE, audit_fan_pct: 96, audit_ach_measured: 4.3 }, 300);
+  assert.ok(!s.started().includes('weak_fan'));
+});
+
+test('weak_fan: ends when a later audit finds the fan repaired', () => {
+  const s = stream();
+  s.feed(AUDIT_WEAK, 5);
+  s.feed({ ...AUDIT_WEAK, audit_fan_pct: 95, audit_ach_measured: 4.3 }, 5);
+  assert.ok(s.events.some((e) => e.type === 'weak_fan' && e.state === 'ended'));
+});
+
+test('poor ventilation summary says "falling" when CO2 is falling (no "rising -27")', () => {
+  const s = ruleById('poor_ventilation').summary;
+  assert.match(s({ co2_avg1: 1271, co2_slope: -27, occ_co2: 4, window_open: false }), /falling 27 ppm\/min/);
+  assert.match(s({ co2_avg1: 1117, co2_slope: 56, occ_co2: 6, window_open: false }), /rising 56 ppm\/min/);
+});

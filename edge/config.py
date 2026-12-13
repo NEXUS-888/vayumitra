@@ -81,3 +81,6 @@ TOPICS = {
     "scenario": f"{_BASE}/scenario",
     "ledger": f"{_BASE}/ledger",
 }
+# State topics are RETAINED on the broker: a page opened at any moment immediately gets the
+# current alarm state, scenario and fan state (instead of waiting for the next change).
+RETAINED_TOPICS = {TOPICS["safety"], TOPICS["scenario"], TOPICS["actuators"]}

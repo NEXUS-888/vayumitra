@@ -7,7 +7,7 @@ const { checkPolicy } = require('./policy');
 
 const STATUSES = ['GOOD', 'STUFFY', 'UNCOMFORTABLE', 'HAZARD', 'SENSOR_FAULT'];
 const ACTIONS = ['fan_on', 'fan_off', 'advise_open_window', 'advise_close_window', 'advise_ac',
-  'advise_leave_room', 'advise_check_sensor', 'no_action'];
+  'advise_leave_room', 'advise_check_sensor', 'advise_service_fan', 'no_action'];
 const CONFIDENCE = ['low', 'medium', 'high'];
 const TOP_KEYS = ['room_status', 'headline', 'explanation', 'photo_observations', 'actions', 'confidence'];
 const ACTION_KEYS = ['type', 'duration_min', 'setpoint_c', 'mode', 'reason'];

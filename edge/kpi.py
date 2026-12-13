@@ -40,6 +40,7 @@ QUESTIONS = {
     "cooking": [(10, "Is it safe to keep cooking?")],
     "outdoor_pollution": [(15, "Should I open the window for fresh air?")],
     "sensor_fault": [(15, "Can I trust the CO2 reading?")],
+    "clogged_fan": [(26, "Why didn't the fan clear the air?")],
 }
 COLLECT = ["events", "ai_decision", "ai_audit", "cmd_fan", "ledger", "safety", "camera_snapshot", "scenario", "actuators"]
 
@@ -197,6 +198,9 @@ def analyse_scenario(name, run):
                           "grounding": d["grounding"][:6]} for d in ai), None),
         "readings": int(run["duration_min"] * 60 / config.TELEMETRY_PERIOD_S * 9 + run["duration_min"] * 60 / config.GAS_PERIOD_S),
         "event_calls": sum(1 for d in decisions if d["trigger"]["kind"] == "event"),
+        # Air Audit: what the edge measured vs. the truth hidden in the scenario file
+        "air_audits": run["edge_summary"].get("air_audits", []),
+        "hidden_fan_pct": (exp.get("hidden_truth") or {}).get("fan_pct"),
     }
 
 
@@ -300,10 +304,27 @@ def build_kpi(runs, latency_rows, mode):
         },
         "ai_latency": {"median_gemini_ms": round(statistics.median(gem_ms)) if gem_ms else None,
                        "max_gemini_ms": max(gem_ms) if gem_ms else None, "answers_measured": len(gem_ms)},
+        "air_audit": air_audit_kpi(per),
         "closed_loop": {"fan_not_helping_detected": "fan_not_helping" in per.get("crowded_meeting", {}).get("events_detected", {})},
         "tests": unit_tests(),
         "per_scenario": {n: {k: v for k, v in p.items() if k != "audits"} for n, p in per.items()},
     }
+
+
+def air_audit_kpi(per):
+    """Hidden-fault discovery: the scenario hides the real fan strength; did the audit find it?"""
+    rows = []
+    for name, p in per.items():
+        fan = [a for a in p["air_audits"] if a.get("fan_pct") is not None]
+        if p["hidden_fan_pct"] is not None:
+            measured = fan[0]["fan_pct"] if fan else None
+            rows.append({"scenario": name, "hidden_fan_pct": p["hidden_fan_pct"], "measured_fan_pct": measured,
+                         "error_pts": None if measured is None else abs(measured - p["hidden_fan_pct"]),
+                         "found_at_min": fan[0]["sim_min"] if fan else None,
+                         "weak_fan_event_min": p["events_detected"].get("weak_fan")})
+    false_alarms = [n for n, p in per.items() if p["hidden_fan_pct"] is None and "weak_fan" in p["events_detected"]]
+    return {"hidden_faults": rows, "audits_run": sum(len(p["air_audits"]) for p in per.values()),
+            "false_weak_fan_scenarios": false_alarms}
 
 
 # ---------------------------------------------------------------- report
@@ -335,6 +356,10 @@ def write_report(k):
         f"| Privacy | {p['faces_detectable_after_blur']} faces detectable in {p['snapshots_checked']} blurred snapshots (strict re-detection); raw images published: {p['raw_images_published']} |",
         f"| Data reduction | ~{fmt(d['readings_per_day'])} raw readings/day → ~{fmt(d['ai_calls_per_day'])} event-driven AI calls/day; median prompt {fmt(d['median_prompt_tokens'])} tokens |",
         f"| AI latency (real Gemini, recorded) | median {fmt(lat['median_gemini_ms'])} ms, max {fmt(lat['max_gemini_ms'])} ms over {lat['answers_measured']} answers |",
+        *[f"| **Air Audit** (hidden fault found from CO2 decay alone) | {h['scenario']}: fan secretly at **{h['hidden_fan_pct']}%**, "
+          f"measured **{fmt(h['measured_fan_pct'])}%** (error {fmt(h['error_pts'])} points) at sim minute {fmt(h['found_at_min'])}; "
+          f"weak_fan event: {'minute ' + fmt(h['weak_fan_event_min']) if h['weak_fan_event_min'] is not None else 'NOT raised'}; "
+          f"false weak-fan alarms in other scenarios: {len(k['air_audit']['false_weak_fan_scenarios'])} |" for h in k["air_audit"]["hidden_faults"]],
         f"| Closed loop | fan_not_helping detected in crowded_meeting: {'yes' if k['closed_loop']['fan_not_helping_detected'] else 'NO'} |",
         f"| Unit tests | Python: {t['python']}; JavaScript: {t['js']} |",
         "", "## Per scenario", "",
@@ -387,12 +412,34 @@ def main():
     ap.add_argument("--port", type=int, default=1883)
     ap.add_argument("--mode-label", default="replay", help="AI_MODE Node-RED runs in (for the report)")
     ap.add_argument("--out", default="kpi", help="output name (kpi -> results/kpi.json + KPI_REPORT.md)")
+    # Long runs in parts: --save-parts keeps each scenario's raw run in results/parts/;
+    # --from-parts builds one report from all saved parts (no stack needed).
+    ap.add_argument("--save-parts", action="store_true", help="also save raw runs to results/parts/")
+    ap.add_argument("--from-parts", action="store_true", help="build the report from results/parts/ only")
     args = ap.parse_args()
+    parts = RESULTS / "parts"
+    if args.from_parts:
+        runs = {}
+        for f in sorted(parts.glob("run_*.json")):
+            runs.update(json.loads(f.read_text(encoding="utf-8")))
+        latency = json.loads((parts / "latency.json").read_text(encoding="utf-8")) if (parts / "latency.json").exists() else []
+        kpi = build_kpi(runs, latency, args.mode_label)
+        (RESULTS / f"{args.out}.json").write_text(json.dumps(kpi, indent=2, default=str) + "\n", encoding="utf-8", newline="\n")
+        if args.out == "kpi":
+            write_report(kpi)
+        print(f"Built from {len(runs)} saved scenario runs and {len(latency)} safety trials.")
+        return
     names = [n for n in args.only.split(",") if n] or list_scenarios()
     settle = args.settle if args.settle is not None else (20 if args.mode_label in ("live", "record") else 4)
     RESULTS.mkdir(exist_ok=True)
     latency = [] if args.no_latency else safety_trials(args.host, args.port)
     runs = play_scenarios(names, args.host, args.port, args.speed, settle)
+    if args.save_parts:
+        parts.mkdir(exist_ok=True)
+        for name, run in runs.items():
+            (parts / f"run_{name}.json").write_text(json.dumps({name: run}, default=str), encoding="utf-8")
+        if latency:
+            (parts / "latency.json").write_text(json.dumps(latency, default=str), encoding="utf-8")
     kpi = build_kpi(runs, latency, args.mode_label)
     (RESULTS / f"{args.out}.json").write_text(json.dumps(kpi, indent=2, default=str) + "\n", encoding="utf-8", newline="\n")
     if args.out == "kpi":

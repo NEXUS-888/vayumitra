@@ -33,10 +33,14 @@ const LABELS = {
   'last_promise.actual_ppm': 'last promise: actual (ppm)',
   'last_promise.gap_ppm': 'last promise: gap (ppm)',
   'last_promise.extra_people_equiv': 'last promise: extra people equivalent',
+  'air_audit.measured_air_changes_per_h': 'Air Audit: measured air changes per hour',
+  'air_audit.assumed_air_changes_per_h': 'Air Audit: assumed air changes per hour',
+  'air_audit.fan_delivers_pct': 'Air Audit: fan delivers (% of rated air)',
+  'air_audit.precision_pct': 'Air Audit: measurement precision (%)',
 };
 
 // Events where ventilation is the fix: only then are the forecasts useful (and offered)
-const VENTILATION_EVENTS = ['poor_ventilation', 'crowding', 'fan_not_helping', 'cooking_fumes', 'occupancy_mismatch'];
+const VENTILATION_EVENTS = ['poor_ventilation', 'crowding', 'fan_not_helping', 'cooking_fumes', 'occupancy_mismatch', 'weak_fan'];
 
 function forbiddenNow(events, room) {
   const set = new Set();
@@ -89,6 +93,13 @@ function buildContext({ features: f = {}, events = [], trigger = {}, room = {}, 
       predicted_ppm: lastPromise.predicted_ppm, actual_ppm: lastPromise.actual_ppm,
       gap_ppm: lastPromise.error_ppm ?? null, extra_people_equiv: lastPromise.extra_people_equiv ?? null,
       diagnosis: lastPromise.diagnosis,
+    } : null,
+    // What the edge Air Audit measured (CO2 decay in an empty room), if it has run
+    air_audit: typeof f.audit_ach_measured === 'number' ? {
+      measured_air_changes_per_h: f.audit_ach_measured,
+      assumed_air_changes_per_h: f.audit_ach_assumed,
+      fan_delivers_pct: f.audit_fan_pct ?? null,
+      precision_pct: f.audit_precision_pct ?? null,
     } : null,
     camera: camera ? { people_seen: camera.people_count, faces_blurred: camera.faces_blurred } : null,
     policy: {

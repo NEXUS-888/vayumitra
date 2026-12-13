@@ -31,3 +31,6 @@ node-red/.sessions.json
 # Docker creates these as mount points for ./shared and ./recorded
 node-red/shared/
 node-red/recorded/
+
+# raw KPI runs (large; the report is built from them)
+results/parts/

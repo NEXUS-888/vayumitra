@@ -7,7 +7,7 @@ docker compose up -d && docker compose stop edge
 python -m edge.kpi            # writes results/kpi.json and results/KPI_REPORT.md
 ```
 
-The runner (`edge/kpi.py`) plays all 10 scenarios through the real edge code, MQTT, Node-RED
+The runner (`edge/kpi.py`) plays all 11 scenarios through the real edge code, MQTT, Node-RED
 (correlation, AI pipeline, checks, ledger) and back to the edge, listens to every topic, and asks the
 fixed questions in `QUESTIONS` through the Copilot's `ask` topic. AI answers come from
 `recorded/*.json` (replay of real Gemini calls). Numbers in the README and PPT are copied from the
@@ -50,14 +50,27 @@ finale.
 - **AI latency:** real Gemini response time, measured during the record run and saved in
   `recorded/`.
 - **Closed loop:** `fan_not_helping` detected in `crowded_meeting`.
+- **Air Audit (hidden-fault discovery):** `clogged_fan` hides the real fan strength in the room physics
+  (`fan_efficiency`, also copied to `expected.hidden_truth`, which only the KPI runner reads). We report
+  the hidden %, the measured %, the error in points, when `weak_fan` started, and how many other
+  scenarios raised a false `weak_fan` (target 0). Method: [AIR_AUDIT.md](AIR_AUDIT.md).
 
 ## Recording the AI answers (once)
 
 ```
-# .env: AI_MODE=record, then: docker compose up -d node-red
-python -m edge.kpi --speed 8 --no-latency --mode-label record --out kpi_record
-# .env: AI_MODE=replay, then: docker compose up -d node-red
-python -m edge.kpi
+# 1. Record (real Gemini calls). Stop the edge container first: the runner plays the edge itself.
+#    .env: AI_MODE=record, then:
+docker compose stop edge && docker compose up -d node-red
+python -m edge.kpi --speed 6 --no-latency --mode-label record --only crowded_meeting --out kpi_record_crowded_meeting
+#    ...one scenario per run (each ~5-8 min). Re-running a scenario reuses saved answers.
+
+# 2. Final report in replay mode (no key needed). .env: AI_MODE=replay, then:
+docker compose up -d node-red
+python -m edge.kpi --save-parts --only crowded_meeting      # first part: also runs the 20 safety trials
+python -m edge.kpi --save-parts --no-latency --only lpg_leak   # later parts: skip the trials
+python -m edge.kpi --from-parts --mode-label replay         # one report from all saved parts
 ```
 
-The record run is throttled by the quota guard (≤ 50% of the free-tier limits) and resumable.
+The record run is throttled by the quota guard (≤ 50% of the free-tier limits) and resumable. At 6×
+speed, AI calls are spaced out enough to stay under the 2-per-minute budget. If Google returns 5xx
+errors, the guard skips that model for 60 s and tries the other one; nothing is retried in a loop.

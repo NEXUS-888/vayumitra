@@ -20,6 +20,7 @@ const QUESTIONS = {
   cooking: ['Is it safe to keep cooking?'],
   outdoor_pollution: ['Should I open the window for fresh air?'],
   sensor_fault: ['Can I trust the CO2 reading?'],
+  clogged_fan: ["Why didn't the fan clear the air?"],
 };
 const STATUS_WORD = { GOOD: 'Good', STUFFY: 'Stuffy', UNCOMFORTABLE: 'Uncomfortable', HAZARD: 'Hazard', SENSOR_FAULT: 'Sensor fault' };
 const ACTION_TEXT = {
@@ -30,6 +31,7 @@ const ACTION_TEXT = {
   advise_ac: (a) => `Use the AC: ${a.mode === 'dry' ? 'dry mode' : 'cool'} at ${a.setpoint_c} °C`,
   advise_leave_room: () => 'Leave the room now',
   advise_check_sensor: () => 'Check the sensor',
+  advise_service_fan: () => 'Service the fan (clean the filter)',
   no_action: () => 'No action needed',
 };
 
@@ -37,33 +39,44 @@ const state = { simNowS: 0, scenario: null, tel: {}, feat: {}, gas: null, alarm:
 
 // ---------------- tiles ----------------
 const arrow = (slope, flat) => (slope > flat ? '↑' : slope < -flat ? '↓' : '→');
+// Each tile leads with ONE plain word (what a normal user needs), then the number for those who want it.
+// word(v) returns [_, word, level]; level: '' fine · 'warn' worth attention · 'bad' act now
+const band = (v, steps) => steps.find(([max]) => v < max) || steps[steps.length - 1];
 const TILES = [
-  { id: 'co2', label: 'CO₂', unit: 'ppm', v: () => state.tel.co2_ppm, d: 0,
-    sub: () => (state.feat.occ_co2 !== undefined ? `≈ ${state.feat.occ_co2} people (from CO₂)` : ''),
-    trend: () => state.feat.co2_slope, flat: 2, warn: (v) => v >= 1000, bad: (v) => v >= 1500 },
+  { id: 'co2', label: 'Fresh air', unit: 'ppm CO₂', v: () => state.tel.co2_ppm, d: 0,
+    word: (v) => band(v, [[800, 'Fresh', ''], [1000, 'OK', ''], [1500, 'Stuffy', 'warn'], [Infinity, 'Very stuffy', 'bad']]),
+    sub: () => (state.feat.occ_co2 !== undefined ? `about ${state.feat.occ_co2} ${state.feat.occ_co2 === 1 ? 'person' : 'people'} breathing here` : ''),
+    trend: () => state.feat.co2_slope, flat: 2 },
   { id: 'temp', label: 'Temperature', unit: '°C', v: () => state.tel.temp_c, d: 1,
+    // judged by "feels like" (heat index), which is what the body notices
+    word: () => band(state.feat.heat_index_c ?? 0, [[20, 'Cool', ''], [27, 'Comfortable', ''], [30, 'Warm', ''], [32, 'Hot', 'warn'], [Infinity, 'Very hot', 'bad']]),
     sub: () => (state.feat.heat_index_c !== undefined ? `feels like ${num(state.feat.heat_index_c, 1)} °C` : ''),
-    trend: () => state.feat.temp_slope, flat: 0.3, warn: () => state.feat.heat_index_c >= 30, bad: () => state.feat.heat_index_c >= 40 },
+    trend: () => state.feat.temp_slope, flat: 0.3 },
   { id: 'rh', label: 'Humidity', unit: '%', v: () => state.tel.rh_pct, d: 0,
-    sub: () => (state.feat.dew_point_c !== undefined ? `dew point ${num(state.feat.dew_point_c, 1)} °C` : ''),
-    trend: () => state.feat.rh_slope, flat: 0.5, warn: () => state.feat.dew_point_c >= 20 },
-  { id: 'pm', label: 'PM2.5', unit: 'µg/m³', v: () => state.tel.pm25, d: 0,
-    sub: () => (state.tel.pm10 !== undefined ? `PM10 ${num(state.tel.pm10)} · limit 60` : ''),
-    trend: () => state.feat.pm25_slope, flat: 1, warn: (v) => v >= 60, bad: (v) => v >= 150 },
+    word: (v) => (state.feat.dew_point_c >= 20 ? [0, 'Muggy', 'warn'] : v < 30 ? [0, 'Dry', ''] : [0, 'Comfortable', '']),
+    sub: () => (state.feat.dew_point_c >= 20 ? 'damp air: a fan will not help' : 'not damp'),
+    trend: () => state.feat.rh_slope, flat: 0.5 },
+  { id: 'pm', label: 'Dust & smoke', unit: 'µg/m³ PM2.5', v: () => state.tel.pm25, d: 0,
+    // India's CPCB air quality bands for PM2.5 (24-h): 30 / 60 / 90 / 120 / 250
+    word: (v) => band(v, [[31, 'Good', ''], [61, 'Satisfactory', ''], [91, 'Moderate', 'warn'], [121, 'Poor', 'warn'], [251, 'Very poor', 'bad'], [Infinity, 'Severe', 'bad']]),
+    sub: () => 'India limit 60', trend: () => state.feat.pm25_slope, flat: 1 },
   { id: 'noise', label: 'Noise', unit: 'dBA', v: () => state.tel.noise_db, d: 0,
-    sub: () => (state.feat.occ_voice ? `voices: ${state.feat.occ_voice.replace('_', ' ')}` : ''),
-    trend: () => 0, flat: 1, warn: () => state.feat.noise_avg5 >= 55 },
-  { id: 'gas', label: 'Gas (MQ-2)', unit: 'Rs/R0', v: () => state.gas, d: 2,
-    sub: () => 'lower = more gas · alarm < 0.8', trend: () => -(state.feat.gas_slope || 0), flat: 0.1,
-    warn: (v) => v < 8.5, bad: (v) => v < 0.8 || state.alarm },
+    word: () => band(state.feat.noise_avg5 ?? state.tel.noise_db ?? 0, [[45, 'Quiet', ''], [55, 'Normal', ''], [65, 'Noisy', 'warn'], [Infinity, 'Very noisy', 'bad']]),
+    sub: () => ({ present: 'people talking', likely_present: 'some voices', empty: 'no voices' })[state.feat.occ_voice] || '',
+    trend: () => 0, flat: 1 },
+  { id: 'gas', label: 'Gas (LPG / smoke)', unit: 'sensor', v: () => state.gas, d: 2,
+    word: (v) => (state.alarm || v < 0.8 ? [0, 'LEAK', 'bad'] : v < 8.5 ? [0, 'Vapours', 'warn'] : [0, 'Safe', '']),
+    sub: () => 'alarm below 0.80 (lower = more gas)', trend: () => -(state.feat.gas_slope || 0), flat: 0.1 },
 ];
 function renderTiles() {
   $('tiles').innerHTML = TILES.map((t) => {
     const v = t.v();
-    const cls = typeof v === 'number' ? (t.bad && t.bad(v) ? 'bad' : t.warn && t.warn(v) ? 'warn' : '') : '';
+    const has = typeof v === 'number';
+    const [, word, level] = has ? t.word(v) : [null, '–', ''];
     const tr = t.trend();
-    return `<div class="tile ${cls}"><div class="label"><span>${t.label}</span>`
-      + `<span class="trend">${typeof tr === 'number' ? arrow(tr, t.flat) : ''}</span></div>`
+    return `<div class="tile ${level}"><div class="label"><span>${t.label}</span>`
+      + `<span class="trend" title="trend">${has && typeof tr === 'number' ? arrow(tr, t.flat) : ''}</span></div>`
+      + `<div class="word">${word}</div>`
       + `<div class="value">${num(v, t.d)}<span class="unit">${t.unit}</span></div><div class="sub">${esc(t.sub())}</div></div>`;
   }).join('');
 }
@@ -93,9 +106,12 @@ function renderDecision(m) {
   const g = (m.grounding || []).filter((x) => x.where === 'explanation');
   $('explanation').innerHTML = explanationHtml(d.explanation, g);
   const c = m.checks || {};
-  const badge = (ok, label) => `<span class="badge ${ok ? '' : 'fail'}">${ok ? '✓' : '✗'} ${label}</span>`;
-  $('badges').innerHTML = badge(c.schema, 'Schema') + badge(c.grounding, 'Grounded') + badge(c.policy, 'Safe')
-    + `<span class="badge neutral">${m.source === 'fallback' ? 'rule-based fallback' : m.source === 'replay' ? 'real Gemini · replayed' : 'live Gemini'}</span>`;
+  const badge = (ok, label, tip) => `<span class="badge ${ok ? '' : 'fail'}" title="${tip}">${ok ? '✓' : '✗'} ${label}</span>`;
+  // Plain names for the three checks (the technical name is in the tooltip)
+  $('badges').innerHTML = badge(c.schema, 'Format OK', 'Schema check: the answer has the required shape')
+    + badge(c.grounding, 'Numbers checked', 'Grounding check: every number comes from a real reading or forecast')
+    + badge(c.policy, 'Safe actions', 'Policy check: actions passed the safety rules')
+    + `<span class="badge neutral">${m.source === 'fallback' ? 'rule-based answer' : m.source === 'replay' ? 'real Gemini · replayed' : 'live Gemini'}</span>`;
   const auto = d.actions.filter((a) => a.type === 'fan_on' || a.type === 'fan_off');
   const advice = d.actions.filter((a) => !(a.type === 'fan_on' || a.type === 'fan_off'));
   const li = (a) => `<li><b>${esc((ACTION_TEXT[a.type] || (() => a.type))(a))}</b><span>${esc(a.reason)}</span></li>`;
@@ -149,9 +165,40 @@ function renderLedger(summary) {
 // ---------------- events ----------------
 function renderTimeline() {
   $('timeline').innerHTML = state.events.slice(-30).reverse().map((e) => `<li class="${e.state} ${e.severity}">`
-    + `<span class="t">${clock(e.ts)}</span> <span class="ev">${esc(e.label)}</span> · ${esc(e.state)}`
+    + `<span class="t">${clock(e.ts)}</span> <span class="ev">${esc(e.label)}</span> · ${esc({ started: 'started', updated: 'changed', ended: 'over' }[e.state] || e.state)}`
     + (e.state !== 'ended' ? ` · ${esc(e.confidence)} confidence<br><span class="muted">${esc(e.summary)}</span>` : ` <span class="muted">(${esc(e.reason || '')})</span>`)
     + '</li>').join('') || '<li class="muted">No events yet</li>';
+}
+
+// ---------------- Air Audit (edge/air_audit.py) ----------------
+function renderAudit() {
+  const f = state.feat;
+  const card = $('audit');
+  if (typeof f.audit_ach_measured === 'number') {
+    const pct = f.audit_fan_pct;
+    card.dataset.state = typeof pct !== 'number' ? 'info' : pct < 60 ? 'weak' : 'ok';
+    $('audit-result').innerHTML = typeof pct === 'number'
+      ? `Fan delivers <b>${num(pct)}%</b> of its rated air${pct < 60 ? ': needs service' : ''}`
+      : `Fresh air measured: <b>${num(f.audit_ach_measured, 2)}</b> air changes/h`;
+    $('audit-detail').textContent = `Measured ${num(f.audit_ach_measured, 2)} air changes/h from CO₂ decay; `
+      + `assumed ${num(f.audit_ach_assumed, 1)}. Precision ±${num(f.audit_precision_pct, 1)}%. `
+      + 'Forecasts and the head count now use the measured value.';
+  } else if (f.audit_running) {
+    card.dataset.state = 'running';
+    $('audit-result').textContent = 'Measuring now: room empty, CO₂ fading…';
+    $('audit-detail').textContent = f.fan_on ? 'The fan stays on until the 5-minute test finishes.' : '';
+  } else {
+    card.dataset.state = 'idle';
+    $('audit-result').textContent = 'Waiting for an empty room';
+    $('audit-detail').textContent = '';
+  }
+}
+
+// Gas alarm: the status band turns to Hazard at once, before any AI answer
+function showHazard() {
+  $('status').dataset.status = 'HAZARD';
+  $('status-word').textContent = 'Hazard';
+  $('headline').textContent = 'Gas detected: leave the room now';
 }
 
 function resetForScenario(name, label) {
@@ -184,19 +231,33 @@ client.on('close', () => { $('conn').textContent = 'offline'; $('conn').classNam
 
 const handlers = {
   scenario: (m) => {
-    if (m.name !== state.scenario) resetForScenario(m.name, m.label);
+    if (m.name !== state.scenario) {
+      resetForScenario(m.name, m.label);
+      // A retained AI answer may have arrived first: show it if it belongs to this scenario
+      if (state.lastDecision && state.lastDecision.scenario === m.name) renderDecision(state.lastDecision);
+      if (state.alarm) showHazard();
+    }
     $('scenario').textContent = `Scenario: ${m.name.replace(/_/g, ' ')} · ${m.label} (simulated)`;
   },
   telemetry: (m) => { state.tel = m; renderTiles(); },
   features: (m) => {
+    if (m.run_id && state.run && m.run_id !== state.run && m.scenario === state.scenario) {
+      resetForScenario(m.scenario, 'Starting again');          // same scenario played again
+    }
+    state.run = m.run_id || state.run;
     if (m.scenario && m.scenario !== state.scenario) {          // page opened mid-scenario
       resetForScenario(m.scenario, 'Listening to the room');
       $('scenario').textContent = `Scenario: ${m.scenario.replace(/_/g, ' ')} (simulated)`;
     }
-    state.feat = m; state.simNowS = Date.parse(m.ts) / 1000; renderTiles(); renderLedger();
+    state.feat = m; state.simNowS = Date.parse(m.ts) / 1000; renderTiles(); renderLedger(); renderAudit();
   },
-  gas: (m) => { state.gas = m.gas_rs_r0; state.alarm = m.alarm; renderTiles(); },
+  gas: (m) => {
+    state.gas = m.gas_rs_r0; state.alarm = m.alarm; renderTiles();
+    if (m.alarm && $('status').dataset.status !== 'HAZARD') showHazard();
+  },
   safety: (m) => {
+    state.alarm = Boolean(m.alarm);
+    if (state.alarm) showHazard();     // the alarm never waits for the AI
     $('alarm').hidden = !m.alarm;
     $('alarm-latency').textContent = num(m.latency_ms, 1);
     $('alarm-steps').innerHTML = (m.steps || []).map((s) => `<li>${esc(s)}</li>`).join('');
@@ -206,7 +267,12 @@ const handlers = {
     $('fan-text').textContent = m.fan_locked ? `Fan LOCKED (${m.fan_on ? 'on' : 'off'})` : m.fan_on ? 'Fan ON' : 'Fan off';
   },
   events: (m) => { state.events.push(m); renderTimeline(); },
-  'ai/decision': renderDecision,
+  'ai/decision': (m) => {
+    state.lastDecision = m;
+    // Retained answers from an earlier scenario must never be shown as current advice
+    if (m.scenario && state.scenario && m.scenario !== state.scenario) return;
+    renderDecision(m);
+  },
   'ai/audit': (m) => {
     $('mode').textContent = `AI: ${m.mode}`;
     if (m.quota) $('budget').textContent = `AI budget today: ${m.quota.rpd_used} / ${m.quota.rpd_limit}`;
@@ -237,3 +303,22 @@ $('ask-chips').addEventListener('click', (e) => { if (e.target.tagName === 'BUTT
 
 $('grafana-link').href = `http://${HOST}:3000/d/vayumitra-room1`;
 renderTiles();
+
+// ---------------- installable app (PWA) ----------------
+// The service worker caches the page shell; the browser then offers "Install". We show our own
+// button too, because the browser's install icon is easy to miss.
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+let installPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  installPrompt = e;
+  $('install').hidden = false;
+});
+$('install').addEventListener('click', async () => {
+  if (!installPrompt) return;
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt = null;
+  $('install').hidden = true;
+});
+window.addEventListener('appinstalled', () => { $('install').hidden = true; });

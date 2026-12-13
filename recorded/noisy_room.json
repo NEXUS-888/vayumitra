@@ -1,0 +1,266 @@
+{
+  "scenario": "noisy_room",
+  "note": "Real Gemini prompts and responses recorded by VayuMitra (AI_MODE=record).",
+  "calls": [
+    {
+      "key": "noisy_environment|started|1",
+      "scenario": "noisy_room",
+      "recorded_at": "2026-12-13T07:27:16.482Z",
+      "model": "gemini-3.5-flash-lite",
+      "trigger": {
+        "kind": "event",
+        "hazard": false,
+        "changes": [
+          {
+            "type": "noisy_environment",
+            "state": "started",
+            "severity": "info",
+            "id": "noisy_environment@2026-12-13T07:39:30.972Z"
+          }
+        ],
+        "firstS": 1797147570.972,
+        "atS": 1797147580.972
+      },
+      "context": {
+        "room": {
+          "volume_m3": 30,
+          "preferred_temp_c": 24
+        },
+        "now": {
+          "co2_ppm": 732,
+          "co2_trend_ppm_per_min": 9,
+          "temp_c": 26.2,
+          "temp_trend_c_per_10min": 0.4,
+          "humidity_pct": 56,
+          "feels_like_c": 26.3,
+          "dew_point_c": 16.6,
+          "pm25_ugm3": 19,
+          "pm25_trend_per_min": 0.1,
+          "noise_dba": 69,
+          "gas_rs_r0": 9.72,
+          "people_from_co2": 3,
+          "voice": "present",
+          "window_open": true,
+          "fan_on": false,
+          "fan_locked": false
+        },
+        "last_hour": {
+          "co2_ppm": {
+            "min": 528,
+            "avg": 643,
+            "max": 732
+          },
+          "temp_c": {
+            "min": 25.5,
+            "avg": 25.9,
+            "max": 26.2
+          },
+          "pm25_ugm3": {
+            "min": 17,
+            "avg": 19,
+            "max": 19
+          }
+        },
+        "events": [
+          {
+            "type": "noisy_environment",
+            "label": "Noisy room",
+            "state": "active",
+            "severity": "info",
+            "confidence": "high",
+            "evidence": {
+              "noise_avg5": 68.5,
+              "occ_voice": "present",
+              "occ_co2": 3
+            }
+          }
+        ],
+        "trigger": {
+          "kind": "event",
+          "changes": [
+            "noisy_environment started"
+          ]
+        },
+        "forecast_10min": null,
+        "last_promise": null,
+        "air_audit": null,
+        "camera": null,
+        "policy": {
+          "fan_on_minutes": [
+            5,
+            30
+          ],
+          "ac_setpoint_c": [
+            22,
+            28
+          ],
+          "co2_guideline_ppm": 1000,
+          "pm25_limit_ugm3": 60,
+          "noise_limit_dba": 55,
+          "lpg_helpline": 1906
+        },
+        "allowed_actions": [
+          "fan_on",
+          "fan_off",
+          "advise_open_window",
+          "advise_close_window",
+          "advise_ac",
+          "advise_leave_room",
+          "advise_check_sensor",
+          "advise_service_fan",
+          "no_action"
+        ],
+        "forbidden_now": [],
+        "question": null,
+        "language": "en"
+      },
+      "facts": [
+        {
+          "value": 30,
+          "source": "room > volume m3"
+        },
+        {
+          "value": 24,
+          "source": "room > preferred temp c"
+        },
+        {
+          "value": 732,
+          "source": "CO2 now (ppm)"
+        },
+        {
+          "value": 9,
+          "source": "CO2 trend (ppm/min)"
+        },
+        {
+          "value": 26.2,
+          "source": "temperature now (C)"
+        },
+        {
+          "value": 0.4,
+          "source": "temperature trend (C per 10 min)"
+        },
+        {
+          "value": 56,
+          "source": "humidity now (%)"
+        },
+        {
+          "value": 26.3,
+          "source": "feels-like temperature (C)"
+        },
+        {
+          "value": 16.6,
+          "source": "dew point (C)"
+        },
+        {
+          "value": 19,
+          "source": "PM2.5 now (ug/m3)"
+        },
+        {
+          "value": 0.1,
+          "source": "PM2.5 trend (per min)"
+        },
+        {
+          "value": 69,
+          "source": "noise, 5-min average (dBA)"
+        },
+        {
+          "value": 9.72,
+          "source": "gas sensor Rs/R0"
+        },
+        {
+          "value": 3,
+          "source": "people (CO2 estimate)"
+        },
+        {
+          "value": 528,
+          "source": "last hour > co2 ppm > min"
+        },
+        {
+          "value": 643,
+          "source": "last hour > co2 ppm > avg"
+        },
+        {
+          "value": 732,
+          "source": "last hour > co2 ppm > max"
+        },
+        {
+          "value": 25.5,
+          "source": "last hour > temp c > min"
+        },
+        {
+          "value": 25.9,
+          "source": "last hour > temp c > avg"
+        },
+        {
+          "value": 26.2,
+          "source": "last hour > temp c > max"
+        },
+        {
+          "value": 17,
+          "source": "last hour > pm25 ugm3 > min"
+        },
+        {
+          "value": 19,
+          "source": "last hour > pm25 ugm3 > avg"
+        },
+        {
+          "value": 19,
+          "source": "last hour > pm25 ugm3 > max"
+        },
+        {
+          "value": 68.5,
+          "source": "events > 0 > evidence > noise avg5"
+        },
+        {
+          "value": 3,
+          "source": "events > 0 > evidence > occ co2"
+        },
+        {
+          "value": 5,
+          "source": "policy > fan on minutes > 0"
+        },
+        {
+          "value": 30,
+          "source": "policy > fan on minutes > 1"
+        },
+        {
+          "value": 22,
+          "source": "policy > ac setpoint c > 0"
+        },
+        {
+          "value": 28,
+          "source": "policy > ac setpoint c > 1"
+        },
+        {
+          "value": 1000,
+          "source": "policy > co2 guideline ppm"
+        },
+        {
+          "value": 60,
+          "source": "policy > pm25 limit ugm3"
+        },
+        {
+          "value": 55,
+          "source": "policy > noise limit dba"
+        },
+        {
+          "value": 1906,
+          "source": "policy > lpg helpline"
+        }
+      ],
+      "prompt_text": "CONTEXT:\n{\"room\":{\"volume_m3\":30,\"preferred_temp_c\":24},\"now\":{\"co2_ppm\":732,\"co2_trend_ppm_per_min\":9,\"temp_c\":26.2,\"temp_trend_c_per_10min\":0.4,\"humidity_pct\":56,\"feels_like_c\":26.3,\"dew_point_c\":16.6,\"pm25_ugm3\":19,\"pm25_trend_per_min\":0.1,\"noise_dba\":69,\"gas_rs_r0\":9.72,\"people_from_co2\":3,\"voice\":\"present\",\"window_open\":true,\"fan_on\":false,\"fan_locked\":false},\"last_hour\":{\"co2_ppm\":{\"min\":528,\"avg\":643,\"max\":732},\"temp_c\":{\"min\":25.5,\"avg\":25.9,\"max\":26.2},\"pm25_ugm3\":{\"min\":17,\"avg\":19,\"max\":19}},\"events\":[{\"type\":\"noisy_environment\",\"label\":\"Noisy room\",\"state\":\"active\",\"severity\":\"info\",\"confidence\":\"high\",\"evidence\":{\"noise_avg5\":68.5,\"occ_voice\":\"present\",\"occ_co2\":3}}],\"trigger\":{\"kind\":\"event\",\"changes\":[\"noisy_environment started\"]},\"forecast_10min\":null,\"last_promise\":null,\"air_audit\":null,\"camera\":null,\"policy\":{\"fan_on_minutes\":[5,30],\"ac_setpoint_c\":[22,28],\"co2_guideline_ppm\":1000,\"pm25_limit_ugm3\":60,\"noise_limit_dba\":55,\"lpg_helpline\":1906},\"allowed_actions\":[\"fan_on\",\"fan_off\",\"advise_open_window\",\"advise_close_window\",\"advise_ac\",\"advise_leave_room\",\"advise_check_sensor\",\"advise_service_fan\",\"no_action\"],\"forbidden_now\":[],\"question\":null,\"language\":\"en\"}\n\nTASK: Explain the situation and choose actions, following the rules.",
+      "response_text": "{\"room_status\":\"UNCOMFORTABLE\",\"headline\":\"Room is a bit noisy right now\",\"explanation\":\"Noise level is 69 dBA, which is higher than our guideline of 55 dBA.\",\"photo_observations\":{\"people_count\":null,\"window_open\":null},\"actions\":[{\"type\":\"no_action\",\"reason\":\"No active air quality hazard requiring intervention.\"}],\"confidence\":\"high\"}",
+      "checks": {
+        "schema": true,
+        "grounding": true,
+        "policy": true
+      },
+      "attempts": 1,
+      "first_try_errors": [],
+      "used_fallback": false,
+      "photo_sent": false,
+      "tokens_in": 1015,
+      "gemini_latency_ms": 1335
+    }
+  ]
+}

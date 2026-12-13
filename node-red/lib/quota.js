@@ -74,7 +74,7 @@ function createQuota({ models, margin = MARGIN, now = Date.now, store = null }) 
       if (exclude.includes(m.name)) continue;
       const s = mem[m.name];
       const u = usage(m.name);
-      if (s.pausedUntil > now()) { waitS = Math.min(waitS, (s.pausedUntil - now()) / 1000); reason = 'paused after 429'; continue; }
+      if (s.pausedUntil > now()) { waitS = Math.min(waitS, (s.pausedUntil - now()) / 1000); reason = 'paused (429 or server error)'; continue; }
       if (u.rpd_used >= u.rpd_limit) { reason = 'daily limit'; continue; }
       if (u.rpm_used >= u.rpm_limit) { waitS = Math.min(waitS, (s.reqs[0] + 60_000 - now()) / 1000); continue; }
       if (u.tpm_used + estTokens > u.tpm_limit) { waitS = Math.min(waitS, s.toks.length ? (s.toks[0].t + 60_000 - now()) / 1000 : 60); continue; }
@@ -117,7 +117,15 @@ function createQuota({ models, margin = MARGIN, now = Date.now, store = null }) 
     return { retryDelayS, learned };
   }
 
-  return { pick, record, correct, on429, usage, snapshot: () => JSON.parse(JSON.stringify(state)) };
+  // HTTP 5xx or timeout: Google's side is struggling. Skip this model for a minute (the other
+  // model has its own servers), so we don't spend requests on calls that are likely to fail.
+  // Not a quota problem, so limits stay as they are.
+  const SERVER_COOLDOWN_S = 60;
+  function onServerError(name) {
+    mem[name].pausedUntil = Math.max(mem[name].pausedUntil || 0, now() + SERVER_COOLDOWN_S * 1000);
+  }
+
+  return { pick, record, correct, on429, onServerError, usage, snapshot: () => JSON.parse(JSON.stringify(state)) };
 }
 
 // Build the model list from environment variables (.env). Empty values = safe defaults.

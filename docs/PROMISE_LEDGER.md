@@ -62,6 +62,9 @@ verified AI (Hook 6).
   are kept unless the *story* changes (people arrive, a window opens). That is exactly what we want
   to demonstrate, but forecast accuracy here is an **upper bound**. With real hardware (finale) the
   gaps will be larger, and the diagnoses more useful.
+- The ambiguity "more people **or** weaker ventilation" is resolved by the **Air Audit**
+  ([AIR_AUDIT.md](AIR_AUDIT.md)), which measures the fan directly once the room empties and
+  recalibrates the forecasts. The `clogged_fan` scenario shows the whole loop.
 - Only CO₂ (ventilation) actions get promises. AC advice and closing a window against outdoor
   pollution would need an outdoor sensor and a thermal model (roadmap).
 - People are estimated from CO₂ itself, so a wrong head count shows up as a broken promise. The

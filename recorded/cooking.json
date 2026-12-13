@@ -1,0 +1,617 @@
+{
+  "scenario": "cooking",
+  "note": "Real Gemini prompts and responses recorded by VayuMitra (AI_MODE=record).",
+  "calls": [
+    {
+      "key": "cooking_fumes|started|1",
+      "scenario": "cooking",
+      "recorded_at": "2026-12-13T06:06:56.134Z",
+      "model": "gemini-3.5-flash-lite",
+      "trigger": {
+        "kind": "event",
+        "hazard": false,
+        "changes": [
+          {
+            "type": "cooking_fumes",
+            "state": "started",
+            "severity": "info",
+            "id": "cooking_fumes@2026-12-13T06:12:38.430Z"
+          }
+        ],
+        "firstS": 1797142358.43,
+        "atS": 1797142368.43
+      },
+      "context": {
+        "room": {
+          "volume_m3": 30,
+          "preferred_temp_c": 24
+        },
+        "now": {
+          "co2_ppm": 580,
+          "co2_trend_ppm_per_min": 12,
+          "temp_c": 26.8,
+          "temp_trend_c_per_10min": 1.7,
+          "humidity_pct": 60,
+          "feels_like_c": 28,
+          "dew_point_c": 18.5,
+          "pm25_ugm3": 184,
+          "pm25_trend_per_min": 41.4,
+          "noise_dba": 52,
+          "gas_rs_r0": 7.63,
+          "people_from_co2": 2,
+          "voice": "present",
+          "window_open": true,
+          "fan_on": false,
+          "fan_locked": false
+        },
+        "last_hour": {
+          "co2_ppm": {
+            "min": 506,
+            "avg": 541,
+            "max": 582
+          },
+          "temp_c": {
+            "min": 26,
+            "avg": 26.3,
+            "max": 26.8
+          },
+          "pm25_ugm3": {
+            "min": 19,
+            "avg": 65,
+            "max": 184
+          }
+        },
+        "events": [
+          {
+            "type": "cooking_fumes",
+            "label": "Cooking fumes",
+            "state": "active",
+            "severity": "info",
+            "confidence": "high",
+            "evidence": {
+              "pm25_avg1": 184,
+              "pm25_slope": 41.4,
+              "gas_rs_r0": 7.63,
+              "temp_slope": 1.71,
+              "rh_slope": 7.64,
+              "window_open": true,
+              "fan_on": false
+            }
+          }
+        ],
+        "trigger": {
+          "kind": "event",
+          "changes": [
+            "cooking_fumes started"
+          ]
+        },
+        "forecast_10min": {
+          "minutes": 10,
+          "assumes_people": 2,
+          "co2_ppm": {
+            "no_change": 650,
+            "fan_on": 570,
+            "open_window": 650,
+            "fan_and_window": 570
+          }
+        },
+        "last_promise": null,
+        "air_audit": null,
+        "camera": null,
+        "policy": {
+          "fan_on_minutes": [
+            5,
+            30
+          ],
+          "ac_setpoint_c": [
+            22,
+            28
+          ],
+          "co2_guideline_ppm": 1000,
+          "pm25_limit_ugm3": 60,
+          "noise_limit_dba": 55,
+          "lpg_helpline": 1906
+        },
+        "allowed_actions": [
+          "fan_on",
+          "fan_off",
+          "advise_open_window",
+          "advise_close_window",
+          "advise_ac",
+          "advise_check_sensor",
+          "advise_service_fan",
+          "no_action"
+        ],
+        "forbidden_now": [
+          "advise_leave_room"
+        ],
+        "question": null,
+        "language": "en"
+      },
+      "facts": [
+        {
+          "value": 30,
+          "source": "room > volume m3"
+        },
+        {
+          "value": 24,
+          "source": "room > preferred temp c"
+        },
+        {
+          "value": 580,
+          "source": "CO2 now (ppm)"
+        },
+        {
+          "value": 12,
+          "source": "CO2 trend (ppm/min)"
+        },
+        {
+          "value": 26.8,
+          "source": "temperature now (C)"
+        },
+        {
+          "value": 1.7,
+          "source": "temperature trend (C per 10 min)"
+        },
+        {
+          "value": 60,
+          "source": "humidity now (%)"
+        },
+        {
+          "value": 28,
+          "source": "feels-like temperature (C)"
+        },
+        {
+          "value": 18.5,
+          "source": "dew point (C)"
+        },
+        {
+          "value": 184,
+          "source": "PM2.5 now (ug/m3)"
+        },
+        {
+          "value": 41.4,
+          "source": "PM2.5 trend (per min)"
+        },
+        {
+          "value": 52,
+          "source": "noise, 5-min average (dBA)"
+        },
+        {
+          "value": 7.63,
+          "source": "gas sensor Rs/R0"
+        },
+        {
+          "value": 2,
+          "source": "people (CO2 estimate)"
+        },
+        {
+          "value": 506,
+          "source": "last hour > co2 ppm > min"
+        },
+        {
+          "value": 541,
+          "source": "last hour > co2 ppm > avg"
+        },
+        {
+          "value": 582,
+          "source": "last hour > co2 ppm > max"
+        },
+        {
+          "value": 26,
+          "source": "last hour > temp c > min"
+        },
+        {
+          "value": 26.3,
+          "source": "last hour > temp c > avg"
+        },
+        {
+          "value": 26.8,
+          "source": "last hour > temp c > max"
+        },
+        {
+          "value": 19,
+          "source": "last hour > pm25 ugm3 > min"
+        },
+        {
+          "value": 65,
+          "source": "last hour > pm25 ugm3 > avg"
+        },
+        {
+          "value": 184,
+          "source": "last hour > pm25 ugm3 > max"
+        },
+        {
+          "value": 184,
+          "source": "events > 0 > evidence > pm25 avg1"
+        },
+        {
+          "value": 41.4,
+          "source": "events > 0 > evidence > pm25 slope"
+        },
+        {
+          "value": 7.63,
+          "source": "events > 0 > evidence > gas rs r0"
+        },
+        {
+          "value": 1.71,
+          "source": "events > 0 > evidence > temp slope"
+        },
+        {
+          "value": 7.64,
+          "source": "events > 0 > evidence > rh slope"
+        },
+        {
+          "value": 10,
+          "source": "forecast horizon (min)"
+        },
+        {
+          "value": 2,
+          "source": "forecast 10min > assumes people"
+        },
+        {
+          "value": 650,
+          "source": "forecast in 10 min: no change (ppm)"
+        },
+        {
+          "value": 570,
+          "source": "forecast in 10 min: fan on (ppm)"
+        },
+        {
+          "value": 650,
+          "source": "forecast in 10 min: window open (ppm)"
+        },
+        {
+          "value": 570,
+          "source": "forecast in 10 min: fan + window (ppm)"
+        },
+        {
+          "value": 5,
+          "source": "policy > fan on minutes > 0"
+        },
+        {
+          "value": 30,
+          "source": "policy > fan on minutes > 1"
+        },
+        {
+          "value": 22,
+          "source": "policy > ac setpoint c > 0"
+        },
+        {
+          "value": 28,
+          "source": "policy > ac setpoint c > 1"
+        },
+        {
+          "value": 1000,
+          "source": "policy > co2 guideline ppm"
+        },
+        {
+          "value": 60,
+          "source": "policy > pm25 limit ugm3"
+        },
+        {
+          "value": 55,
+          "source": "policy > noise limit dba"
+        },
+        {
+          "value": 1906,
+          "source": "policy > lpg helpline"
+        }
+      ],
+      "prompt_text": "CONTEXT:\n{\"room\":{\"volume_m3\":30,\"preferred_temp_c\":24},\"now\":{\"co2_ppm\":580,\"co2_trend_ppm_per_min\":12,\"temp_c\":26.8,\"temp_trend_c_per_10min\":1.7,\"humidity_pct\":60,\"feels_like_c\":28,\"dew_point_c\":18.5,\"pm25_ugm3\":184,\"pm25_trend_per_min\":41.4,\"noise_dba\":52,\"gas_rs_r0\":7.63,\"people_from_co2\":2,\"voice\":\"present\",\"window_open\":true,\"fan_on\":false,\"fan_locked\":false},\"last_hour\":{\"co2_ppm\":{\"min\":506,\"avg\":541,\"max\":582},\"temp_c\":{\"min\":26,\"avg\":26.3,\"max\":26.8},\"pm25_ugm3\":{\"min\":19,\"avg\":65,\"max\":184}},\"events\":[{\"type\":\"cooking_fumes\",\"label\":\"Cooking fumes\",\"state\":\"active\",\"severity\":\"info\",\"confidence\":\"high\",\"evidence\":{\"pm25_avg1\":184,\"pm25_slope\":41.4,\"gas_rs_r0\":7.63,\"temp_slope\":1.71,\"rh_slope\":7.64,\"window_open\":true,\"fan_on\":false}}],\"trigger\":{\"kind\":\"event\",\"changes\":[\"cooking_fumes started\"]},\"forecast_10min\":{\"minutes\":10,\"assumes_people\":2,\"co2_ppm\":{\"no_change\":650,\"fan_on\":570,\"open_window\":650,\"fan_and_window\":570}},\"last_promise\":null,\"air_audit\":null,\"camera\":null,\"policy\":{\"fan_on_minutes\":[5,30],\"ac_setpoint_c\":[22,28],\"co2_guideline_ppm\":1000,\"pm25_limit_ugm3\":60,\"noise_limit_dba\":55,\"lpg_helpline\":1906},\"allowed_actions\":[\"fan_on\",\"fan_off\",\"advise_open_window\",\"advise_close_window\",\"advise_ac\",\"advise_check_sensor\",\"advise_service_fan\",\"no_action\"],\"forbidden_now\":[\"advise_leave_room\"],\"question\":null,\"language\":\"en\"}\n\nTASK: Explain the situation and choose actions, following the rules.",
+      "response_text": "{\"room_status\":\"STUFFY\",\"headline\":\"Cooking fumes detected with high PM2.5\",\"explanation\":\"PM2.5 is at 184 ug/m3 due to cooking fumes. Turning the fan on will lower CO2 to 570 ppm in 10 min.\",\"photo_observations\":{\"people_count\":null,\"window_open\":null},\"actions\":[{\"type\":\"fan_on\",\"reason\":\"Cooking fumes active and PM2.5 elevated\",\"duration_min\":30}],\"confidence\":\"high\"}",
+      "checks": {
+        "schema": true,
+        "grounding": true,
+        "policy": true
+      },
+      "attempts": 1,
+      "first_try_errors": [],
+      "used_fallback": false,
+      "photo_sent": false,
+      "tokens_in": 1106,
+      "gemini_latency_ms": 1848
+    },
+    {
+      "key": "ask|is-it-safe-to-keep-cooking|1",
+      "scenario": "cooking",
+      "recorded_at": "2026-12-13T06:07:30.031Z",
+      "model": "gemini-3.5-flash-lite",
+      "trigger": {
+        "kind": "question",
+        "hazard": false,
+        "question": "Is it safe to keep cooking?",
+        "changes": [],
+        "atS": 1797142538.43
+      },
+      "context": {
+        "room": {
+          "volume_m3": 30,
+          "preferred_temp_c": 24
+        },
+        "now": {
+          "co2_ppm": 586,
+          "co2_trend_ppm_per_min": 3,
+          "temp_c": 27.3,
+          "temp_trend_c_per_10min": 1.5,
+          "humidity_pct": 61,
+          "feels_like_c": 28.6,
+          "dew_point_c": 19.2,
+          "pm25_ugm3": 254,
+          "pm25_trend_per_min": 29,
+          "noise_dba": 53,
+          "gas_rs_r0": 6.68,
+          "people_from_co2": 2,
+          "voice": "present",
+          "window_open": true,
+          "fan_on": true,
+          "fan_locked": false
+        },
+        "last_hour": {
+          "co2_ppm": {
+            "min": 506,
+            "avg": 553,
+            "max": 587
+          },
+          "temp_c": {
+            "min": 26,
+            "avg": 26.5,
+            "max": 27.3
+          },
+          "pm25_ugm3": {
+            "min": 19,
+            "avg": 111,
+            "max": 254
+          }
+        },
+        "events": [
+          {
+            "type": "cooking_fumes",
+            "label": "Cooking fumes",
+            "state": "active",
+            "severity": "info",
+            "confidence": "high",
+            "evidence": {
+              "pm25_avg1": 254,
+              "pm25_slope": 29,
+              "gas_rs_r0": 6.68,
+              "temp_slope": 1.54,
+              "rh_slope": 5.21,
+              "window_open": true,
+              "fan_on": true
+            }
+          }
+        ],
+        "trigger": {
+          "kind": "question",
+          "changes": []
+        },
+        "forecast_10min": {
+          "minutes": 10,
+          "assumes_people": 2,
+          "co2_ppm": {
+            "no_change": 570,
+            "fan_on": 570,
+            "open_window": 570,
+            "fan_and_window": 570
+          }
+        },
+        "last_promise": null,
+        "air_audit": null,
+        "camera": null,
+        "policy": {
+          "fan_on_minutes": [
+            5,
+            30
+          ],
+          "ac_setpoint_c": [
+            22,
+            28
+          ],
+          "co2_guideline_ppm": 1000,
+          "pm25_limit_ugm3": 60,
+          "noise_limit_dba": 55,
+          "lpg_helpline": 1906
+        },
+        "allowed_actions": [
+          "fan_on",
+          "fan_off",
+          "advise_open_window",
+          "advise_close_window",
+          "advise_ac",
+          "advise_check_sensor",
+          "advise_service_fan",
+          "no_action"
+        ],
+        "forbidden_now": [
+          "advise_leave_room"
+        ],
+        "question": "Is it safe to keep cooking?",
+        "language": "en"
+      },
+      "facts": [
+        {
+          "value": 30,
+          "source": "room > volume m3"
+        },
+        {
+          "value": 24,
+          "source": "room > preferred temp c"
+        },
+        {
+          "value": 586,
+          "source": "CO2 now (ppm)"
+        },
+        {
+          "value": 3,
+          "source": "CO2 trend (ppm/min)"
+        },
+        {
+          "value": 27.3,
+          "source": "temperature now (C)"
+        },
+        {
+          "value": 1.5,
+          "source": "temperature trend (C per 10 min)"
+        },
+        {
+          "value": 61,
+          "source": "humidity now (%)"
+        },
+        {
+          "value": 28.6,
+          "source": "feels-like temperature (C)"
+        },
+        {
+          "value": 19.2,
+          "source": "dew point (C)"
+        },
+        {
+          "value": 254,
+          "source": "PM2.5 now (ug/m3)"
+        },
+        {
+          "value": 29,
+          "source": "PM2.5 trend (per min)"
+        },
+        {
+          "value": 53,
+          "source": "noise, 5-min average (dBA)"
+        },
+        {
+          "value": 6.68,
+          "source": "gas sensor Rs/R0"
+        },
+        {
+          "value": 2,
+          "source": "people (CO2 estimate)"
+        },
+        {
+          "value": 506,
+          "source": "last hour > co2 ppm > min"
+        },
+        {
+          "value": 553,
+          "source": "last hour > co2 ppm > avg"
+        },
+        {
+          "value": 587,
+          "source": "last hour > co2 ppm > max"
+        },
+        {
+          "value": 26,
+          "source": "last hour > temp c > min"
+        },
+        {
+          "value": 26.5,
+          "source": "last hour > temp c > avg"
+        },
+        {
+          "value": 27.3,
+          "source": "last hour > temp c > max"
+        },
+        {
+          "value": 19,
+          "source": "last hour > pm25 ugm3 > min"
+        },
+        {
+          "value": 111,
+          "source": "last hour > pm25 ugm3 > avg"
+        },
+        {
+          "value": 254,
+          "source": "last hour > pm25 ugm3 > max"
+        },
+        {
+          "value": 254,
+          "source": "events > 0 > evidence > pm25 avg1"
+        },
+        {
+          "value": 29,
+          "source": "events > 0 > evidence > pm25 slope"
+        },
+        {
+          "value": 6.68,
+          "source": "events > 0 > evidence > gas rs r0"
+        },
+        {
+          "value": 1.54,
+          "source": "events > 0 > evidence > temp slope"
+        },
+        {
+          "value": 5.21,
+          "source": "events > 0 > evidence > rh slope"
+        },
+        {
+          "value": 10,
+          "source": "forecast horizon (min)"
+        },
+        {
+          "value": 2,
+          "source": "forecast 10min > assumes people"
+        },
+        {
+          "value": 570,
+          "source": "forecast in 10 min: no change (ppm)"
+        },
+        {
+          "value": 570,
+          "source": "forecast in 10 min: fan on (ppm)"
+        },
+        {
+          "value": 570,
+          "source": "forecast in 10 min: window open (ppm)"
+        },
+        {
+          "value": 570,
+          "source": "forecast in 10 min: fan + window (ppm)"
+        },
+        {
+          "value": 5,
+          "source": "policy > fan on minutes > 0"
+        },
+        {
+          "value": 30,
+          "source": "policy > fan on minutes > 1"
+        },
+        {
+          "value": 22,
+          "source": "policy > ac setpoint c > 0"
+        },
+        {
+          "value": 28,
+          "source": "policy > ac setpoint c > 1"
+        },
+        {
+          "value": 1000,
+          "source": "policy > co2 guideline ppm"
+        },
+        {
+          "value": 60,
+          "source": "policy > pm25 limit ugm3"
+        },
+        {
+          "value": 55,
+          "source": "policy > noise limit dba"
+        },
+        {
+          "value": 1906,
+          "source": "policy > lpg helpline"
+        }
+      ],
+      "prompt_text": "CONTEXT:\n{\"room\":{\"volume_m3\":30,\"preferred_temp_c\":24},\"now\":{\"co2_ppm\":586,\"co2_trend_ppm_per_min\":3,\"temp_c\":27.3,\"temp_trend_c_per_10min\":1.5,\"humidity_pct\":61,\"feels_like_c\":28.6,\"dew_point_c\":19.2,\"pm25_ugm3\":254,\"pm25_trend_per_min\":29,\"noise_dba\":53,\"gas_rs_r0\":6.68,\"people_from_co2\":2,\"voice\":\"present\",\"window_open\":true,\"fan_on\":true,\"fan_locked\":false},\"last_hour\":{\"co2_ppm\":{\"min\":506,\"avg\":553,\"max\":587},\"temp_c\":{\"min\":26,\"avg\":26.5,\"max\":27.3},\"pm25_ugm3\":{\"min\":19,\"avg\":111,\"max\":254}},\"events\":[{\"type\":\"cooking_fumes\",\"label\":\"Cooking fumes\",\"state\":\"active\",\"severity\":\"info\",\"confidence\":\"high\",\"evidence\":{\"pm25_avg1\":254,\"pm25_slope\":29,\"gas_rs_r0\":6.68,\"temp_slope\":1.54,\"rh_slope\":5.21,\"window_open\":true,\"fan_on\":true}}],\"trigger\":{\"kind\":\"question\",\"changes\":[]},\"forecast_10min\":{\"minutes\":10,\"assumes_people\":2,\"co2_ppm\":{\"no_change\":570,\"fan_on\":570,\"open_window\":570,\"fan_and_window\":570}},\"last_promise\":null,\"air_audit\":null,\"camera\":null,\"policy\":{\"fan_on_minutes\":[5,30],\"ac_setpoint_c\":[22,28],\"co2_guideline_ppm\":1000,\"pm25_limit_ugm3\":60,\"noise_limit_dba\":55,\"lpg_helpline\":1906},\"allowed_actions\":[\"fan_on\",\"fan_off\",\"advise_open_window\",\"advise_close_window\",\"advise_ac\",\"advise_check_sensor\",\"advise_service_fan\",\"no_action\"],\"forbidden_now\":[\"advise_leave_room\"],\"question\":\"Is it safe to keep cooking?\",\"language\":\"en\"}\n\nTASK: Explain the situation and choose actions, following the rules.",
+      "response_text": "{\"room_status\": \"UNCOMFORTABLE\", \"headline\": \"High particulate matter detected from cooking fumes.\", \"explanation\": \"The PM2.5 level is 254 ug/m3 and temperature is 27.3 C. Cooking fumes are active.\", \"photo_observations\": {\"people_count\": null, \"window_open\": null}, \"actions\": [{\"type\": \"no_action\", \"reason\": \"Fan and window are already open to clear cooking fumes.\"}], \"confidence\": \"high\"}",
+      "checks": {
+        "schema": true,
+        "grounding": true,
+        "policy": true
+      },
+      "attempts": 1,
+      "first_try_errors": [],
+      "used_fallback": false,
+      "photo_sent": false,
+      "tokens_in": 1105,
+      "gemini_latency_ms": 1588
+    }
+  ]
+}

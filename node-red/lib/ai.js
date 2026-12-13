@@ -114,7 +114,7 @@ async function handle(batch, { flow, env, send }) {
 
   const ts = tsOf(rs);
   const common = { ts, room: topics.ROOM, scenario: s.scenario, key: out.key };
-  send({ topic: topics.aiDecision, payload: { ...common, trigger: batch, source: out.source, model: out.model,
+  send({ topic: topics.aiDecision, retain: true, payload: { ...common, trigger: batch, source: out.source, model: out.model,
     decision: out.decision, grounding: out.grounding, checks: out.checks, forecast: out.forecast,
     promise: out.promise, latency_ms: out.audit.latency_ms, gemini_latency_ms: out.audit.gemini_latency_ms,
     photo: s.camera ? s.camera.file : null } });

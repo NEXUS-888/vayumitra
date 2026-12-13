@@ -50,7 +50,11 @@ async function callWithQuota(d, body, est) {
     d.quota.record(pick.model, est);
     const reply = await d.gemini(pick.model, body);
     if (reply.status === 429) { d.quota.on429(pick.model, reply.json); lastReason = 'rate_limited'; continue; }
-    if (reply.status !== 200) { lastReason = reply.error || `http_${reply.status}`; continue; }
+    if (reply.status !== 200) {
+      lastReason = reply.error || `http_${reply.status}`;
+      if (reply.status === 0 || reply.status >= 500) d.quota.onServerError(pick.model);   // cool down, try the other model
+      continue;
+    }
     const tokens = promptTokens(reply.json);
     d.quota.correct(pick.model, est, tokens);
     return { ok: true, text: extractText(reply.json), model: pick.model, tokens, latencyMs: reply.latencyMs };
@@ -156,7 +160,7 @@ async function decide(batch, d) {
     const p = d.ledger.add({
       action: fanOn ? 'fan_on' : 'advise_open_window', madeS: d.nowS, dueS: d.nowS + HORIZON_MIN * 60,
       fromPpm: f.co2_avg1, predictedPpm: predicted, people: fc.assumes_people,
-      ach: fanOn ? achFor(Boolean(f.window_open), true) : achFor(true, Boolean(room.fanOn)),
+      ach: fanOn ? achFor(Boolean(f.window_open), true, f.fan_ach) : achFor(true, Boolean(room.fanOn), f.fan_ach),
       needsWindowOpen: !fanOn,
     });
     promise = { ...p, forecast_option: action };

@@ -28,10 +28,11 @@ class CaptureLink:
     """Pretends to be an MQTT link that is online; records what the edge publishes."""
     online = True
 
-    def __init__(self, fan_on_at_min=None):
+    def __init__(self, fan_on_at_min=None, fan_duration_min=30):
         self.inbox = queue.Queue()
         self.lines = []
         self.feature_count = 0
+        self.fan_duration_min = fan_duration_min
         self.fan_on_at_count = None if fan_on_at_min is None else int(fan_on_at_min * 60 / config.TELEMETRY_PERIOD_S)
 
     def publish(self, topic, payload):
@@ -40,14 +41,15 @@ class CaptureLink:
         if topic == config.TOPICS["features"]:
             self.feature_count += 1
             if self.feature_count == self.fan_on_at_count:
-                self.inbox.put((config.TOPICS["cmd_fan"], {"on": True, "duration_min": 30, "source": "test_assumption"}))
+                self.inbox.put((config.TOPICS["cmd_fan"], {"on": True, "duration_min": self.fan_duration_min, "source": "test_assumption"}))
         return True
 
 
 def export(name):
     sc = load_scenario(name)
     fan_at = (sc.test_assumptions or {}).get("pipeline_fan_on_at_min")
-    link = CaptureLink(fan_on_at_min=fan_at)
+    fan_min = (sc.test_assumptions or {}).get("pipeline_fan_duration_min", 30)
+    link = CaptureLink(fan_on_at_min=fan_at, fan_duration_min=fan_min)
     summary = run_scenario(sc, link, speed=0, seed=1, print_every_s=0, log=lambda *a, **k: None)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     path = OUT_DIR / f"{name}.jsonl"

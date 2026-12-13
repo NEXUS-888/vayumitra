@@ -113,3 +113,24 @@ test('severity has hysteresis too: CO2 wobbling around 1,500 sends ONE update', 
   s.feed({ ...STALE, co2_avg1: 1350 }, 10);          // clearly lower again: back to warning
   assert.equal(s.events.filter((e) => e.state === 'updated').at(-1).severity, 'warning');
 });
+
+test('the same scenario played again (new run_id) starts a fresh story: events start again', () => {
+  const s = stream();
+  const STALE_RUN = (run) => ({ co2_avg1: 1250, co2_slope: 20, rh_slope: 1, temp_slope: 0.5, occ_co2: 4,
+    occ_voice: 'present', scenario: 'crowded_meeting', run_id: run });
+  s.feed(STALE_RUN('run-1'), 200);
+  s.feed(STALE_RUN('run-2'), 200);
+  const starts = s.events.filter((e) => e.type === 'poor_ventilation' && e.state === 'started').length;
+  assert.equal(starts, 2, 'poor_ventilation must start again in the second run');
+});
+
+test('the "new scenario" all-clear from the edge closes old events as a scenario change (no AI call)', () => {
+  const s = stream();
+  s.safety({ alarm: true, latency_ms: 200 });
+  s.feed({ gas_rs_r0: 0.7, gas_avg1: 0.7 }, 10);
+  assert.ok(s.started().includes('lpg_leak'));
+  s.safety({ alarm: false, fan_locked: false, reason: 'new scenario' });
+  const ended = s.events.find((e) => e.type === 'lpg_leak' && e.state === 'ended');
+  assert.ok(ended, 'lpg_leak ended');
+  assert.equal(ended.reason, 'scenario changed');
+});

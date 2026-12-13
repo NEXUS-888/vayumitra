@@ -1,0 +1,545 @@
+{
+  "scenario": "monsoon_muggy",
+  "note": "Real Gemini prompts and responses recorded by VayuMitra (AI_MODE=record).",
+  "calls": [
+    {
+      "key": "muggy_air|started|1",
+      "scenario": "monsoon_muggy",
+      "recorded_at": "2026-12-13T06:27:34.166Z",
+      "model": "gemini-3.5-flash-lite",
+      "trigger": {
+        "kind": "event",
+        "hazard": false,
+        "changes": [
+          {
+            "type": "muggy_air",
+            "state": "started",
+            "severity": "info",
+            "id": "muggy_air@2026-12-13T06:29:09.642Z"
+          }
+        ],
+        "firstS": 1797143349.642,
+        "atS": 1797143359.642
+      },
+      "context": {
+        "room": {
+          "volume_m3": 30,
+          "preferred_temp_c": 24
+        },
+        "now": {
+          "co2_ppm": 540,
+          "co2_trend_ppm_per_min": 10,
+          "temp_c": 25.5,
+          "temp_trend_c_per_10min": 0.3,
+          "humidity_pct": 77,
+          "feels_like_c": 26.3,
+          "dew_point_c": 21.6,
+          "pm25_ugm3": 15,
+          "pm25_trend_per_min": -0.1,
+          "noise_dba": 48,
+          "gas_rs_r0": 9.88,
+          "people_from_co2": 2,
+          "voice": "present",
+          "window_open": true,
+          "fan_on": false,
+          "fan_locked": false
+        },
+        "last_hour": {
+          "co2_ppm": {
+            "min": 525,
+            "avg": 530,
+            "max": 540
+          },
+          "temp_c": {
+            "min": 25.5,
+            "avg": 25.5,
+            "max": 25.5
+          },
+          "pm25_ugm3": {
+            "min": 14,
+            "avg": 15,
+            "max": 15
+          }
+        },
+        "events": [
+          {
+            "type": "muggy_air",
+            "label": "Muggy, damp air",
+            "state": "active",
+            "severity": "info",
+            "confidence": "high",
+            "evidence": {
+              "dew_point_c": 21.6,
+              "temp_avg1": 25.5,
+              "rh_avg1": 77.5,
+              "rh_slope": 14.4,
+              "window_open": true
+            }
+          }
+        ],
+        "trigger": {
+          "kind": "event",
+          "changes": [
+            "muggy_air started"
+          ]
+        },
+        "forecast_10min": null,
+        "last_promise": null,
+        "air_audit": null,
+        "camera": null,
+        "policy": {
+          "fan_on_minutes": [
+            5,
+            30
+          ],
+          "ac_setpoint_c": [
+            22,
+            28
+          ],
+          "co2_guideline_ppm": 1000,
+          "pm25_limit_ugm3": 60,
+          "noise_limit_dba": 55,
+          "lpg_helpline": 1906
+        },
+        "allowed_actions": [
+          "fan_off",
+          "advise_open_window",
+          "advise_close_window",
+          "advise_ac",
+          "advise_leave_room",
+          "advise_check_sensor",
+          "advise_service_fan",
+          "no_action"
+        ],
+        "forbidden_now": [
+          "fan_on"
+        ],
+        "question": null,
+        "language": "en"
+      },
+      "facts": [
+        {
+          "value": 30,
+          "source": "room > volume m3"
+        },
+        {
+          "value": 24,
+          "source": "room > preferred temp c"
+        },
+        {
+          "value": 540,
+          "source": "CO2 now (ppm)"
+        },
+        {
+          "value": 10,
+          "source": "CO2 trend (ppm/min)"
+        },
+        {
+          "value": 25.5,
+          "source": "temperature now (C)"
+        },
+        {
+          "value": 0.3,
+          "source": "temperature trend (C per 10 min)"
+        },
+        {
+          "value": 77,
+          "source": "humidity now (%)"
+        },
+        {
+          "value": 26.3,
+          "source": "feels-like temperature (C)"
+        },
+        {
+          "value": 21.6,
+          "source": "dew point (C)"
+        },
+        {
+          "value": 15,
+          "source": "PM2.5 now (ug/m3)"
+        },
+        {
+          "value": -0.1,
+          "source": "PM2.5 trend (per min)"
+        },
+        {
+          "value": 48,
+          "source": "noise, 5-min average (dBA)"
+        },
+        {
+          "value": 9.88,
+          "source": "gas sensor Rs/R0"
+        },
+        {
+          "value": 2,
+          "source": "people (CO2 estimate)"
+        },
+        {
+          "value": 525,
+          "source": "last hour > co2 ppm > min"
+        },
+        {
+          "value": 530,
+          "source": "last hour > co2 ppm > avg"
+        },
+        {
+          "value": 540,
+          "source": "last hour > co2 ppm > max"
+        },
+        {
+          "value": 25.5,
+          "source": "last hour > temp c > min"
+        },
+        {
+          "value": 25.5,
+          "source": "last hour > temp c > avg"
+        },
+        {
+          "value": 25.5,
+          "source": "last hour > temp c > max"
+        },
+        {
+          "value": 14,
+          "source": "last hour > pm25 ugm3 > min"
+        },
+        {
+          "value": 15,
+          "source": "last hour > pm25 ugm3 > avg"
+        },
+        {
+          "value": 15,
+          "source": "last hour > pm25 ugm3 > max"
+        },
+        {
+          "value": 21.6,
+          "source": "events > 0 > evidence > dew point c"
+        },
+        {
+          "value": 25.5,
+          "source": "events > 0 > evidence > temp avg1"
+        },
+        {
+          "value": 77.5,
+          "source": "events > 0 > evidence > rh avg1"
+        },
+        {
+          "value": 14.4,
+          "source": "events > 0 > evidence > rh slope"
+        },
+        {
+          "value": 5,
+          "source": "policy > fan on minutes > 0"
+        },
+        {
+          "value": 30,
+          "source": "policy > fan on minutes > 1"
+        },
+        {
+          "value": 22,
+          "source": "policy > ac setpoint c > 0"
+        },
+        {
+          "value": 28,
+          "source": "policy > ac setpoint c > 1"
+        },
+        {
+          "value": 1000,
+          "source": "policy > co2 guideline ppm"
+        },
+        {
+          "value": 60,
+          "source": "policy > pm25 limit ugm3"
+        },
+        {
+          "value": 55,
+          "source": "policy > noise limit dba"
+        },
+        {
+          "value": 1906,
+          "source": "policy > lpg helpline"
+        }
+      ],
+      "prompt_text": "CONTEXT:\n{\"room\":{\"volume_m3\":30,\"preferred_temp_c\":24},\"now\":{\"co2_ppm\":540,\"co2_trend_ppm_per_min\":10,\"temp_c\":25.5,\"temp_trend_c_per_10min\":0.3,\"humidity_pct\":77,\"feels_like_c\":26.3,\"dew_point_c\":21.6,\"pm25_ugm3\":15,\"pm25_trend_per_min\":-0.1,\"noise_dba\":48,\"gas_rs_r0\":9.88,\"people_from_co2\":2,\"voice\":\"present\",\"window_open\":true,\"fan_on\":false,\"fan_locked\":false},\"last_hour\":{\"co2_ppm\":{\"min\":525,\"avg\":530,\"max\":540},\"temp_c\":{\"min\":25.5,\"avg\":25.5,\"max\":25.5},\"pm25_ugm3\":{\"min\":14,\"avg\":15,\"max\":15}},\"events\":[{\"type\":\"muggy_air\",\"label\":\"Muggy, damp air\",\"state\":\"active\",\"severity\":\"info\",\"confidence\":\"high\",\"evidence\":{\"dew_point_c\":21.6,\"temp_avg1\":25.5,\"rh_avg1\":77.5,\"rh_slope\":14.4,\"window_open\":true}}],\"trigger\":{\"kind\":\"event\",\"changes\":[\"muggy_air started\"]},\"forecast_10min\":null,\"last_promise\":null,\"air_audit\":null,\"camera\":null,\"policy\":{\"fan_on_minutes\":[5,30],\"ac_setpoint_c\":[22,28],\"co2_guideline_ppm\":1000,\"pm25_limit_ugm3\":60,\"noise_limit_dba\":55,\"lpg_helpline\":1906},\"allowed_actions\":[\"fan_off\",\"advise_open_window\",\"advise_close_window\",\"advise_ac\",\"advise_leave_room\",\"advise_check_sensor\",\"advise_service_fan\",\"no_action\"],\"forbidden_now\":[\"fan_on\"],\"question\":null,\"language\":\"en\"}\n\nTASK: Explain the situation and choose actions, following the rules.",
+      "response_text": "{\"room_status\": \"UNCOMFORTABLE\", \"headline\": \"Muggy, damp air detected\", \"explanation\": \"The room is feeling a bit muggy with the humidity at 77 % and temperature at 25.5 C. Consider running the AC in dry mode to improve comfort.\", \"photo_observations\": {\"people_count\": null, \"window_open\": null}, \"actions\": [{\"type\": \"advise_ac\", \"reason\": \"Humidity is high at 77 %, and temperature is 25.5 C.\", \"mode\": \"dry\", \"setpoint_c\": 24}], \"confidence\": \"high\"}",
+      "checks": {
+        "schema": true,
+        "grounding": true,
+        "policy": true
+      },
+      "attempts": 2,
+      "first_try_errors": [
+        "explanation: the number 21 is not in the context (do not invent or calculate numbers)",
+        "action 1 reason: the number 21 is not in the context (do not invent or calculate numbers)"
+      ],
+      "used_fallback": false,
+      "photo_sent": false,
+      "tokens_in": 1108,
+      "gemini_latency_ms": 2830
+    },
+    {
+      "key": "ask|why-does-the-room-feel-sticky|1",
+      "scenario": "monsoon_muggy",
+      "recorded_at": "2026-12-13T06:28:57.516Z",
+      "model": "gemini-3.5-flash-lite",
+      "trigger": {
+        "kind": "question",
+        "hazard": false,
+        "question": "Why does the room feel sticky?",
+        "changes": [],
+        "atS": 1797143829.642
+      },
+      "context": {
+        "room": {
+          "volume_m3": 30,
+          "preferred_temp_c": 24
+        },
+        "now": {
+          "co2_ppm": 619,
+          "co2_trend_ppm_per_min": 8,
+          "temp_c": 25.7,
+          "temp_trend_c_per_10min": 0.2,
+          "humidity_pct": 85,
+          "feels_like_c": 26.6,
+          "dew_point_c": 23.1,
+          "pm25_ugm3": 13,
+          "pm25_trend_per_min": -0.3,
+          "noise_dba": 48,
+          "gas_rs_r0": 9.99,
+          "people_from_co2": 2,
+          "voice": "present",
+          "window_open": true,
+          "fan_on": false,
+          "fan_locked": false
+        },
+        "last_hour": {
+          "co2_ppm": {
+            "min": 525,
+            "avg": 571,
+            "max": 619
+          },
+          "temp_c": {
+            "min": 25.5,
+            "avg": 25.6,
+            "max": 25.7
+          },
+          "pm25_ugm3": {
+            "min": 13,
+            "avg": 14,
+            "max": 15
+          }
+        },
+        "events": [
+          {
+            "type": "muggy_air",
+            "label": "Muggy, damp air",
+            "state": "active",
+            "severity": "info",
+            "confidence": "high",
+            "evidence": {
+              "dew_point_c": 23.1,
+              "temp_avg1": 25.7,
+              "rh_avg1": 84.7,
+              "rh_slope": 7.66,
+              "window_open": true
+            }
+          }
+        ],
+        "trigger": {
+          "kind": "question",
+          "changes": []
+        },
+        "forecast_10min": null,
+        "last_promise": null,
+        "air_audit": null,
+        "camera": null,
+        "policy": {
+          "fan_on_minutes": [
+            5,
+            30
+          ],
+          "ac_setpoint_c": [
+            22,
+            28
+          ],
+          "co2_guideline_ppm": 1000,
+          "pm25_limit_ugm3": 60,
+          "noise_limit_dba": 55,
+          "lpg_helpline": 1906
+        },
+        "allowed_actions": [
+          "fan_off",
+          "advise_open_window",
+          "advise_close_window",
+          "advise_ac",
+          "advise_leave_room",
+          "advise_check_sensor",
+          "advise_service_fan",
+          "no_action"
+        ],
+        "forbidden_now": [
+          "fan_on"
+        ],
+        "question": "Why does the room feel sticky?",
+        "language": "en"
+      },
+      "facts": [
+        {
+          "value": 30,
+          "source": "room > volume m3"
+        },
+        {
+          "value": 24,
+          "source": "room > preferred temp c"
+        },
+        {
+          "value": 619,
+          "source": "CO2 now (ppm)"
+        },
+        {
+          "value": 8,
+          "source": "CO2 trend (ppm/min)"
+        },
+        {
+          "value": 25.7,
+          "source": "temperature now (C)"
+        },
+        {
+          "value": 0.2,
+          "source": "temperature trend (C per 10 min)"
+        },
+        {
+          "value": 85,
+          "source": "humidity now (%)"
+        },
+        {
+          "value": 26.6,
+          "source": "feels-like temperature (C)"
+        },
+        {
+          "value": 23.1,
+          "source": "dew point (C)"
+        },
+        {
+          "value": 13,
+          "source": "PM2.5 now (ug/m3)"
+        },
+        {
+          "value": -0.3,
+          "source": "PM2.5 trend (per min)"
+        },
+        {
+          "value": 48,
+          "source": "noise, 5-min average (dBA)"
+        },
+        {
+          "value": 9.99,
+          "source": "gas sensor Rs/R0"
+        },
+        {
+          "value": 2,
+          "source": "people (CO2 estimate)"
+        },
+        {
+          "value": 525,
+          "source": "last hour > co2 ppm > min"
+        },
+        {
+          "value": 571,
+          "source": "last hour > co2 ppm > avg"
+        },
+        {
+          "value": 619,
+          "source": "last hour > co2 ppm > max"
+        },
+        {
+          "value": 25.5,
+          "source": "last hour > temp c > min"
+        },
+        {
+          "value": 25.6,
+          "source": "last hour > temp c > avg"
+        },
+        {
+          "value": 25.7,
+          "source": "last hour > temp c > max"
+        },
+        {
+          "value": 13,
+          "source": "last hour > pm25 ugm3 > min"
+        },
+        {
+          "value": 14,
+          "source": "last hour > pm25 ugm3 > avg"
+        },
+        {
+          "value": 15,
+          "source": "last hour > pm25 ugm3 > max"
+        },
+        {
+          "value": 23.1,
+          "source": "events > 0 > evidence > dew point c"
+        },
+        {
+          "value": 25.7,
+          "source": "events > 0 > evidence > temp avg1"
+        },
+        {
+          "value": 84.7,
+          "source": "events > 0 > evidence > rh avg1"
+        },
+        {
+          "value": 7.66,
+          "source": "events > 0 > evidence > rh slope"
+        },
+        {
+          "value": 5,
+          "source": "policy > fan on minutes > 0"
+        },
+        {
+          "value": 30,
+          "source": "policy > fan on minutes > 1"
+        },
+        {
+          "value": 22,
+          "source": "policy > ac setpoint c > 0"
+        },
+        {
+          "value": 28,
+          "source": "policy > ac setpoint c > 1"
+        },
+        {
+          "value": 1000,
+          "source": "policy > co2 guideline ppm"
+        },
+        {
+          "value": 60,
+          "source": "policy > pm25 limit ugm3"
+        },
+        {
+          "value": 55,
+          "source": "policy > noise limit dba"
+        },
+        {
+          "value": 1906,
+          "source": "policy > lpg helpline"
+        }
+      ],
+      "prompt_text": "CONTEXT:\n{\"room\":{\"volume_m3\":30,\"preferred_temp_c\":24},\"now\":{\"co2_ppm\":619,\"co2_trend_ppm_per_min\":8,\"temp_c\":25.7,\"temp_trend_c_per_10min\":0.2,\"humidity_pct\":85,\"feels_like_c\":26.6,\"dew_point_c\":23.1,\"pm25_ugm3\":13,\"pm25_trend_per_min\":-0.3,\"noise_dba\":48,\"gas_rs_r0\":9.99,\"people_from_co2\":2,\"voice\":\"present\",\"window_open\":true,\"fan_on\":false,\"fan_locked\":false},\"last_hour\":{\"co2_ppm\":{\"min\":525,\"avg\":571,\"max\":619},\"temp_c\":{\"min\":25.5,\"avg\":25.6,\"max\":25.7},\"pm25_ugm3\":{\"min\":13,\"avg\":14,\"max\":15}},\"events\":[{\"type\":\"muggy_air\",\"label\":\"Muggy, damp air\",\"state\":\"active\",\"severity\":\"info\",\"confidence\":\"high\",\"evidence\":{\"dew_point_c\":23.1,\"temp_avg1\":25.7,\"rh_avg1\":84.7,\"rh_slope\":7.66,\"window_open\":true}}],\"trigger\":{\"kind\":\"question\",\"changes\":[]},\"forecast_10min\":null,\"last_promise\":null,\"air_audit\":null,\"camera\":null,\"policy\":{\"fan_on_minutes\":[5,30],\"ac_setpoint_c\":[22,28],\"co2_guideline_ppm\":1000,\"pm25_limit_ugm3\":60,\"noise_limit_dba\":55,\"lpg_helpline\":1906},\"allowed_actions\":[\"fan_off\",\"advise_open_window\",\"advise_close_window\",\"advise_ac\",\"advise_leave_room\",\"advise_check_sensor\",\"advise_service_fan\",\"no_action\"],\"forbidden_now\":[\"fan_on\"],\"question\":\"Why does the room feel sticky?\",\"language\":\"en\"}\n\nTASK: Explain the situation and choose actions, following the rules.",
+      "response_text": "{\"room_status\":\"UNCOMFORTABLE\",\"headline\":\"The room feels sticky due to high humidity.\",\"explanation\":\"The humidity is at 85% and the dew point is 23 C. The window is open, letting in damp air. Try using the AC on dry mode to reduce the moisture.\",\"photo_observations\":{\"people_count\":null,\"window_open\":null},\"actions\":[{\"type\":\"advise_ac\",\"reason\":\"High humidity of 85% and dew point of 23 C make the air sticky.\",\"duration_min\":30,\"mode\":\"dry\",\"setpoint_c\":24}],\"confidence\":\"high\"}",
+      "checks": {
+        "schema": true,
+        "grounding": true,
+        "policy": true
+      },
+      "attempts": 2,
+      "first_try_errors": [
+        "advise_ac needs setpoint_c",
+        "advise_ac mode must be cool or dry"
+      ],
+      "used_fallback": false,
+      "photo_sent": false,
+      "tokens_in": 1082,
+      "gemini_latency_ms": 2851
+    }
+  ]
+}

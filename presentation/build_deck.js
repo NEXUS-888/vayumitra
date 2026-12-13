@@ -27,6 +27,8 @@ const pv = K.privacy;
 const dr = K.data_reduction;
 const lat = K.ai_latency;
 const rt = K.tests.red_team;
+const aa = K.air_audit || { hidden_faults: [], false_weak_fan_scenarios: [] };
+const hf = aa.hidden_faults[0] || {};
 const fmt = (x, d = 0) => (x === null || x === undefined ? 'n/a'
   : Number(x).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }));
 
@@ -154,7 +156,7 @@ function arrow(slide, x1, y1, x2, y2) {
   const steps = [
     ['Raw readings', 'CO₂, temperature, humidity, PM, noise every 5 s; gas every 200 ms'],
     ['Features (edge)', 'Trends, NOAA feels-like, dew point, people from the CO₂ mass balance, voice, frozen-sensor detection'],
-    ['Events (rules)', '12 readable rules with persistence, hysteresis and confidence; the reasons travel with the event'],
+    ['Events (rules)', '13 readable rules with persistence, hysteresis and confidence; the reasons travel with the event'],
     ['Checked AI decision', '≈350-token context + blurred photo → Gemini → 3 checks → action + promise'],
   ];
   steps.forEach(([t, b], i) => {
@@ -217,6 +219,19 @@ function arrow(slide, x1, y1, x2, y2) {
   stat(slide, 9.6, 5.3, 3.1, `${pl.broken}`, 'broken, each with a diagnosis fed to the next AI call', COL.amber);
 }
 
+// ===== 9b. Air Audit =====
+{
+  const slide = content('★ Air Audit: it finds a fault no sensor can see', `clogged_fan hides the real fan strength inside the physics: ${fmt(hf.hidden_fan_pct)}%. VayuMitra never sees that value. It measured ${fmt(hf.measured_fan_pct)}% from CO2 decay alone (error ${fmt(hf.error_pts)} points). False weak-fan alarms in the other scenarios: ${aa.false_weak_fan_scenarios.length}.`);
+  const steps = [['A promise breaks', '"As if more people than counted, or a weaker fan": two stories, one number'],
+    ['The room empties', 'Nobody adds CO₂ now. It fades at exactly the rate fresh air comes in'],
+    ['Free tracer-gas test', 'Straight line through ln(CO₂ − outdoor): slope = real air changes (ASTM E741 method)'],
+    ['Fix + recalibrate', '"Service the fan" (only allowed after a measurement), then honest forecasts and head count']];
+  steps.forEach(([t, b], i) => card(slide, 0.6, 1.5 + i * 1.3, 5.6, 1.15, { num: i + 1, title: t }) || txt(slide, b, { x: 1.55, y: 2.0 + i * 1.3, w: 4.5, h: 0.55, fontSize: 12, color: COL.grey }));
+  image(slide, 'copilot_audit.png', 6.5, 1.5, 6.2, 3.6, { alt: 'Air Audit card: fan delivers a third of its rated air' });
+  stat(slide, 6.6, 5.3, 2.9, `${fmt(hf.hidden_fan_pct)}% → ${fmt(hf.measured_fan_pct)}%`, 'hidden fan strength → measured from CO₂ alone', COL.teal);
+  stat(slide, 9.6, 5.3, 3.1, `${aa.false_weak_fan_scenarios.length}`, 'false weak-fan alarms in the other scenarios', COL.green);
+}
+
 // ===== 10. Privacy =====
 {
   const slide = content('Privacy-first multimodal', 'No video and no audio recording. One photo only when an event needs it or someone asks; faces blurred on the device, re-scanned by stricter detectors, only the blurred copy leaves.');
@@ -246,12 +261,13 @@ function arrow(slide, x1, y1, x2, y2) {
     [cell('GenAI Contextual Relevance'), cell(`${rel.scenarios_correct}/${rel.scenarios} scenarios (${fmt(rel.pct)}%)`), cell('≥ 90%')],
     [cell('Event correlation (bonus)'), cell(`${ev.scenarios_fully_correct}/${K.scenarios} fully correct; recall ${fmt(ev.recall_pct)}%, precision ${fmt(ev.precision_pct)}%`), cell('≥ 9 of 10')],
     [cell('Promise Ledger (bonus)'), cell(`${pl.kept} kept, ${pl.broken} broken (diagnosed), ${pl.not_followed} not followed; accuracy ${fmt(pl.accuracy_pct)}%`), cell('new KPI')],
+    [cell('Air Audit (bonus)'), cell(`fan hidden at ${fmt(hf.hidden_fan_pct)}% → measured ${fmt(hf.measured_fan_pct)}% (error ${fmt(hf.error_pts)} pts); false alarms ${aa.false_weak_fan_scenarios.length}`), cell('new KPI')],
     [cell('Privacy (bonus)'), cell(`${pv.faces_detectable_after_blur} faces detectable; ${pv.raw_images_published} raw images published`), cell('0 and 0')],
     [cell('Data reduction (bonus)'), cell(`~${fmt(dr.readings_per_day)} readings/day → ~${fmt(dr.ai_calls_per_day, 1)} AI calls/day; median ${fmt(dr.median_prompt_tokens)} tokens`), cell('report')],
     [cell('AI latency (bonus)'), cell(`median ${fmt(lat.median_gemini_ms)} ms real Gemini (${lat.answers_measured} answers)`), cell('report')],
   ];
   slide.addTable(rows, { x: 0.6, y: 1.4, w: 12.1, colW: [3.0, 6.9, 2.2], border: { type: 'solid', color: COL.line, pt: 0.75 },
-    fontFace: FONT_BODY, rowH: 0.56, autoPage: false });
+    fontFace: FONT_BODY, rowH: 0.5, autoPage: false });
 }
 
 // ===== 13. Novelty + roadmap =====

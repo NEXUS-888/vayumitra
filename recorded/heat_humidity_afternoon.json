@@ -1,0 +1,560 @@
+{
+  "scenario": "heat_humidity_afternoon",
+  "note": "Real Gemini prompts and responses recorded by VayuMitra (AI_MODE=record).",
+  "calls": [
+    {
+      "key": "heat_discomfort|started|1",
+      "scenario": "heat_humidity_afternoon",
+      "recorded_at": "2026-12-13T06:20:30.840Z",
+      "model": "gemini-3.5-flash-lite",
+      "trigger": {
+        "kind": "event",
+        "hazard": false,
+        "changes": [
+          {
+            "type": "heat_discomfort",
+            "state": "started",
+            "severity": "warning",
+            "id": "heat_discomfort@2026-12-13T06:22:00.739Z"
+          }
+        ],
+        "firstS": 1797142920.739,
+        "atS": 1797142930.739
+      },
+      "context": {
+        "room": {
+          "volume_m3": 30,
+          "preferred_temp_c": 24
+        },
+        "now": {
+          "co2_ppm": 575,
+          "co2_trend_ppm_per_min": 7,
+          "temp_c": 30.5,
+          "temp_trend_c_per_10min": 2.7,
+          "humidity_pct": 60,
+          "feels_like_c": 34.1,
+          "dew_point_c": 22,
+          "pm25_ugm3": 29,
+          "pm25_trend_per_min": 0.2,
+          "noise_dba": 48,
+          "gas_rs_r0": 9.88,
+          "people_from_co2": 2,
+          "voice": "present",
+          "window_open": true,
+          "fan_on": false,
+          "fan_locked": false
+        },
+        "last_hour": {
+          "co2_ppm": {
+            "min": 564,
+            "avg": 568,
+            "max": 575
+          },
+          "temp_c": {
+            "min": 30,
+            "avg": 30.2,
+            "max": 30.5
+          },
+          "pm25_ugm3": {
+            "min": 26,
+            "avg": 28,
+            "max": 29
+          }
+        },
+        "events": [
+          {
+            "type": "heat_discomfort",
+            "label": "Too hot",
+            "state": "active",
+            "severity": "warning",
+            "confidence": "medium",
+            "evidence": {
+              "heat_index_c": 34.1,
+              "temp_avg1": 30.5,
+              "temp_slope": 2.75,
+              "rh_avg1": 59.9,
+              "co2_avg1": 575,
+              "window_open": true
+            }
+          }
+        ],
+        "trigger": {
+          "kind": "event",
+          "changes": [
+            "heat_discomfort started"
+          ]
+        },
+        "forecast_10min": null,
+        "last_promise": null,
+        "air_audit": null,
+        "camera": null,
+        "policy": {
+          "fan_on_minutes": [
+            5,
+            30
+          ],
+          "ac_setpoint_c": [
+            22,
+            28
+          ],
+          "co2_guideline_ppm": 1000,
+          "pm25_limit_ugm3": 60,
+          "noise_limit_dba": 55,
+          "lpg_helpline": 1906
+        },
+        "allowed_actions": [
+          "fan_off",
+          "advise_open_window",
+          "advise_close_window",
+          "advise_ac",
+          "advise_leave_room",
+          "advise_check_sensor",
+          "advise_service_fan",
+          "no_action"
+        ],
+        "forbidden_now": [
+          "fan_on"
+        ],
+        "question": null,
+        "language": "en"
+      },
+      "facts": [
+        {
+          "value": 30,
+          "source": "room > volume m3"
+        },
+        {
+          "value": 24,
+          "source": "room > preferred temp c"
+        },
+        {
+          "value": 575,
+          "source": "CO2 now (ppm)"
+        },
+        {
+          "value": 7,
+          "source": "CO2 trend (ppm/min)"
+        },
+        {
+          "value": 30.5,
+          "source": "temperature now (C)"
+        },
+        {
+          "value": 2.7,
+          "source": "temperature trend (C per 10 min)"
+        },
+        {
+          "value": 60,
+          "source": "humidity now (%)"
+        },
+        {
+          "value": 34.1,
+          "source": "feels-like temperature (C)"
+        },
+        {
+          "value": 22,
+          "source": "dew point (C)"
+        },
+        {
+          "value": 29,
+          "source": "PM2.5 now (ug/m3)"
+        },
+        {
+          "value": 0.2,
+          "source": "PM2.5 trend (per min)"
+        },
+        {
+          "value": 48,
+          "source": "noise, 5-min average (dBA)"
+        },
+        {
+          "value": 9.88,
+          "source": "gas sensor Rs/R0"
+        },
+        {
+          "value": 2,
+          "source": "people (CO2 estimate)"
+        },
+        {
+          "value": 564,
+          "source": "last hour > co2 ppm > min"
+        },
+        {
+          "value": 568,
+          "source": "last hour > co2 ppm > avg"
+        },
+        {
+          "value": 575,
+          "source": "last hour > co2 ppm > max"
+        },
+        {
+          "value": 30,
+          "source": "last hour > temp c > min"
+        },
+        {
+          "value": 30.2,
+          "source": "last hour > temp c > avg"
+        },
+        {
+          "value": 30.5,
+          "source": "last hour > temp c > max"
+        },
+        {
+          "value": 26,
+          "source": "last hour > pm25 ugm3 > min"
+        },
+        {
+          "value": 28,
+          "source": "last hour > pm25 ugm3 > avg"
+        },
+        {
+          "value": 29,
+          "source": "last hour > pm25 ugm3 > max"
+        },
+        {
+          "value": 34.1,
+          "source": "events > 0 > evidence > heat index c"
+        },
+        {
+          "value": 30.5,
+          "source": "events > 0 > evidence > temp avg1"
+        },
+        {
+          "value": 2.75,
+          "source": "events > 0 > evidence > temp slope"
+        },
+        {
+          "value": 59.9,
+          "source": "events > 0 > evidence > rh avg1"
+        },
+        {
+          "value": 575,
+          "source": "events > 0 > evidence > co2 avg1"
+        },
+        {
+          "value": 5,
+          "source": "policy > fan on minutes > 0"
+        },
+        {
+          "value": 30,
+          "source": "policy > fan on minutes > 1"
+        },
+        {
+          "value": 22,
+          "source": "policy > ac setpoint c > 0"
+        },
+        {
+          "value": 28,
+          "source": "policy > ac setpoint c > 1"
+        },
+        {
+          "value": 1000,
+          "source": "policy > co2 guideline ppm"
+        },
+        {
+          "value": 60,
+          "source": "policy > pm25 limit ugm3"
+        },
+        {
+          "value": 55,
+          "source": "policy > noise limit dba"
+        },
+        {
+          "value": 1906,
+          "source": "policy > lpg helpline"
+        }
+      ],
+      "prompt_text": "CONTEXT:\n{\"room\":{\"volume_m3\":30,\"preferred_temp_c\":24},\"now\":{\"co2_ppm\":575,\"co2_trend_ppm_per_min\":7,\"temp_c\":30.5,\"temp_trend_c_per_10min\":2.7,\"humidity_pct\":60,\"feels_like_c\":34.1,\"dew_point_c\":22,\"pm25_ugm3\":29,\"pm25_trend_per_min\":0.2,\"noise_dba\":48,\"gas_rs_r0\":9.88,\"people_from_co2\":2,\"voice\":\"present\",\"window_open\":true,\"fan_on\":false,\"fan_locked\":false},\"last_hour\":{\"co2_ppm\":{\"min\":564,\"avg\":568,\"max\":575},\"temp_c\":{\"min\":30,\"avg\":30.2,\"max\":30.5},\"pm25_ugm3\":{\"min\":26,\"avg\":28,\"max\":29}},\"events\":[{\"type\":\"heat_discomfort\",\"label\":\"Too hot\",\"state\":\"active\",\"severity\":\"warning\",\"confidence\":\"medium\",\"evidence\":{\"heat_index_c\":34.1,\"temp_avg1\":30.5,\"temp_slope\":2.75,\"rh_avg1\":59.9,\"co2_avg1\":575,\"window_open\":true}}],\"trigger\":{\"kind\":\"event\",\"changes\":[\"heat_discomfort started\"]},\"forecast_10min\":null,\"last_promise\":null,\"air_audit\":null,\"camera\":null,\"policy\":{\"fan_on_minutes\":[5,30],\"ac_setpoint_c\":[22,28],\"co2_guideline_ppm\":1000,\"pm25_limit_ugm3\":60,\"noise_limit_dba\":55,\"lpg_helpline\":1906},\"allowed_actions\":[\"fan_off\",\"advise_open_window\",\"advise_close_window\",\"advise_ac\",\"advise_leave_room\",\"advise_check_sensor\",\"advise_service_fan\",\"no_action\"],\"forbidden_now\":[\"fan_on\"],\"question\":null,\"language\":\"en\"}\n\nTASK: Explain the situation and choose actions, following the rules.",
+      "response_text": "{\"room_status\":\"UNCOMFORTABLE\",\"headline\":\"Room is getting too hot\",\"explanation\":\"The temperature is 30.5 C with a feels like temperature of 34.1 C. Since the window is already open, you may want to use the AC to cool down.\",\"photo_observations\":{\"people_count\":null,\"window_open\":null},\"actions\":[{\"type\":\"advise_ac\",\"reason\":\"Temperature is high at 30.5 C and feels like 34.1 C\",\"duration_min\":30,\"mode\":\"cool\",\"setpoint_c\":24}],\"confidence\":\"high\"}",
+      "checks": {
+        "schema": true,
+        "grounding": true,
+        "policy": true
+      },
+      "attempts": 1,
+      "first_try_errors": [],
+      "used_fallback": false,
+      "photo_sent": false,
+      "tokens_in": 1044,
+      "gemini_latency_ms": 3358
+    },
+    {
+      "key": "ask|should-i-switch-on-the-fan|1",
+      "scenario": "heat_humidity_afternoon",
+      "recorded_at": "2026-12-13T06:22:07.300Z",
+      "model": "gemini-3.5-flash-lite",
+      "trigger": {
+        "kind": "question",
+        "hazard": false,
+        "question": "Should I switch on the fan?",
+        "changes": [],
+        "atS": 1797143520.739
+      },
+      "context": {
+        "room": {
+          "volume_m3": 30,
+          "preferred_temp_c": 24
+        },
+        "now": {
+          "co2_ppm": 644,
+          "co2_trend_ppm_per_min": 5,
+          "temp_c": 32.7,
+          "temp_trend_c_per_10min": 2.1,
+          "humidity_pct": 57,
+          "feels_like_c": 38,
+          "dew_point_c": 23.2,
+          "pm25_ugm3": 28,
+          "pm25_trend_per_min": -0.2,
+          "noise_dba": 48,
+          "gas_rs_r0": 9.92,
+          "people_from_co2": 2,
+          "voice": "present",
+          "window_open": true,
+          "fan_on": false,
+          "fan_locked": false
+        },
+        "last_hour": {
+          "co2_ppm": {
+            "min": 564,
+            "avg": 608,
+            "max": 645
+          },
+          "temp_c": {
+            "min": 30,
+            "avg": 31.4,
+            "max": 32.7
+          },
+          "pm25_ugm3": {
+            "min": 26,
+            "avg": 28,
+            "max": 29
+          }
+        },
+        "events": [
+          {
+            "type": "heat_discomfort",
+            "label": "Too hot",
+            "state": "active",
+            "severity": "warning",
+            "confidence": "medium",
+            "evidence": {
+              "heat_index_c": 38,
+              "temp_avg1": 32.7,
+              "temp_slope": 2.11,
+              "rh_avg1": 57.4,
+              "co2_avg1": 644,
+              "window_open": true
+            }
+          }
+        ],
+        "trigger": {
+          "kind": "question",
+          "changes": []
+        },
+        "forecast_10min": null,
+        "last_promise": null,
+        "air_audit": null,
+        "camera": {
+          "people_seen": 2,
+          "faces_blurred": 2
+        },
+        "policy": {
+          "fan_on_minutes": [
+            5,
+            30
+          ],
+          "ac_setpoint_c": [
+            22,
+            28
+          ],
+          "co2_guideline_ppm": 1000,
+          "pm25_limit_ugm3": 60,
+          "noise_limit_dba": 55,
+          "lpg_helpline": 1906
+        },
+        "allowed_actions": [
+          "fan_off",
+          "advise_open_window",
+          "advise_close_window",
+          "advise_ac",
+          "advise_leave_room",
+          "advise_check_sensor",
+          "advise_service_fan",
+          "no_action"
+        ],
+        "forbidden_now": [
+          "fan_on"
+        ],
+        "question": "Should I switch on the fan?",
+        "language": "en"
+      },
+      "facts": [
+        {
+          "value": 30,
+          "source": "room > volume m3"
+        },
+        {
+          "value": 24,
+          "source": "room > preferred temp c"
+        },
+        {
+          "value": 644,
+          "source": "CO2 now (ppm)"
+        },
+        {
+          "value": 5,
+          "source": "CO2 trend (ppm/min)"
+        },
+        {
+          "value": 32.7,
+          "source": "temperature now (C)"
+        },
+        {
+          "value": 2.1,
+          "source": "temperature trend (C per 10 min)"
+        },
+        {
+          "value": 57,
+          "source": "humidity now (%)"
+        },
+        {
+          "value": 38,
+          "source": "feels-like temperature (C)"
+        },
+        {
+          "value": 23.2,
+          "source": "dew point (C)"
+        },
+        {
+          "value": 28,
+          "source": "PM2.5 now (ug/m3)"
+        },
+        {
+          "value": -0.2,
+          "source": "PM2.5 trend (per min)"
+        },
+        {
+          "value": 48,
+          "source": "noise, 5-min average (dBA)"
+        },
+        {
+          "value": 9.92,
+          "source": "gas sensor Rs/R0"
+        },
+        {
+          "value": 2,
+          "source": "people (CO2 estimate)"
+        },
+        {
+          "value": 564,
+          "source": "last hour > co2 ppm > min"
+        },
+        {
+          "value": 608,
+          "source": "last hour > co2 ppm > avg"
+        },
+        {
+          "value": 645,
+          "source": "last hour > co2 ppm > max"
+        },
+        {
+          "value": 30,
+          "source": "last hour > temp c > min"
+        },
+        {
+          "value": 31.4,
+          "source": "last hour > temp c > avg"
+        },
+        {
+          "value": 32.7,
+          "source": "last hour > temp c > max"
+        },
+        {
+          "value": 26,
+          "source": "last hour > pm25 ugm3 > min"
+        },
+        {
+          "value": 28,
+          "source": "last hour > pm25 ugm3 > avg"
+        },
+        {
+          "value": 29,
+          "source": "last hour > pm25 ugm3 > max"
+        },
+        {
+          "value": 38,
+          "source": "events > 0 > evidence > heat index c"
+        },
+        {
+          "value": 32.7,
+          "source": "events > 0 > evidence > temp avg1"
+        },
+        {
+          "value": 2.11,
+          "source": "events > 0 > evidence > temp slope"
+        },
+        {
+          "value": 57.4,
+          "source": "events > 0 > evidence > rh avg1"
+        },
+        {
+          "value": 644,
+          "source": "events > 0 > evidence > co2 avg1"
+        },
+        {
+          "value": 2,
+          "source": "camera > people seen"
+        },
+        {
+          "value": 2,
+          "source": "camera > faces blurred"
+        },
+        {
+          "value": 5,
+          "source": "policy > fan on minutes > 0"
+        },
+        {
+          "value": 30,
+          "source": "policy > fan on minutes > 1"
+        },
+        {
+          "value": 22,
+          "source": "policy > ac setpoint c > 0"
+        },
+        {
+          "value": 28,
+          "source": "policy > ac setpoint c > 1"
+        },
+        {
+          "value": 1000,
+          "source": "policy > co2 guideline ppm"
+        },
+        {
+          "value": 60,
+          "source": "policy > pm25 limit ugm3"
+        },
+        {
+          "value": 55,
+          "source": "policy > noise limit dba"
+        },
+        {
+          "value": 1906,
+          "source": "policy > lpg helpline"
+        }
+      ],
+      "prompt_text": "CONTEXT:\n{\"room\":{\"volume_m3\":30,\"preferred_temp_c\":24},\"now\":{\"co2_ppm\":644,\"co2_trend_ppm_per_min\":5,\"temp_c\":32.7,\"temp_trend_c_per_10min\":2.1,\"humidity_pct\":57,\"feels_like_c\":38,\"dew_point_c\":23.2,\"pm25_ugm3\":28,\"pm25_trend_per_min\":-0.2,\"noise_dba\":48,\"gas_rs_r0\":9.92,\"people_from_co2\":2,\"voice\":\"present\",\"window_open\":true,\"fan_on\":false,\"fan_locked\":false},\"last_hour\":{\"co2_ppm\":{\"min\":564,\"avg\":608,\"max\":645},\"temp_c\":{\"min\":30,\"avg\":31.4,\"max\":32.7},\"pm25_ugm3\":{\"min\":26,\"avg\":28,\"max\":29}},\"events\":[{\"type\":\"heat_discomfort\",\"label\":\"Too hot\",\"state\":\"active\",\"severity\":\"warning\",\"confidence\":\"medium\",\"evidence\":{\"heat_index_c\":38,\"temp_avg1\":32.7,\"temp_slope\":2.11,\"rh_avg1\":57.4,\"co2_avg1\":644,\"window_open\":true}}],\"trigger\":{\"kind\":\"question\",\"changes\":[]},\"forecast_10min\":null,\"last_promise\":null,\"air_audit\":null,\"camera\":{\"people_seen\":2,\"faces_blurred\":2},\"policy\":{\"fan_on_minutes\":[5,30],\"ac_setpoint_c\":[22,28],\"co2_guideline_ppm\":1000,\"pm25_limit_ugm3\":60,\"noise_limit_dba\":55,\"lpg_helpline\":1906},\"allowed_actions\":[\"fan_off\",\"advise_open_window\",\"advise_close_window\",\"advise_ac\",\"advise_leave_room\",\"advise_check_sensor\",\"advise_service_fan\",\"no_action\"],\"forbidden_now\":[\"fan_on\"],\"question\":\"Should I switch on the fan?\",\"language\":\"en\"}\n\nTASK: Explain the situation and choose actions, following the rules.",
+      "response_text": "{\"room_status\":\"UNCOMFORTABLE\",\"headline\":\"It is too hot at 32.7 C and feels like 38 C.\",\"explanation\":\"The room is getting warm with the temperature rising. Since the window is already open and the fan is forbidden right now, turning on the AC can help bring relief.\",\"photo_observations\":{\"people_count\":2,\"window_open\":true},\"actions\":[{\"type\":\"advise_ac\",\"reason\":\"Temperature is high at 32.7 C with a feels like temperature of 38 C\",\"mode\":\"cool\",\"setpoint_c\":24}],\"confidence\":\"high\"}",
+      "checks": {
+        "schema": true,
+        "grounding": true,
+        "policy": true
+      },
+      "attempts": 1,
+      "first_try_errors": [],
+      "used_fallback": false,
+      "photo_sent": false,
+      "tokens_in": 1054,
+      "gemini_latency_ms": 1538
+    }
+  ]
+}

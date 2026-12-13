@@ -8,6 +8,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="style.css">
+  <!-- Installable app (PWA): manifest, icons, theme colour -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#1f6f6a">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 </head>
 <body>
@@ -34,6 +39,7 @@
       <span class="chip" id="conn">connecting…</span>
       <span class="chip" id="mode">AI: –</span>
       <span class="chip" id="budget" title="Gemini free-tier requests used today (50% safety margin)">AI budget: –</span>
+      <button type="button" class="chip install" id="install" hidden>Install app</button>
       <a class="chip link" id="grafana-link" href="#" target="_blank" rel="noopener">Grafana ↗</a>
       <a class="chip link" id="nodered-link" href="/" target="_blank" rel="noopener">Node-RED ↗</a>
     </div>
@@ -51,7 +57,7 @@
   <main class="grid">
     <!-- Left: live readings -->
     <section class="col readings" aria-label="Live readings">
-      <h2>Live readings <small>simulated sensors</small></h2>
+      <h2>The room right now <small>simulated sensors</small></h2>
       <div class="tiles" id="tiles"></div>
       <div class="card privacy">
         <h3>Camera <small>privacy-first</small></h3>
@@ -96,13 +102,19 @@
     <!-- Right: promises + events -->
     <section class="col side" aria-label="Promise Ledger and events">
       <div class="card ledger">
-        <h2>Promise Ledger</h2>
-        <p class="muted small">Every action comes with a physics forecast. VayuMitra checks it 10 minutes later and tells you if it was wrong.</p>
+        <h2>Promise Ledger <small>did its advice work?</small></h2>
+        <p class="muted small">Every action comes with a forecast of what will happen. Ten minutes later VayuMitra checks, and says so if it was wrong.</p>
         <div class="ledger-score" id="ledger-score">No promises yet</div>
         <ul id="ledger" class="ledger-list"></ul>
       </div>
+      <div class="card audit" id="audit" data-state="idle">
+        <h2>Air Audit <small>is the fan really working?</small></h2>
+        <p class="muted small">When the room is empty, VayuMitra times how fast the stale air clears. That shows how much air the fan really moves, with no extra sensor.</p>
+        <div class="audit-result" id="audit-result">Waiting for an empty room</div>
+        <div class="audit-detail small" id="audit-detail"></div>
+      </div>
       <div class="card events">
-        <h2>Event timeline</h2>
+        <h2>What happened <small>events</small></h2>
         <ul id="timeline" class="timeline"><li class="muted">No events yet</li></ul>
       </div>
     </section>

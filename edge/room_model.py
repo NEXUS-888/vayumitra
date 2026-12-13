@@ -87,6 +87,9 @@ class Drivers:
     gas_leak_lpm: float = 0.0          # LPG leak, litres per minute
     fire: bool = False
     faults: dict = field(default_factory=dict)   # sensor faults, e.g. {"co2": "freeze"}
+    # HIDDEN TRUTH for tests: how much of its rated air the fan really moves (1.0 = healthy,
+    # 0.35 = clogged filter). Only the physics knows this; VayuMitra has to measure it.
+    fan_efficiency: float = 1.0
 
 
 class RoomModel:
@@ -120,7 +123,7 @@ class RoomModel:
         # Ventilation: air changes per hour -> fraction of room air replaced per minute
         ach = config.ACH_WINDOW if d.window else config.ACH_CLOSED
         if fan_on:
-            ach += config.ACH_FAN
+            ach += config.ACH_FAN * d.fan_efficiency
         vent = ach / 60.0
 
         # CO2: breathing (+ fire) adds, ventilation pulls toward outdoor level

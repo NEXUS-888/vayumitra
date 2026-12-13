@@ -140,7 +140,7 @@
     "name": "publish (topic set by each message)",
     "topic": "",
     "qos": "0",
-    "retain": "false",
+    "retain": "",
     "respTopic": "",
     "contentType": "",
     "userProps": "",

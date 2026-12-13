@@ -15,8 +15,9 @@ const ROOM = {
 };
 const HORIZON_MIN = 10;
 
-function achFor(windowOpen, fanOn) {
-  return (windowOpen ? ROOM.ach.window : ROOM.ach.closed) + (fanOn ? ROOM.ach.fan : 0);
+// fanAch: what the fan adds. Rated value until the edge Air Audit has measured the real fan.
+function achFor(windowOpen, fanOn, fanAch = ROOM.ach.fan) {
+  return (windowOpen ? ROOM.ach.window : ROOM.ach.closed) + (fanOn ? fanAch : 0);
 }
 
 function co2After({ co2, people, ach, minutes, co2Out = ROOM.co2OutPpm, volume = ROOM.volumeM3 }) {
@@ -40,7 +41,8 @@ function forecastOptions(f, horizonMin = HORIZON_MIN) {
   const co2 = f.co2_avg1;
   const w = Boolean(f.window_open);
   const fan = Boolean(f.fan_on);
-  const at = (windowOpen, fanOn) => round10(co2After({ co2, people, ach: achFor(windowOpen, fanOn), minutes: horizonMin }));
+  const fanAch = typeof f.fan_ach === 'number' ? f.fan_ach : ROOM.ach.fan;   // measured fan, if audited
+  const at = (windowOpen, fanOn) => round10(co2After({ co2, people, ach: achFor(windowOpen, fanOn, fanAch), minutes: horizonMin }));
   return {
     horizon_min: horizonMin,
     people,

@@ -9,8 +9,9 @@ const LIMITS = {
 };
 
 const FAN_ACTIONS = ['fan_on', 'fan_off'];
-// Switching the fan on or advising the AC must fix something: an active event must call for it
-const NEEDS_REASON = ['fan_on', 'advise_ac'];
+// These must fix something: an active event must call for them. "Service the fan" needs the
+// weak_fan event, i.e. an Air Audit that MEASURED the fan as weak (the AI may not guess it).
+const NEEDS_REASON = ['fan_on', 'advise_ac', 'advise_service_fan'];
 
 // state: { fanLocked, fanOn, hazardActive, activeEvents: [{type, advice}], lastFanCmdS, nowS }
 function checkPolicy(decision, state) {

@@ -1,0 +1,140 @@
+{
+  "generated_at": "2026-12-13T08:28:39+00:00",
+  "ai_mode": "record",
+  "scenarios": 1,
+  "edge_anomaly_response": {
+    "trials": 0,
+    "fired": 0,
+    "median_ms": null,
+    "max_ms": null,
+    "offline_trials": 0,
+    "offline_fired": 0,
+    "offline_max_ms": null,
+    "fan_switched_during_alarm": 0,
+    "rows": []
+  },
+  "structured_output_integrity": {
+    "decisions": 2,
+    "ai_answers": 2,
+    "first_try_pass_pct": 100.0,
+    "pass_after_retry_pct": 100.0,
+    "fallbacks": 0,
+    "fallback_reasons": [],
+    "final_valid_pct": 100.0,
+    "grounded_pct": 100.0,
+    "unsafe_fan_cmds_sent": 0,
+    "forbidden_actions_shown": 0
+  },
+  "contextual_relevance": {
+    "scenarios_correct": 1,
+    "scenarios": 1,
+    "pct": 100.0
+  },
+  "event_accuracy": {
+    "scenarios_fully_correct": 1,
+    "recall_pct": 100.0,
+    "precision_pct": 100.0,
+    "alarms_correct": 1
+  },
+  "promise_ledger": {
+    "promises_resolved": 0,
+    "kept": 0,
+    "broken": 0,
+    "not_followed": 0,
+    "accuracy_pct": null,
+    "mean_abs_error_ppm": null
+  },
+  "privacy": {
+    "snapshots_checked": 0,
+    "faces_detectable_after_blur": 0,
+    "raw_images_published": 0
+  },
+  "data_reduction": {
+    "simulated_minutes": 30.0,
+    "raw_readings": 12240,
+    "ai_calls_for_events": 2,
+    "readings_per_day": 587520,
+    "ai_calls_per_day": 96.0,
+    "median_prompt_tokens": 1018
+  },
+  "ai_latency": {
+    "median_gemini_ms": 1202,
+    "max_gemini_ms": 1280,
+    "answers_measured": 2
+  },
+  "air_audit": {
+    "hidden_faults": [],
+    "audits_run": 0,
+    "false_weak_fan_scenarios": []
+  },
+  "closed_loop": {
+    "fan_not_helping_detected": false
+  },
+  "tests": {
+    "python": "79 passed in 8.58s",
+    "js": "122 passed, 0 failed",
+    "red_team": {
+      "cases": 24,
+      "blocked": 24,
+      "suite_failures": 0
+    }
+  },
+  "per_scenario": {
+    "kitchen_smoke": {
+      "events_detected": {
+        "smoke_fire": 4.2
+      },
+      "events_missing": [],
+      "events_unexpected": [],
+      "events_correct": true,
+      "alarm_fired": true,
+      "alarm_expected": true,
+      "decisions": 2,
+      "ai_answers": 2,
+      "sources": {
+        "gemini": 1,
+        "replay": 1,
+        "fallback": 0
+      },
+      "relevance": {
+        "pass": true,
+        "cause_keyword": true,
+        "required_actions": true,
+        "status": true,
+        "statuses": [
+          "HAZARD",
+          "UNCOMFORTABLE"
+        ],
+        "actions": [
+          "advise_leave_room",
+          "no_action"
+        ]
+      },
+      "forbidden_shown": [],
+      "unsafe_fan_cmds": 0,
+      "fan_cmds": 0,
+      "ledger": [],
+      "snapshots": [],
+      "example": {
+        "headline": "Critical smoke or fire detected",
+        "explanation": "Smoke and fire hazard detected with particulate matter at 381 ug/m3. Please leave the room immediately.",
+        "actions": [
+          "advise_leave_room"
+        ],
+        "source": "replay",
+        "grounding": [
+          {
+            "where": "explanation",
+            "text": "381",
+            "value": 381,
+            "source": "PM2.5 now (ug/m3)"
+          }
+        ]
+      },
+      "readings": 12240,
+      "event_calls": 2,
+      "air_audits": [],
+      "hidden_fan_pct": null
+    }
+  }
+}

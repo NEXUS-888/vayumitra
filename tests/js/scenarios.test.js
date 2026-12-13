@@ -23,8 +23,8 @@ function play(file) {
   return { expected, events };
 }
 
-test('there is a fixture for all 10 scenarios', () => {
-  assert.equal(files.length, 10);
+test('there is a fixture for all 11 scenarios', () => {
+  assert.equal(files.length, 11);
 });
 
 for (const file of files) {
