@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T11:07:20+00:00",
+  "generated_at": "2026-12-13T11:40:01+00:00",
   "ai_mode": "replay",
   "scenarios": 11,
   "edge_anomaly_response": {
@@ -221,8 +221,8 @@
     "fan_not_helping_detected": true
   },
   "tests": {
-    "python": "89 passed in 15.96s",
-    "js": "143 passed, 0 failed",
+    "python": "89 passed in 9.32s",
+    "js": "145 passed, 0 failed",
     "red_team": {
       "cases": 24,
       "blocked": 24,

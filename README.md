@@ -69,7 +69,7 @@ Plus full transparency: every prompt sent to Gemini and every answer is saved in
 | Closed loop | fan_not_helping detected in crowded_meeting: yes |
 | **Building correlation** (3 rooms, `python -m edge.record_building`) | **5/5** acts: right building alerts and shared causes, nothing extra; fan commands sent during a building gas alert: **0**; building alert 5 ms after the edge alarm; AI decisions in all rooms passing all 3 checks: 40/40 |
 | **Scale** (load test, `tools/load_test.py`) | 250 rooms at 20x = the message rate of **5,000 real rooms** on one Node-RED: event delay median 84.7 ms, p95 138.3 ms; Node-RED CPU avg 30.7% (`results/LOAD_TEST.md`) |
-| Unit tests | Python: 89 passed in 15.96s; JavaScript: 143 passed, 0 failed |
+| Unit tests | Python: 89 passed in 9.32s; JavaScript: 145 passed, 0 failed |
 
 <!-- KPI:END -->
 

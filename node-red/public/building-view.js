@@ -11,10 +11,12 @@ const num = (x, d = 0) => (typeof x === 'number' && Number.isFinite(x)
 const clock = (ts) => (ts ? new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '');
 
 const STATUS_WORD = { GOOD: 'Good', STUFFY: 'Stuffy', UNCOMFORTABLE: 'Uncomfortable', HAZARD: 'Hazard',
-  SENSOR_FAULT: 'Sensor fault', WAITING: 'Listening' };
-const RANK = { HAZARD: 5, SENSOR_FAULT: 4, UNCOMFORTABLE: 3, STUFFY: 2, WAITING: 1, GOOD: 0 };
+  SENSOR_FAULT: 'Sensor fault', WAITING: 'Listening', OFFLINE: 'Offline' };
+const RANK = { HAZARD: 5, OFFLINE: 4.5, SENSOR_FAULT: 4, UNCOMFORTABLE: 3, STUFFY: 2, WAITING: 1, GOOD: 0 };
 
 const rooms = new Map();   // id -> room card state
+const OFFLINE_AFTER_MS = 60000;   // no readings for a minute = the device is probably off
+const pageOpened = Date.now();
 let active = [];           // building events active now
 const log = [];
 
@@ -27,7 +29,9 @@ function room(id) {
 }
 
 // ---------------- render ----------------
-const statusOf = (r) => (r.alarm ? 'HAZARD' : r.status);
+const silentFor = (r) => Date.now() - (r.seenAt || pageOpened);
+// a gas alarm always shows first; then a device that stopped sending readings
+const statusOf = (r) => (r.alarm ? 'HAZARD' : silentFor(r) > OFFLINE_AFTER_MS ? 'OFFLINE' : r.status);
 
 function card(r) {
   const st = statusOf(r);
@@ -38,7 +42,9 @@ function card(r) {
   return `<a class="b-card" href="room.html?room=${encodeURIComponent(r.id)}" data-status="${esc(st)}">`
     + `<div class="b-head"><span class="b-name">${esc(r.name)}</span><span class="b-id">${esc(r.id)}</span></div>`
     + `<div class="b-status">${esc(STATUS_WORD[st] || st)}</div>`
-    + `<p class="b-headline">${esc(r.alarm ? 'Gas alarm on the device: leave the room' : r.headline || 'No AI answer yet for this story')}</p>`
+    + `<p class="b-headline">${esc(r.alarm ? 'Gas alarm on the device: leave the room'
+      : st === 'OFFLINE' ? `No readings for ${Math.round(silentFor(r) / 60000)} min: check the device and its network`
+        : r.headline || 'No AI answer yet for this story')}</p>`
     + '<dl class="b-nums">'
     + `<div><dt>CO₂</dt><dd>${num(t.co2_ppm)}<small> ppm</small></dd></div>`
     + `<div><dt>Temp</dt><dd>${num(t.temp_c, 1)}<small> °C</small></dd></div>`
@@ -84,7 +90,7 @@ const handlers = {
     r.acts = m.acts || null;
     r.actLabel = m.act_label || '';
   },
-  telemetry: (r, m) => { r.tel = m; },
+  telemetry: (r, m) => { r.tel = m; r.seenAt = Date.now(); },
   safety: (r, m) => { r.alarm = Boolean(m.alarm); },
   actuators: (r, m) => { r.fanOn = Boolean(m.fan_on); r.fanLocked = Boolean(m.fan_locked); },
   'ai/decision': (r, m) => {
@@ -134,6 +140,7 @@ client.on('message', (topic, buf) => {
 });
 // Redraw at most 4 times a second, however many rooms are talking
 setInterval(() => { if (dirty) { dirty = false; render(); } }, 250);
+setInterval(() => { dirty = true; }, 5000);     // so a device that went quiet shows as offline
 
 $('grafana-link').href = `http://${HOST}:3000/d/vayumitra-room1`;
 render();

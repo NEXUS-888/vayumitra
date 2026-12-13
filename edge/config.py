@@ -9,7 +9,7 @@ import re
 # One edge device = one room. Set ROOM_ID / ROOM_NAME per device (docker-compose does this for
 # the 3 demo rooms). The id goes into every MQTT topic, so it must be a short plain name.
 ROOM_ID = os.environ.get("ROOM_ID", "room1")
-ROOM_NAME = os.environ.get("ROOM_NAME", "Room 1")
+ROOM_NAME = os.environ.get("ROOM_NAME", "Classroom")   # room1 is the classroom in the demo building
 if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,31}", ROOM_ID) or ROOM_ID == "building":
     raise SystemExit(f"ROOM_ID must be a short plain name like 'kitchen' (letters, digits, - or _), got {ROOM_ID!r}")
 ROOM_VOLUME_M3 = 30.0          # a typical 4 m x 3 m x 2.5 m room

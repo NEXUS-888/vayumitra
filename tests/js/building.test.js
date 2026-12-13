@@ -138,3 +138,34 @@ test('real streams: an LPG leak in the kitchen raises exactly one building alert
   assert.deepEqual(building.filter((e) => e.state === 'started').map((e) => e.type), ['building_gas_alert']);
   assert.ok(building.some((e) => e.state === 'ended'), 'alert ends when the leak clears');
 });
+
+// A device that stops reporting must not leave stale alerts behind, but a gas alert never just vanishes.
+test('silent rooms: comfort events expire after 2 minutes; the other rooms keep theirs', () => {
+  const b = setup();
+  const T = 1_000_000;
+  b.touch('room1', T); b.touch('room3', T);
+  b.onRoomEvent(ev('room1', 'outdoor_pollution', 'started', 0));
+  b.onRoomEvent(ev('room3', 'outdoor_pollution', 'started', 10));
+  assert.equal(b.active().length, 1);
+  b.touch('room1', T + 100_000);                               // room1 still talking, room3 silent
+  assert.deepEqual(b.expire(T + 110_000), [], 'not yet: under 2 minutes');
+  const [e] = payloads(b.expire(T + 130_000));
+  assert.equal(e.type, 'shared_outdoor_pollution');
+  assert.equal(e.state, 'ended');
+  assert.deepEqual(b.active(), []);
+});
+
+test('silent rooms: a gas alert stays, says the device went quiet, and clears the note when it is back', () => {
+  const b = setup();
+  const T = 2_000_000;
+  b.touch('room2', T);
+  b.onRoomEvent(ev('room2', 'lpg_leak', 'started', 0, 'critical'));
+  const [u] = payloads(b.expire(T + 130_000));
+  assert.equal(u.type, 'building_gas_alert');
+  assert.equal(u.state, 'updated');
+  assert.match(u.summary, /stopped reporting/);
+  assert.equal(b.fanHold('room1'), true, 'fans stay held');
+  const [back] = payloads(b.touch('room2', T + 140_000));
+  assert.equal(back.state, 'updated');
+  assert.doesNotMatch(back.summary, /stopped reporting/);
+});

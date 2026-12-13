@@ -409,5 +409,44 @@
     "wires": [
       []
     ]
+  },
+  {
+    "id": "in_watchdog",
+    "type": "inject",
+    "z": "tab_pipeline",
+    "name": "every 10 s",
+    "props": [],
+    "repeat": "10",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "5",
+    "topic": "",
+    "x": 190,
+    "y": 770,
+    "wires": [
+      [
+        "fn_watchdog"
+      ]
+    ]
+  },
+  {
+    "id": "fn_watchdog",
+    "type": "function",
+    "z": "tab_pipeline",
+    "name": "Building watchdog: silent rooms",
+    "func": "// A room silent for 2 min is offline: its comfort events end, a gas alert stays (lib/building.js)\nreturn [global.get('vm').flow.buildingWatchdog(flow)];",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 640,
+    "y": 770,
+    "wires": [
+      [
+        "out_events"
+      ]
+    ]
   }
 ]

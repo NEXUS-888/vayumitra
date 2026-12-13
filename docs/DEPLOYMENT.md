@@ -24,7 +24,7 @@ room list picks it up, and the building rules include it. No code or flow change
 | Internet down | Everything except new AI answers: gas alarm, fan lock, events, building alerts, rule-based advice (`fallback.js`), charts. The pages load `mqtt.js` from the server itself, not a CDN. |
 | Server or broker down | Each room's gas alarm, buzzer and fan lock (they run on the device; [SAFETY.md](SAFETY.md)). The offline CO₂ fallback switches the fan on above 2,000 ppm. |
 | Gemini quota used up / errors | Deterministic fallback answers, still checked; hazards never wait for the AI |
-| One room's device dies | Only that room's card goes quiet; other rooms are separate |
+| One room's device dies | Its card on the building page turns **Offline** after a minute. After 2 minutes of silence the building layer drops that room's comfort events, but a **gas or smoke alert stays up** (marked "device stopped reporting: last known state"): a dead device is no proof the leak stopped. Other rooms are unaffected. |
 
 ## Security for a real building
 

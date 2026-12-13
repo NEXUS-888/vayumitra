@@ -12,6 +12,7 @@
 const topics = require('./topics');
 
 const MIN_ROOMS = 2;
+const SILENCE_MS = 120000;     // a room that sends nothing for 2 minutes counts as offline
 const HAZARDS = ['lpg_leak', 'smoke_fire'];
 
 // Problems that point at a building-wide cause when they show up in several rooms at once.
@@ -49,6 +50,8 @@ function createBuilding({ minRooms = MIN_ROOMS } = {}) {
   const current = new Map();      // building event type -> { id, rooms, payload }
 
   const nameOf = (room) => names.get(room) || room;
+  const lastSeen = new Map();     // room -> wall-clock ms of its latest message
+  const offline = new Set();      // rooms that went quiet
 
   function onRoomInfo(room, info) {
     if (!topics.isRoomId(room) || !info || typeof info.name !== 'string' || !info.name.trim()) return;
@@ -73,10 +76,12 @@ function createBuilding({ minRooms = MIN_ROOMS } = {}) {
     const list = joinNames(rooms.map(nameOf));
     if (type === 'building_gas_alert') {
       const smoke = rooms.some((r) => roomEvents.get(r).has('smoke_fire'));
+      const quiet = rooms.filter((r) => offline.has(r)).map(nameOf);
+      const note = quiet.length ? ` The ${joinNames(quiet)} device has stopped reporting: this is its last known state.` : '';
       return {
         label: smoke ? 'Smoke in the building' : 'Gas leak in the building',
         severity: 'critical',
-        summary: smoke ? `Smoke and heat in ${list}: possible fire.` : `Gas leak in ${list}.`,
+        summary: (smoke ? `Smoke and heat in ${list}: possible fire.` : `Gas leak in ${list}.`) + note,
         advice: smoke
           ? `Everyone: leave the building now, away from ${list}; close doors behind you; call 101 (fire) or 112. Fans in every room stay as they are.`
           : `Everyone: do not switch anything on or off in any room, no flames; leave calmly, away from ${list}; call the LPG helpline 1906.`,
@@ -103,10 +108,12 @@ function createBuilding({ minRooms = MIN_ROOMS } = {}) {
         const desc = describe(type, rooms);
         current.set(type, { id, rooms, desc });
         out.push(message(type, rooms, 'started', ts, id, desc));
-      } else if (cur.rooms.join() !== rooms.join()) {
+      } else {
+        const desc = describe(type, rooms);
+        if (cur.rooms.join() === rooms.join() && cur.desc.summary === desc.summary) continue;
         cur.rooms = rooms;
-        cur.desc = describe(type, rooms);
-        out.push(message(type, rooms, 'updated', ts, cur.id, cur.desc));
+        cur.desc = desc;
+        out.push(message(type, rooms, 'updated', ts, cur.id, desc));
       }
     }
     for (const [type, cur] of [...current]) {
@@ -129,11 +136,36 @@ function createBuilding({ minRooms = MIN_ROOMS } = {}) {
     return evaluate(ev.ts || new Date().toISOString());
   }
 
+  // A room's device is alive: note the time; if it had gone quiet, take back the offline note.
+  function touch(room, nowMs) {
+    if (!topics.isRoomId(room)) return [];
+    lastSeen.set(room, nowMs);
+    if (!offline.delete(room)) return [];
+    return evaluate(new Date(nowMs).toISOString());
+  }
+
+  // Watchdog (every few seconds): a room silent for 2 minutes is offline. Its comfort events are
+  // dropped (they can't be confirmed any more), but a gas or smoke alert STAYS until the room
+  // itself reports it is over: a dead device is no proof that the leak stopped.
+  function expire(nowMs, silenceMs = SILENCE_MS) {
+    let changed = false;
+    for (const [room, t] of lastSeen) {
+      if (nowMs - t <= silenceMs || offline.has(room)) continue;
+      offline.add(room);
+      changed = true;
+      const evs = roomEvents.get(room);
+      if (!evs) continue;
+      for (const type of [...evs.keys()]) if (!HAZARDS.includes(type)) evs.delete(type);
+      if (!evs.size) roomEvents.delete(room);
+    }
+    return changed ? evaluate(new Date(nowMs).toISOString()) : [];
+  }
+
   // While a building alert is on, no fan is switched in ANY room (the AI policy enforces it).
   const fanHold = () => current.has('building_gas_alert');
   const active = () => [...current].map(([type, cur]) => message(type, cur.rooms, 'active', null, cur.id, cur.desc).payload);
 
-  return { onRoomEvent, onRoomInfo, fanHold, active, nameOf };
+  return { onRoomEvent, onRoomInfo, touch, expire, fanHold, active, nameOf, isOffline: (r) => offline.has(r) };
 }
 
 // Node-RED: one building per flow.

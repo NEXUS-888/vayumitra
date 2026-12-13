@@ -90,6 +90,9 @@ messages of **all** rooms and looks for what no single room can see:
 | `shared_poor_ventilation` | `poor_ventilation` in 2+ rooms at once | Check the building's fresh-air supply before blaming each room. |
 | `shared_heat_discomfort`, `shared_muggy_air` | the same comfort problem in 2+ rooms | A building-wide cause (sun load, humid weather), building-wide advice. |
 
+**Silent rooms:** a watchdog (every 10 s) marks a room offline after 2 minutes without messages. Its comfort
+events end; a gas or smoke alert stays, with the note that the device stopped reporting.
+
 Building events use the same `started / updated / ended` lifecycle on `vayumitra/building/events`;
 a retained `vayumitra/building/active` lists what is active now, for pages opened later.
 
