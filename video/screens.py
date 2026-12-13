@@ -7,6 +7,7 @@ Every image comes from the real running stack: the Copilot UI while a scenario p
 Gemini answers), Grafana, the Node-RED flow, a blurred camera snapshot, and the architecture diagram
 from the README. Nothing is drawn by hand.
 """
+import json
 import re
 import sys
 import threading
@@ -83,7 +84,13 @@ def main():
         # 3. Grafana dashboard and the Node-RED flow
         desk.goto("http://localhost:3000/d/vayumitra-room1?var-room=room1")
         desk.wait_for_timeout(8000)
-        desk.screenshot(path=str(OUT / "grafana.png"))
+        # Only overwrite the image if Grafana serves the CURRENT dashboard (an old Grafana volume can
+        # keep a stale copy whose panels all say "No data")
+        current = json.loads((ROOT / "grafana" / "provisioning" / "dashboards" / "vayumitra.json").read_text(encoding="utf-8"))
+        if "Failed to load dashboard" in desk.content() or current["title"] not in desk.title().split(" - ")[0:1]:
+            print(f"Grafana is not serving the current '{current['title']}' dashboard: kept the old grafana.png")
+        else:
+            desk.screenshot(path=str(OUT / "grafana.png"))
         desk.goto("http://localhost:1880/")
         desk.wait_for_timeout(6000)
         desk.screenshot(path=str(OUT / "nodered.png"))
