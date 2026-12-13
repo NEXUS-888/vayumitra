@@ -45,7 +45,7 @@ const VENTILATION_EVENTS = ['poor_ventilation', 'crowding', 'fan_not_helping', '
 function forbiddenNow(events, room) {
   const set = new Set();
   for (const e of events) for (const a of (e.advice && e.advice.forbid) || []) set.add(a);
-  if (room.fanLocked || events.some((e) => e.severity === 'critical')) { set.add('fan_on'); set.add('fan_off'); }
+  if (room.fanLocked || room.buildingHold || events.some((e) => e.severity === 'critical')) { set.add('fan_on'); set.add('fan_off'); }
   return [...set];
 }
 
@@ -102,6 +102,11 @@ function buildContext({ features: f = {}, events = [], trigger = {}, room = {}, 
       precision_pct: f.audit_precision_pct ?? null,
     } : null,
     camera: camera ? { people_seen: camera.people_count, faces_blurred: camera.faces_blurred } : null,
+    // Building-level events from building.js (other rooms): words only, no new numbers
+    building: room.buildingHold || (room.buildingEvents || []).length ? {
+      events: (room.buildingEvents || []).map((b) => ({ type: b.type, rooms: b.room_names, summary: b.summary })),
+      ...(room.buildingHold ? { fan_hold: 'building_gas_alert: no fan switching in any room' } : {}),
+    } : null,
     policy: {
       fan_on_minutes: [LIMITS.fanMinMin, LIMITS.fanMaxMin],
       ac_setpoint_c: [LIMITS.acMinC, LIMITS.acMaxC],

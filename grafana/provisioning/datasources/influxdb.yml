@@ -10,6 +10,6 @@ datasources:
     jsonData:
       version: Flux
       organization: vayumitra
-      defaultBucket: room1
+      defaultBucket: vayumitra
     secureJsonData:
       token: $INFLUX_TOKEN

@@ -1,0 +1,23 @@
+# A small demo building: 3 rooms, each with its own edge device (docker-compose runs 3 edge
+# containers). The rooms play their stories AT THE SAME TIME, act by act, so VayuMitra can
+# correlate ACROSS rooms (node-red/lib/building.js).
+#
+# Each act lasts as long as its longest story; shorter stories hold their last phase until the
+# act ends, so every room starts the next act together.
+name: demo
+description: One building, three rooms, five acts. Every scenario appears at least once.
+rooms:
+  room1: Classroom
+  room2: Kitchen
+  room3: Office
+acts:
+  - label: A busy morning
+    rooms: {room1: crowded_meeting, room2: cooking, room3: heat_humidity_afternoon}
+  - label: Gas leak in the kitchen (every fan in the building is held)
+    rooms: {room1: normal_day, room2: lpg_leak, room3: monsoon_muggy}
+  - label: Smog day (the same dust in every room = an outside cause)
+    rooms: {room1: outdoor_pollution, room2: outdoor_pollution, room3: outdoor_pollution}
+  - label: A faulty sensor, a pan fire, a loud office
+    rooms: {room1: sensor_fault, room2: kitchen_smoke, room3: noisy_room}
+  - label: Quiet evening (Air Audit checks the classroom fan)
+    rooms: {room1: clogged_fan, room2: normal_day, room3: normal_day}

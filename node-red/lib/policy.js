@@ -13,7 +13,8 @@ const FAN_ACTIONS = ['fan_on', 'fan_off'];
 // weak_fan event, i.e. an Air Audit that MEASURED the fan as weak (the AI may not guess it).
 const NEEDS_REASON = ['fan_on', 'advise_ac', 'advise_service_fan'];
 
-// state: { fanLocked, fanOn, hazardActive, activeEvents: [{type, advice}], lastFanCmdS, nowS }
+// state: { fanLocked, fanOn, hazardActive, buildingHold, activeEvents: [{type, advice}], lastFanCmdS, nowS }
+// buildingHold: a gas alarm in ANOTHER room of the building (building.js): no switching anywhere.
 function checkPolicy(decision, state) {
   const errors = [];
   const approved = [];
@@ -34,6 +35,10 @@ function checkPolicy(decision, state) {
   for (const a of actions) {
     if (FAN_ACTIONS.includes(a.type) && (state.fanLocked || state.hazardActive)) {
       errors.push(`${a.type} refused: the fan is locked during a gas hazard (switching can spark)`);
+      continue;
+    }
+    if (FAN_ACTIONS.includes(a.type) && state.buildingHold) {
+      errors.push(`${a.type} refused: gas alarm in another room of the building (no switching anywhere)`);
       continue;
     }
     if (forbidden.has(a.type)) {

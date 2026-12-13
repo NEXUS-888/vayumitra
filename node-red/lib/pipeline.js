@@ -69,7 +69,8 @@ async function decide(batch, d) {
   const events = d.events || [];
   const room = d.room || {};
   const hazardActive = events.some((e) => e.severity === 'critical');
-  const state = { fanLocked: Boolean(room.fanLocked), fanOn: Boolean(room.fanOn), hazardActive, activeEvents: events,
+  const state = { fanLocked: Boolean(room.fanLocked), fanOn: Boolean(room.fanOn), hazardActive,
+    buildingHold: Boolean(room.buildingHold), activeEvents: events,
     lastFanCmdS: room.lastFanCmdS ?? null, nowS: d.nowS };
   const ctx = buildContext({ features: d.features, events, trigger: batch, room,
     lastPromise: d.ledger ? d.ledger.last() : null, camera: d.camera || null, question: batch.question, lang: d.lang || 'en' });

@@ -6,4 +6,7 @@ module.exports = {
   correlate: require('./correlate'),
   ai: require('./ai'),
   ledger: require('./ledger'),
+  rooms: require('./rooms'),
+  building: require('./building'),
+  flow: require('./flowglue'),
 };

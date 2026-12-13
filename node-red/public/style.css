@@ -156,12 +156,83 @@ h1 { font-size: 1.5rem; letter-spacing: -.01em; }
 .alarm-sub { margin: 0; opacity: .95; }
 .alarm-steps { margin: 0; padding-left: 1.2rem; font-size: 1.1rem; font-weight: 500; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 28px; }
 
+/* ---------- room tabs (room page) ---------- */
+.rooms { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 28px 10px; }
+.room-tab { --c: var(--wait); display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--card); color: var(--ink-2); text-decoration: none; font-size: .9rem; font-weight: 500; }
+.room-tab .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+.room-tab[aria-current="page"] { border-color: var(--ink-2); color: var(--ink); font-weight: 600; }
+.room-tab.home { color: var(--teal); }
+.room-tab:hover { border-color: var(--teal); }
+
+/* ---------- building alerts on the room page ---------- */
+.bldg { margin: 0 28px 14px; display: grid; gap: 8px; }
+.bldg-item { --c: var(--stuffy); border: 1px solid color-mix(in srgb, var(--c) 45%, var(--line)); border-left: 5px solid var(--c);
+  background: color-mix(in srgb, var(--c) 7%, var(--card)); border-radius: 10px; padding: 10px 16px; }
+.bldg-item.critical { --c: var(--hazard); }
+.bldg-item p { margin: 0; }
+.bldg-title { font-weight: 700; color: color-mix(in srgb, var(--c) 80%, var(--ink)); font-size: .85rem; letter-spacing: .02em; }
+.bldg-item .here { font-weight: 600; }
+
+/* ---------- building page ---------- */
+.h1-sub { font-weight: 500; color: var(--ink-2); }
+.b-alerts { margin: 4px 28px 0; display: grid; gap: 10px; }
+.b-alerts:empty { display: none; }
+.b-alert { --c: var(--stuffy); border-radius: var(--radius); padding: 16px 22px; background: color-mix(in srgb, var(--c) 9%, var(--card));
+  border: 1px solid color-mix(in srgb, var(--c) 45%, var(--line)); border-left: 6px solid var(--c); }
+.b-alert.critical { --c: var(--hazard); background: var(--hazard); color: #fff; border-color: var(--hazard); }
+.b-alert p { margin: 0; }
+.b-alert-title { font-size: 1.3rem; font-weight: 700; }
+.b-alert-title span { font-size: .95rem; font-weight: 500; margin-left: 8px; }
+.b-alert:not(.critical) .b-alert-title { color: color-mix(in srgb, var(--c) 70%, var(--ink)); }
+.b-advice { font-weight: 600; margin-top: 4px !important; }
+.b-summary { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; padding: 16px 28px 10px; }
+.b-summary p { margin: 0; }
+.b-count { font-size: 1.05rem; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.b-pill { --c: var(--wait); font-size: .82rem; font-weight: 600; padding: 2px 10px; border-radius: 999px;
+  background: color-mix(in srgb, var(--c) 14%, var(--card)); color: color-mix(in srgb, var(--c) 70%, var(--ink)); }
+.b-act { font-size: .9rem; }
+.b-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; padding: 0 28px 22px; }
+.b-card { --c: var(--wait); display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: var(--ink);
+  background: var(--card); border: 1px solid var(--line); border-top: 6px solid var(--c); border-radius: var(--radius); padding: 16px 20px; }
+.b-card:hover, .b-card:focus-visible { border-color: var(--c); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 20%, transparent); }
+.b-card[data-status="HAZARD"] { background: color-mix(in srgb, var(--hazard) 6%, var(--card)); }
+.b-head { display: flex; justify-content: space-between; align-items: baseline; }
+.b-name { font-size: 1.15rem; font-weight: 600; }
+.b-id { font: .78rem var(--mono); color: var(--muted); }
+.b-status { font-size: 1.7rem; font-weight: 700; color: color-mix(in srgb, var(--c) 85%, var(--ink)); line-height: 1.1; }
+.b-headline { margin: 0; color: var(--ink-2); min-height: 2.8em; }
+.b-nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 4px 0 0; }
+.b-nums div { border-top: 1px solid var(--line); padding-top: 6px; }
+.b-nums dt { font-size: .75rem; color: var(--muted); }
+.b-nums dd { margin: 0; font: 600 1rem var(--mono); font-variant-numeric: tabular-nums; }
+.b-nums small { font: 400 .7rem var(--sans); color: var(--muted); }
+.b-events { margin: 2px 0 0; display: flex; gap: 6px; flex-wrap: wrap; min-height: 1.6em; font-size: .85rem; }
+.b-ev { padding: 2px 10px; border-radius: 999px; font-weight: 600; font-size: .78rem;
+  background: color-mix(in srgb, var(--stuffy) 14%, var(--card)); color: color-mix(in srgb, var(--stuffy) 70%, var(--ink)); }
+.b-ev.critical { background: var(--hazard); color: #fff; }
+.b-ev.info { background: color-mix(in srgb, var(--muted) 14%, var(--card)); color: var(--ink-2); }
+.b-foot { margin: 0; display: flex; justify-content: space-between; gap: 8px; font-size: .8rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; }
+.b-explain { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; padding: 0 28px 28px; }
+.b-explain ul { padding-left: 1.1rem; margin: 10px 0; display: grid; gap: 6px; }
+.b-explain p { margin: 8px 0 0; }
+/* status colour for tabs, pills and cards (after them, so it wins) */
+:is(.room-tab, .b-pill, .b-card)[data-status="GOOD"] { --c: var(--good); }
+:is(.room-tab, .b-pill, .b-card)[data-status="STUFFY"] { --c: var(--stuffy); }
+:is(.room-tab, .b-pill, .b-card)[data-status="UNCOMFORTABLE"] { --c: var(--uncomf); }
+:is(.room-tab, .b-pill, .b-card)[data-status="HAZARD"] { --c: var(--hazard); }
+:is(.room-tab, .b-pill, .b-card)[data-status="SENSOR_FAULT"] { --c: var(--fault); }
+code { font: .85em var(--mono); background: color-mix(in srgb, var(--muted) 12%, var(--card)); padding: 1px 5px; border-radius: 4px; }
+
 /* ---------- small screens ---------- */
-@media (max-width: 1100px) { .grid { grid-template-columns: 1fr 1fr; } .side { grid-column: 1 / -1; } }
+@media (max-width: 1100px) { .grid { grid-template-columns: 1fr 1fr; } .side { grid-column: 1 / -1; } .b-explain { grid-template-columns: 1fr; } }
 @media (max-width: 720px) {
   .top, .grid { padding-left: 16px; padding-right: 16px; }
   .status { margin: 6px 16px 16px; grid-template-columns: 1fr; gap: 8px; }
   .grid { grid-template-columns: 1fr; }
   .actions, .alarm-inner, .alarm-steps { grid-template-columns: 1fr; }
+  .rooms, .b-summary, .b-grid, .b-explain { padding-left: 16px; padding-right: 16px; }
+  .bldg, .b-alerts { margin-left: 16px; margin-right: 16px; }
+  .b-explain, .b-grid { grid-template-columns: 1fr; }
   .status-word { font-size: 1.7rem; }
 }

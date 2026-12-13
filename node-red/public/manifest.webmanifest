@@ -1,7 +1,7 @@
 {
   "name": "VayuMitra Copilot",
   "short_name": "VayuMitra",
-  "description": "Indoor air and safety copilot: live room status, checked AI advice, gas alarm.",
+  "description": "Indoor air and safety copilot for a whole building: live room status, checked AI advice, gas alarms across rooms.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

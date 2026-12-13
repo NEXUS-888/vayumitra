@@ -3,7 +3,8 @@
 Examples (run from the repo root):
     python -m edge.run --scenario lpg_leak --speed 20 --no-mqtt
     python -m edge.run --scenario crowded_meeting --speed 20
-    python -m edge.run --scenario tour --loop          (all scenarios, forever; used by Docker)
+    python -m edge.run --scenario tour --loop          (all scenarios, forever)
+    ROOM_ID=room2 python -m edge.run --building demo --loop   (this room's part of a building; Docker)
 
 --speed 20 means 1 real second = 20 simulated seconds. Event logic uses simulated time,
 so speed-up doesn't change the results. The alarm latency is real wall-clock time.
@@ -14,7 +15,7 @@ import threading
 import time
 from datetime import datetime, timedelta, timezone
 
-from edge import camera, config
+from edge import building, camera, config
 from edge.actuators import Actuators
 from edge.features import FeatureEngine
 from edge.mqtt_link import MqttLink, NullLink
@@ -38,7 +39,7 @@ def mmss(sim_s):
 def _snapshot(link, scenario, origin, sim_s, log):
     """Take a photo, blur faces on the device, publish only the blurred file name."""
     try:
-        snap = camera.take_snapshot(scenario.photo, scenario=scenario.name)
+        snap = camera.take_snapshot(scenario.photo, scenario=f"{config.ROOM_ID}_{scenario.name}")
     except Exception as err:                       # a camera problem must never stop the edge
         log(f"camera error: {err}")
         return
@@ -46,11 +47,15 @@ def _snapshot(link, scenario, origin, sim_s, log):
     log(f"[{mmss(sim_s)}] photo taken: {snap['faces_blurred']} face(s) blurred on device -> {snap['file']}")
 
 
-def run_scenario(scenario, link, speed=20.0, seed=1, print_every_s=30.0, log=print, on_telemetry=None):
+def run_scenario(scenario, link, speed=20.0, seed=1, print_every_s=30.0, log=print, on_telemetry=None,
+                 duration_min=None, wall_start=None, act_info=None):
     """Play one scenario. Returns a small summary (used by the KPI runner later).
 
     `log` prints progress; pass `lambda *a, **k: None` to run silently.
     `on_telemetry(sim_s)` is called every 5 s (the KPI runner uses it to ask questions).
+    Building mode: `duration_min` stretches the story to the act's length (the last phase holds),
+    `wall_start` (a time.perf_counter() value) paces every room from the same moment, and
+    `act_info` ({'act': 2, 'act_label': '...'}) tells the UI which act of the building story is playing.
     """
     first = scenario.drivers_at(0)
     init = scenario.initial
@@ -70,7 +75,7 @@ def run_scenario(scenario, link, speed=20.0, seed=1, print_every_s=30.0, log=pri
 
     safety = SafetyMonitor(act, publish=publish_safety)
     dt = config.GAS_PERIOD_S
-    total_ticks = int(scenario.duration_min * 60 / dt)
+    total_ticks = int((duration_min or scenario.duration_min) * 60 / dt)
     offline_s = 0.0
     fan_off_at_s = None
     holding = False                # fan timer waiting for an Air Audit to finish
@@ -79,13 +84,14 @@ def run_scenario(scenario, link, speed=20.0, seed=1, print_every_s=30.0, log=pri
     latencies = []
     air_audits = []                # every finished Air Audit (for the KPI report)
     features = {}
-    wall_start = time.perf_counter()
+    wall_start = time.perf_counter() if wall_start is None else wall_start
 
     # New story: clear any alarm state left on the broker by a previous run (retained topic)
     link.publish(config.TOPICS["safety"], {"ts": iso(origin, 0), "room": config.ROOM_ID, "alarm": False,
                                            "fan_locked": False, "reason": "new scenario"})
 
-    log(f"\n=== Scenario: {scenario.name} ({scenario.duration_min:g} min simulated, speed {speed:g}x) ===")
+    log(f"\n=== {config.ROOM_NAME} ({config.ROOM_ID}) · scenario: {scenario.name} "
+        f"({duration_min or scenario.duration_min:g} min simulated, speed {speed:g}x) ===")
     log(f"    {scenario.description}", flush=True)
 
     for tick in range(total_ticks):
@@ -101,7 +107,8 @@ def run_scenario(scenario, link, speed=20.0, seed=1, print_every_s=30.0, log=pri
             label = scenario.phase_label(t_min)
             log(f"[{mmss(sim_s)}] phase: {label}", flush=True)
             link.publish(config.TOPICS["scenario"], {"ts": iso(origin, sim_s), "room": config.ROOM_ID,
-                                                     "name": scenario.name, "phase": phase, "label": label})
+                                                     "room_name": config.ROOM_NAME, "name": scenario.name,
+                                                     "phase": phase, "label": label, **(act_info or {})})
 
         # 1) Physics
         room.step(drivers, fan_on=act.fan_on, dt_s=dt)
@@ -200,25 +207,33 @@ def run_scenario(scenario, link, speed=20.0, seed=1, print_every_s=30.0, log=pri
 def main():
     p = argparse.ArgumentParser(description="VayuMitra edge simulator")
     p.add_argument("--scenario", default=os.environ.get("SCENARIO", "tour"),
-                   help=f"scenario name or 'tour' (all). Available: {', '.join(list_scenarios())}")
+                   help=f"scenario name, a comma list, or 'tour' (all). Available: {', '.join(list_scenarios())}")
+    p.add_argument("--building", default=os.environ.get("BUILDING", ""),
+                   help="play this room's part of buildings/<name>.yaml in sync with the other rooms (uses ROOM_ID)")
     p.add_argument("--speed", type=float, default=float(os.environ.get("SPEED", 20)),
                    help="simulated seconds per real second (0 = as fast as possible)")
     p.add_argument("--no-mqtt", action="store_true", help="run without a broker (prints only)")
     p.add_argument("--host", default=os.environ.get("MQTT_HOST", "localhost"))
     p.add_argument("--port", type=int, default=int(os.environ.get("MQTT_PORT", 1883)))
-    p.add_argument("--seed", type=int, default=1, help="random seed for sensor noise")
+    p.add_argument("--seed", type=int, default=None, help="random seed for sensor noise (default: from the room id)")
     p.add_argument("--loop", action="store_true", help="repeat forever")
     p.add_argument("--print-every", type=float, default=30.0, help="print a reading every N simulated seconds")
     args = p.parse_args()
 
-    names = list_scenarios() if args.scenario == "tour" else [args.scenario]
-    scenarios = [load_scenario(n) for n in names]
+    seed = args.seed if args.seed is not None else (building.seed_for(config.ROOM_ID) if args.building else 1)
+    if args.building:
+        plan = building.plan_for(building.load_building(args.building), config.ROOM_ID)
+    else:
+        names = list_scenarios() if args.scenario == "tour" else [n.strip() for n in args.scenario.split(",") if n.strip()]
+        plan = [{"scenario": n, "duration_min": None, "act": None, "label": ""} for n in names]
+    scenarios = {step["scenario"]: load_scenario(step["scenario"]) for step in plan}
 
     if args.no_mqtt:
         link = NullLink()
     else:
         link = MqttLink(args.host, args.port,
-                        subscribe=[config.TOPICS["cmd_fan"], config.TOPICS["camera_request"]])
+                        subscribe=[config.TOPICS["cmd_fan"], config.TOPICS["camera_request"]],
+                        client_id=f"vayumitra-edge-{config.ROOM_ID}")   # one id per device: the broker drops duplicates
         link.start()
         for _ in range(30):                   # wait up to 3 s for the broker, then carry on anyway
             if link.online:
@@ -228,8 +243,21 @@ def main():
 
     try:
         while True:
-            for sc in scenarios:
-                run_scenario(sc, link, speed=args.speed, seed=args.seed, print_every_s=args.print_every)
+            # Building mode: every room starts on the same 10-second mark of the wall clock, then
+            # each act runs for the same time in every room, so the rooms stay in step.
+            start = None
+            if args.building and args.speed > 0:
+                time.sleep(10 - time.time() % 10)
+                start = time.perf_counter()
+            elapsed_min = 0.0
+            for step in plan:
+                wall = None if start is None else start + elapsed_min * 60 / args.speed
+                run_scenario(scenarios[step["scenario"]], link, speed=args.speed, seed=seed,
+                             print_every_s=args.print_every, duration_min=step["duration_min"],
+                             wall_start=wall,
+                             act_info={"act": step["act"], "acts": len(plan), "act_label": step["label"]}
+                             if step["act"] else None)
+                elapsed_min += step["duration_min"] or scenarios[step["scenario"]].duration_min
             if not args.loop:
                 break
     except KeyboardInterrupt:

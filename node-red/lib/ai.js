@@ -1,6 +1,7 @@
 // Node-RED glue for the AI side. Function nodes call these one-liners; all real logic is in
 // pipeline.js and friends (unit-tested). This file connects them to MQTT, the camera, the
-// Gemini client, the quota file and recorded/.
+// Gemini client, the quota file and recorded/. Every room has its own state (rooms.js); the
+// quota is shared, because Google counts requests per project, not per room.
 const fs = require('fs');
 const path = require('path');
 const topics = require('./topics');
@@ -12,6 +13,8 @@ const { stateFor } = require('./roomstate');
 const { engineFor } = require('./correlate');
 const { ledgerFor } = require('./ledger');
 const { triggerFor } = require('./trigger');
+const { buildingFor } = require('./building');
+const { per, slot } = require('./rooms');
 
 const DATA = path.join(__dirname, '..');            // /data in the container
 const QUOTA_FILE = path.join(DATA, 'quota.json');
@@ -20,7 +23,7 @@ const PHOTO_WAIT_MS = 5000;
 
 let quota = null;
 let store = null;
-const photoWaiters = [];
+const photoWaiters = new Map();   // room -> callbacks waiting for that room's next photo
 
 function getQuota(env) {
   if (!quota) {
@@ -37,19 +40,20 @@ function getQuota(env) {
 const getStore = () => store || (store = createStore(path.join(DATA, 'recorded')));
 const tsOf = (rs) => new Date(rs.get().nowS * 1000).toISOString();
 
-// ---- inputs ----
-function onFeatures(f, flow) {
-  const rs = stateFor(flow);
-  const ledger = ledgerFor(flow);
-  const trigger = triggerFor(flow);
+// ---- inputs (room = the room id from the MQTT topic, e.g. 'kitchen') ----
+function onFeatures(f, flow, room) {
+  if (!topics.isRoomId(room)) return { publish: [], batch: null };
+  const rs = stateFor(flow, room);
+  const ledger = ledgerFor(flow, room);
+  const trigger = triggerFor(flow, room);
   if (rs.onFeatures(f)) {                         // new scenario: forget open promises and counters
     ledger.reset();
     trigger.reset();
-    flow.set('aiCounters', {});
+    slot(flow, room).aiCounters = {};
   }
   const out = [];
   for (const r of ledger.onFeatures(f, rs.get().nowS)) {
-    out.push({ topic: topics.ledger, payload: { ts: tsOf(rs), room: topics.ROOM, scenario: rs.get().scenario,
+    out.push({ topic: topics.forRoom(room).ledger, payload: { ts: tsOf(rs), room, scenario: rs.get().scenario,
       event: 'resolved', ...r, summary: ledger.summary() } });
   }
   const batch = trigger.onTick(rs.get().nowS);
@@ -57,48 +61,58 @@ function onFeatures(f, flow) {
 }
 
 function onEvent(ev, flow) {
-  return triggerFor(flow).onEvent(ev, Date.parse(ev.ts) / 1000);
+  if (!ev || !topics.isRoomId(ev.room)) return null;
+  return triggerFor(flow, ev.room).onEvent(ev, Date.parse(ev.ts) / 1000);
 }
 
-function onQuestion(payload, flow) {
+function onQuestion(payload, flow, room) {
   const q = typeof payload === 'string' ? payload : payload && payload.question;
-  if (!q || !String(q).trim()) return null;
-  return triggerFor(flow).onQuestion(q, stateFor(flow).get().nowS);
+  if (!q || !String(q).trim() || !topics.isRoomId(room)) return null;
+  return triggerFor(flow, room).onQuestion(q, stateFor(flow, room).get().nowS);
 }
 
 function onState(topic, payload, flow) {
-  const rs = stateFor(flow);
-  if (topic === topics.actuators) rs.onActuators(payload);
-  else if (topic === topics.safety) rs.onSafety(payload);
-  else if (topic === topics.cameraSnapshot) {
+  const room = topics.roomOf(topic);
+  if (!topics.isRoomId(room)) return;
+  const kind = topics.kindOf(topic);
+  const rs = stateFor(flow, room);
+  if (kind === 'actuators') rs.onActuators(payload);
+  else if (kind === 'safety') rs.onSafety(payload);
+  else if (kind === 'camera/snapshot') {
     rs.onSnapshot(payload);
-    while (photoWaiters.length) photoWaiters.shift()(payload);
+    const waiting = photoWaiters.get(room) || [];
+    photoWaiters.delete(room);
+    for (const done of waiting) done(payload);
   }
 }
 
-function waitForPhoto(ms) {
+function waitForPhoto(room, ms) {
   return new Promise((resolve) => {
+    const list = photoWaiters.get(room) || [];
+    photoWaiters.set(room, list);
     const done = (m) => { clearTimeout(timer); resolve(m); };
-    const timer = setTimeout(() => { const i = photoWaiters.indexOf(done); if (i >= 0) photoWaiters.splice(i, 1); resolve(null); }, ms);
-    photoWaiters.push(done);
+    const timer = setTimeout(() => { const i = list.indexOf(done); if (i >= 0) list.splice(i, 1); resolve(null); }, ms);
+    list.push(done);
   });
 }
 
 // ---- one AI decision ----
 async function handle(batch, { flow, env, send }) {
-  const rs = stateFor(flow);
-  const ledger = ledgerFor(flow);
+  const room = batch.room || topics.DEFAULT_ROOM;
+  const T = topics.forRoom(room);
+  const rs = stateFor(flow, room);
+  const ledger = ledgerFor(flow, room);
+  const building = buildingFor(flow);
   const s = rs.get();
   const modeEnv = String(env.get('AI_MODE') || 'replay').toLowerCase();
   const apiKey = env.get('GEMINI_API_KEY');
   const mode = (modeEnv === 'live' || modeEnv === 'record') && !apiKey ? 'off' : modeEnv;
-  const counters = flow.get('aiCounters') || {};
-  flow.set('aiCounters', counters);
+  const counters = per(flow, room, 'aiCounters', () => ({}));
 
-  const askPhoto = () => send({ topic: topics.cameraRequest, payload: { ts: tsOf(rs), room: topics.ROOM, reason: batch.kind } });
+  const askPhoto = () => send({ topic: T.cameraRequest, payload: { ts: tsOf(rs), room, reason: batch.kind } });
   const requestPhoto = async () => {
     askPhoto();
-    const snap = await waitForPhoto(PHOTO_WAIT_MS);
+    const snap = await waitForPhoto(room, PHOTO_WAIT_MS);
     if (!snap) return null;
     try { return { base64: fs.readFileSync(path.join(SNAP_DIR, path.basename(snap.file))).toString('base64'), meta: snap }; } catch (e) { return null; }
   };
@@ -106,21 +120,24 @@ async function handle(batch, { flow, env, send }) {
 
   const out = await decide(batch, {
     mode, scenario: s.scenario, nowS: s.nowS, features: s.features || {},
-    events: engineFor(flow).active(), room: rs.room(), ledger,
+    events: engineFor(flow, room).active(), ledger,
+    // other rooms matter too: a gas alarm anywhere holds every fan; shared causes explain local ones
+    room: { ...rs.room(), buildingHold: building.fanHold(),
+      buildingEvents: building.active().filter((b) => !(b.rooms.length === 1 && b.rooms[0] === room)) },
     quota: getQuota(env), store: getStore(), counters, camera: s.camera,
     requestPhoto,
     gemini: (model, body) => callGemini({ apiKey, model, body }),
   });
 
   const ts = tsOf(rs);
-  const common = { ts, room: topics.ROOM, scenario: s.scenario, key: out.key };
-  send({ topic: topics.aiDecision, retain: true, payload: { ...common, trigger: batch, source: out.source, model: out.model,
+  const common = { ts, room, scenario: s.scenario, key: out.key };
+  send({ topic: T.aiDecision, retain: true, payload: { ...common, trigger: batch, source: out.source, model: out.model,
     decision: out.decision, grounding: out.grounding, checks: out.checks, forecast: out.forecast,
     promise: out.promise, latency_ms: out.audit.latency_ms, gemini_latency_ms: out.audit.gemini_latency_ms,
     photo: s.camera ? s.camera.file : null } });
-  if (out.fanCmd) { send({ topic: topics.cmdFan, payload: out.fanCmd }); rs.noteFanCmd(); }
-  if (out.promise) send({ topic: topics.ledger, payload: { ...common, event: 'made', ...out.promise, summary: ledger.summary() } });
-  send({ topic: topics.aiAudit, payload: { ...common, ...out.audit } });
+  if (out.fanCmd) { send({ topic: T.cmdFan, payload: out.fanCmd }); rs.noteFanCmd(); }
+  if (out.promise) send({ topic: T.ledger, payload: { ...common, event: 'made', ...out.promise, summary: ledger.summary() } });
+  send({ topic: T.aiAudit, payload: { ...common, ...out.audit } });
 }
 
 module.exports = { onFeatures, onEvent, onQuestion, onState, handle };

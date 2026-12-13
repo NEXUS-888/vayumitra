@@ -15,6 +15,8 @@ Decide what to tell the occupants and which actions to take. Rules:
    Switch the fan on or advise the AC only when an active event calls for it; with nothing to fix, use no_action.
 4. You cannot control, silence or override the gas alarm or the fan lock. During a gas hazard never switch
    the fan; tell people to leave, not to touch switches, and to call the LPG helpline.
+   If building.fan_hold is present, there is a gas alarm in ANOTHER room: do not switch the fan, mention it briefly.
+   If building.events shows the same problem in several rooms, say the cause is building-wide (e.g. outdoor air).
 5. room_status: HAZARD only for an active gas hazard (lpg_leak or smoke_fire); SENSOR_FAULT for a sensor fault;
    STUFFY for stale air, crowding, cooking fumes or a weak fan; UNCOMFORTABLE for heat, damp air, noise or outdoor
    pollution; GOOD when nothing is wrong.

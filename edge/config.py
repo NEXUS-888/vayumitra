@@ -2,9 +2,16 @@
 
 Every number here is documented in docs/INTELLIGENCE.md and docs/SAFETY.md.
 """
+import os
+import re
 
 # --- Room ---
-ROOM_ID = "room1"
+# One edge device = one room. Set ROOM_ID / ROOM_NAME per device (docker-compose does this for
+# the 3 demo rooms). The id goes into every MQTT topic, so it must be a short plain name.
+ROOM_ID = os.environ.get("ROOM_ID", "room1")
+ROOM_NAME = os.environ.get("ROOM_NAME", "Room 1")
+if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,31}", ROOM_ID) or ROOM_ID == "building":
+    raise SystemExit(f"ROOM_ID must be a short plain name like 'kitchen' (letters, digits, - or _), got {ROOM_ID!r}")
 ROOM_VOLUME_M3 = 30.0          # a typical 4 m x 3 m x 2.5 m room
 PREFERRED_TEMP_C = 24.0
 
@@ -64,23 +71,28 @@ VOICE_LIKELY_RATIO = 0.05
 EWMA_ALPHA = 0.02              # how fast the "normal" baseline adapts (~4 min memory)
 
 # --- MQTT topics (same list as node-red/lib/topics.js) ---
-_BASE = f"vayumitra/{ROOM_ID}"
-TOPICS = {
-    "telemetry": f"{_BASE}/telemetry",
-    "gas": f"{_BASE}/gas",
-    "features": f"{_BASE}/features",
-    "safety": f"{_BASE}/safety",
-    "actuators": f"{_BASE}/actuators",
-    "events": f"{_BASE}/events",
-    "ai_decision": f"{_BASE}/ai/decision",
-    "ai_audit": f"{_BASE}/ai/audit",
-    "cmd_fan": f"{_BASE}/cmd/fan",
-    "camera_request": f"{_BASE}/camera/request",
-    "camera_snapshot": f"{_BASE}/camera/snapshot",
-    "ask": f"{_BASE}/ask",
-    "scenario": f"{_BASE}/scenario",
-    "ledger": f"{_BASE}/ledger",
-}
+def topics_for(room):
+    base = f"vayumitra/{room}"
+    return {
+        "telemetry": f"{base}/telemetry",
+        "gas": f"{base}/gas",
+        "features": f"{base}/features",
+        "safety": f"{base}/safety",
+        "actuators": f"{base}/actuators",
+        "events": f"{base}/events",
+        "ai_decision": f"{base}/ai/decision",
+        "ai_audit": f"{base}/ai/audit",
+        "cmd_fan": f"{base}/cmd/fan",
+        "camera_request": f"{base}/camera/request",
+        "camera_snapshot": f"{base}/camera/snapshot",
+        "ask": f"{base}/ask",
+        "scenario": f"{base}/scenario",
+        "ledger": f"{base}/ledger",
+    }
+
+
+TOPICS = topics_for(ROOM_ID)
+BUILDING_EVENTS_TOPIC = "vayumitra/building/events"
 # State topics are RETAINED on the broker: a page opened at any moment immediately gets the
 # current alarm state, scenario and fan state (instead of waiting for the next change).
 RETAINED_TOPICS = {TOPICS["safety"], TOPICS["scenario"], TOPICS["actuators"]}

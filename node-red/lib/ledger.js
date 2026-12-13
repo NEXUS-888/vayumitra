@@ -12,6 +12,9 @@ const { ppmPerPerson } = require('./forecast');
 const TOLERANCE_MIN_PPM = 50;     // sensor accuracy + noise
 const TOLERANCE_FRACTION = 0.15;  // or 15% of the change we promised
 
+const { per } = require('./rooms');
+const { DEFAULT_ROOM } = require('./topics');
+
 function createLedger() {
   let open = [];
   let history = [];
@@ -103,10 +106,8 @@ function createLedger() {
   return { add, onFeatures, summary, reset, last, open: () => open.slice(), history: () => history.slice() };
 }
 
-function ledgerFor(flow) {
-  let l = flow.get('ledger');
-  if (!l) { l = createLedger(); flow.set('ledger', l); }
-  return l;
+function ledgerFor(flow, room = DEFAULT_ROOM) {
+  return per(flow, room, 'ledger', createLedger);
 }
 
 module.exports = { createLedger, ledgerFor };

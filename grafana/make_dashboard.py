@@ -1,4 +1,7 @@
-"""Builds grafana/provisioning/dashboards/vayumitra.json (the 'VayuMitra Room 1' dashboard).
+"""Builds grafana/provisioning/dashboards/vayumitra.json (the 'VayuMitra' dashboard).
+
+One dashboard for every room: the "Room" drop-down at the top picks the room, and
+building-wide alerts (e.g. a gas leak in another room) show as bands on every room's charts.
 
 Editing a 1,000-line dashboard JSON by hand is error-prone, so we generate it.
 Run from the repo root:  python grafana/make_dashboard.py
@@ -10,13 +13,17 @@ from pathlib import Path
 
 DS = {"type": "influxdb", "uid": "influxdb"}
 OUT = Path(__file__).parent / "provisioning" / "dashboards" / "vayumitra.json"
+BUCKET = 'from(bucket: "vayumitra")\n'
+# Keep only the room picked in the drop-down (Telegraf tags every row with its room)
+ROOM = '  |> filter(fn: (r) => r.room == "${room}")\n'
 
 
 def flux(measurement, field, fn="mean", to_int=False):
     """A Flux query for one field, averaged per pixel-width window."""
-    q = (f'from(bucket: "room1")\n'
-         f'  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n'
-         f'  |> filter(fn: (r) => r._measurement == "{measurement}" and r._field == "{field}")\n')
+    q = (BUCKET
+         + '  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n'
+         + ROOM
+         + f'  |> filter(fn: (r) => r._measurement == "{measurement}" and r._field == "{field}")\n')
     if to_int:
         q += '  |> toInt()\n'
     q += (f'  |> aggregateWindow(every: v.windowPeriod, fn: {fn}, createEmpty: false)\n'
@@ -25,19 +32,21 @@ def flux(measurement, field, fn="mean", to_int=False):
 
 
 def last_value(measurement, field, to_int=False, text=False):
-    q = (f'from(bucket: "room1")\n'
-         f'  |> range(start: -1h)\n'
-         f'  |> filter(fn: (r) => r._measurement == "{measurement}" and r._field == "{field}")\n'
-         f'  |> last()\n')
+    q = (BUCKET
+         + '  |> range(start: -1h)\n'
+         + ROOM
+         + f'  |> filter(fn: (r) => r._measurement == "{measurement}" and r._field == "{field}")\n'
+         + '  |> last()\n')
     if to_int:
         q += '  |> toInt()\n'
     return q + ('  |> keep(columns: ["_value"])' if text else '  |> keep(columns: ["_time", "_value"])')
 
 
 # Event messages (one row per message: started / updated / ended)
-EVENTS_BASE = ('from(bucket: "room1")\n'
-               '  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n'
+EVENTS_BASE = (BUCKET
+               + '  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n'
                '  |> filter(fn: (r) => r._measurement == "events")\n'
+               '  |> filter(fn: (r) => r.room == "${room}" or r.room == "building")\n'
                '  |> filter(fn: (r) => r._field == "id" or r._field == "state" or r._field == "label" '
                'or r._field == "summary" or r._field == "severity" or r._field == "confidence")\n'
                '  |> pivot(rowKey: ["_time"], columnKey: ["_field"], valueColumn: "_value")\n'
@@ -107,6 +116,17 @@ STAT_OPTS = {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values":
 LEGEND = {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}}
 ON_OFF = [{"type": "value", "options": {"0": {"text": "off", "color": "text"},
                                         "1": {"text": "ON", "color": "orange"}}}]
+
+
+# The "Room" drop-down: every room that has sent data (the building itself is not a room).
+ROOM_VARIABLE = {
+    "name": "room", "label": "Room", "type": "query", "datasource": DS, "refresh": 2,
+    "query": ('import "influxdata/influxdb/schema"\n'
+              'schema.tagValues(bucket: "vayumitra", tag: "room", start: -30d)\n'
+              '  |> filter(fn: (r) => r._value != "building")'),
+    "definition": "room tag values", "current": {"text": "room1", "value": "room1"},
+    "includeAll": False, "multi": False, "sort": 1,
+}
 
 
 def build():
@@ -207,8 +227,8 @@ def build():
 
     # ---- Row 6: AI checks + Promise Ledger ----
     def stat_query(measurement, field, tail):
-        return (f'from(bucket: "room1")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n'
-                f'  |> filter(fn: (r) => r._measurement == "{measurement}" and r._field == "{field}")\n' + tail)
+        return (BUCKET + '  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n' + ROOM
+                + f'  |> filter(fn: (r) => r._measurement == "{measurement}" and r._field == "{field}")\n' + tail)
     ai_tiles = [
         ("AI decisions", stat_query("ai_audit", "latency_ms", "  |> count()"), None, [("blue", None)]),
         ("Passed all 3 checks", stat_query("ai_audit", "final_checks_pass",
@@ -225,9 +245,9 @@ def build():
                             description="AI answers must pass schema, grounding and policy checks. Promises: physics forecast vs reality, 10 min later."))
 
     return {
-        "uid": "vayumitra-room1",
-        "title": "VayuMitra Room 1",
-        "description": "Live simulated room: telemetry, features, safety state. Data: MQTT -> Telegraf -> InfluxDB.",
+        "uid": "vayumitra",
+        "title": "VayuMitra",
+        "description": "Live simulated rooms: pick the room at the top. Telemetry, features, safety state, AI checks. Data: MQTT -> Telegraf -> InfluxDB.",
         "tags": ["vayumitra"],
         "timezone": "browser",
         "schemaVersion": 39,
@@ -239,7 +259,7 @@ def build():
         "timepicker": {"refresh_intervals": ["5s", "10s", "30s", "1m"]},
         "annotations": {"list": [event_bands("Hazards", "red", hazards=True),
                                  event_bands("Events", "orange", hazards=False)]},
-        "templating": {"list": []},
+        "templating": {"list": [ROOM_VARIABLE]},
         "panels": panels,
     }
 

@@ -48,8 +48,8 @@
     "id": "in_features",
     "type": "mqtt in",
     "z": "tab_pipeline",
-    "name": "features",
-    "topic": "vayumitra/room1/features",
+    "name": "features (every room)",
+    "topic": "vayumitra/+/features",
     "qos": "0",
     "datatype": "json",
     "broker": "broker",
@@ -71,8 +71,8 @@
     "id": "in_safety",
     "type": "mqtt in",
     "z": "tab_pipeline",
-    "name": "gas alarm (edge)",
-    "topic": "vayumitra/room1/safety",
+    "name": "gas alarm (edge) (every room)",
+    "topic": "vayumitra/+/safety",
     "qos": "0",
     "datatype": "json",
     "broker": "broker",
@@ -93,8 +93,8 @@
     "id": "in_camera",
     "type": "mqtt in",
     "z": "tab_pipeline",
-    "name": "camera snapshot",
-    "topic": "vayumitra/room1/camera/snapshot",
+    "name": "camera snapshot (every room)",
+    "topic": "vayumitra/+/camera/snapshot",
     "qos": "0",
     "datatype": "json",
     "broker": "broker",
@@ -116,7 +116,7 @@
     "type": "function",
     "z": "tab_pipeline",
     "name": "Correlate (rules.js)",
-    "func": "// All logic lives in lib/correlate.js; this node only passes messages in and out.\nreturn [global.get('vm').correlate.engineFor(flow).onMessage(msg.topic, msg.payload)];",
+    "func": "// The room comes from the topic (vayumitra/<room>/features); logic: lib/correlate.js via lib/flowglue.js\nreturn [global.get('vm').flow.correlate(msg, flow)];",
     "outputs": 1,
     "timeout": 0,
     "noerr": 0,
@@ -129,7 +129,8 @@
       [
         "out_events",
         "fn_events_status",
-        "fn_trigger"
+        "fn_trigger",
+        "fn_building"
       ]
     ]
   },
@@ -156,7 +157,7 @@
     "type": "function",
     "z": "tab_pipeline",
     "name": "Show active events",
-    "func": "const active = global.get('vm').correlate.engineFor(flow).active();\nnode.status(active.length\n  ? { fill: 'yellow', shape: 'dot', text: active.map((e) => e.type).join(', ') }\n  : { fill: 'green', shape: 'ring', text: 'no active events' });\nreturn null;",
+    "func": "const text = global.get('vm').flow.activeText(flow);\nnode.status(text ? { fill: 'yellow', shape: 'dot', text } : { fill: 'green', shape: 'ring', text: 'no active events' });\nreturn null;",
     "outputs": 1,
     "timeout": 0,
     "noerr": 0,
@@ -174,7 +175,7 @@
     "type": "function",
     "z": "tab_pipeline",
     "name": "Show live CO2",
-    "func": "const f = msg.payload;\nnode.status({ fill: 'green', shape: 'dot', text: `CO2 ${f.co2_avg1} ppm, ~${f.occ_co2} people (${f.scenario})` });\nreturn null;",
+    "func": "const f = msg.payload;\nnode.status({ fill: 'green', shape: 'dot', text: `${msg.topic.split('/')[1]}: CO2 ${f.co2_avg1} ppm, ~${f.occ_co2} people (${f.scenario})` });\nreturn null;",
     "outputs": 1,
     "timeout": 0,
     "noerr": 0,
@@ -201,8 +202,8 @@
     "id": "in_actuators",
     "type": "mqtt in",
     "z": "tab_pipeline",
-    "name": "actuators (edge)",
-    "topic": "vayumitra/room1/actuators",
+    "name": "actuators (edge) (every room)",
+    "topic": "vayumitra/+/actuators",
     "qos": "0",
     "datatype": "json",
     "broker": "broker",
@@ -241,7 +242,7 @@
     "type": "function",
     "z": "tab_pipeline",
     "name": "Promise check + AI timer",
-    "func": "// Every 5 s: check due promises (ledger) and release grouped events to the AI\nconst out = global.get('vm').ai.onFeatures(msg.payload, flow);\nreturn [out.publish, out.batch ? { payload: out.batch } : null];",
+    "func": "// Every 5 s per room: check due promises (ledger) and release grouped events to the AI\nconst out = global.get('vm').flow.features(msg, flow);\nreturn [out.publish, out.batch ? { payload: out.batch } : null];",
     "outputs": 2,
     "timeout": 0,
     "noerr": 0,
@@ -283,8 +284,8 @@
     "id": "in_ask",
     "type": "mqtt in",
     "z": "tab_pipeline",
-    "name": "question from Copilot UI",
-    "topic": "vayumitra/room1/ask",
+    "name": "question from Copilot UI (every room)",
+    "topic": "vayumitra/+/ask",
     "qos": "0",
     "datatype": "auto-detect",
     "broker": "broker",
@@ -305,7 +306,7 @@
     "type": "function",
     "z": "tab_pipeline",
     "name": "Question -> AI",
-    "func": "const batch = global.get('vm').ai.onQuestion(msg.payload, flow);\nreturn batch ? { payload: batch } : null;",
+    "func": "const batch = global.get('vm').flow.question(msg, flow);\nreturn batch ? { payload: batch } : null;",
     "outputs": 1,
     "timeout": 0,
     "noerr": 0,
@@ -338,6 +339,75 @@
       [
         "out_events"
       ]
+    ]
+  },
+  {
+    "id": "note_building",
+    "type": "comment",
+    "z": "tab_pipeline",
+    "name": "3. Building: events from every room -> building alerts + shared causes (lib/building.js)",
+    "info": "A gas alarm in one room holds every fan in the building and warns every room.\nThe same problem in 2+ rooms at once is a building-wide cause (e.g. outdoor smog).",
+    "x": 420,
+    "y": 620,
+    "wires": []
+  },
+  {
+    "id": "fn_building",
+    "type": "function",
+    "z": "tab_pipeline",
+    "name": "Building correlation (building.js)",
+    "func": "// Every room event -> building events (and a retained list of what is active now)\nreturn [global.get('vm').flow.building(msg, flow)];",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 640,
+    "y": 670,
+    "wires": [
+      [
+        "out_events"
+      ]
+    ]
+  },
+  {
+    "id": "in_scenario",
+    "type": "mqtt in",
+    "z": "tab_pipeline",
+    "name": "room name + scenario (every room)",
+    "topic": "vayumitra/+/scenario",
+    "qos": "0",
+    "datatype": "json",
+    "broker": "broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 210,
+    "y": 720,
+    "wires": [
+      [
+        "fn_room_info"
+      ]
+    ]
+  },
+  {
+    "id": "fn_room_info",
+    "type": "function",
+    "z": "tab_pipeline",
+    "name": "Remember room names",
+    "func": "global.get('vm').flow.roomInfo(msg, flow);\nreturn null;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 640,
+    "y": 720,
+    "wires": [
+      []
     ]
   }
 ]

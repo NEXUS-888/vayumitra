@@ -1,12 +1,25 @@
 # VayuMitra: one command starts everything.   docker compose up -d
 #
-#   edge (Python simulator) --MQTT--> mosquitto <--> node-red (correlation + AI + Copilot UI)
-#                                         |
-#                                     telegraf --> influxdb --> grafana
+#   3 edge devices (one per room) --MQTT--> mosquitto <--> node-red (correlation + AI + building + UI)
+#                                               |
+#                                           telegraf --> influxdb --> grafana
 #
 # All ports are bound to 127.0.0.1: only this computer can reach them.
+# Adding a room = adding one more edge service with its own ROOM_ID. Nothing else changes.
 
 name: vayumitra
+
+# One edge device (simulated Raspberry Pi). Each room below reuses this with its own id and name.
+x-edge: &edge
+  build:
+    context: .
+    dockerfile: edge/Dockerfile
+  image: vayumitra-edge:local
+  restart: unless-stopped
+  depends_on: [mosquitto]
+  volumes:
+    - ./shared:/app/shared
+    - ./assets:/app/assets:ro
 
 services:
   mosquitto:
@@ -28,7 +41,7 @@ services:
       DOCKER_INFLUXDB_INIT_USERNAME: admin
       DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUX_ADMIN_PASSWORD:-vayumitra-demo-pass}
       DOCKER_INFLUXDB_INIT_ORG: vayumitra
-      DOCKER_INFLUXDB_INIT_BUCKET: room1
+      DOCKER_INFLUXDB_INIT_BUCKET: vayumitra
       DOCKER_INFLUXDB_INIT_RETENTION: 30d
       DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUX_TOKEN:-vayumitra-local-demo-token}
     volumes:
@@ -85,19 +98,31 @@ services:
       - ./shared:/data/shared
       - ./recorded:/data/recorded
 
+  # The demo building: 3 rooms play their stories in sync (buildings/demo.yaml).
+  # SCENARIO=<name> in .env plays one scenario in the classroom instead (single-room mode).
   edge:
-    build:
-      context: .
-      dockerfile: edge/Dockerfile
-    restart: unless-stopped
-    depends_on: [mosquitto]
-    environment:
+    <<: *edge
+    environment: &edge-env
       MQTT_HOST: mosquitto
+      ROOM_ID: room1
+      ROOM_NAME: Classroom
+      BUILDING: ${BUILDING-demo}      # empty = single room, plays SCENARIO
       SCENARIO: ${SCENARIO:-tour}
       SPEED: ${SPEED:-20}
-    volumes:
-      - ./shared:/app/shared
-      - ./assets:/app/assets:ro
+
+  edge-kitchen:
+    <<: *edge
+    environment:
+      <<: *edge-env
+      ROOM_ID: room2
+      ROOM_NAME: Kitchen
+
+  edge-office:
+    <<: *edge
+    environment:
+      <<: *edge-env
+      ROOM_ID: room3
+      ROOM_NAME: Office
 
 volumes:
   influxdb-data:

@@ -1,6 +1,9 @@
 // What Node-RED knows about the room besides events: latest features, a one-hour buffer for
 // min/avg/max, fan and lock state, last camera snapshot, last fan command time.
 // Times are simulation seconds (from each message's ts). Resets when the scenario changes.
+const { per } = require('./rooms');
+const { DEFAULT_ROOM } = require('./topics');
+
 function createRoomState() {
   let s = fresh();
 
@@ -50,10 +53,8 @@ function createRoomState() {
   return { onFeatures, onActuators, onSafety, onSnapshot, noteFanCmd, room, get: () => s };
 }
 
-function stateFor(flow) {
-  let r = flow.get('roomState');
-  if (!r) { r = createRoomState(); flow.set('roomState', r); }
-  return r;
+function stateFor(flow, room = DEFAULT_ROOM) {
+  return per(flow, room, 'roomState', createRoomState);
 }
 
 module.exports = { createRoomState, stateFor };

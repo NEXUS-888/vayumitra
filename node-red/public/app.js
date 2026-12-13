@@ -1,7 +1,11 @@
-// VayuMitra Copilot UI. Subscribes to the private MQTT broker over WebSockets and renders
-// live readings, the checked AI answer (with traceable numbers), the Promise Ledger and events.
+// VayuMitra Copilot UI, one room: room.html?room=room2. Subscribes to the private MQTT broker
+// over WebSockets and renders live readings, the checked AI answer (with traceable numbers), the
+// Promise Ledger and events. Tabs show every room's status; alerts from other rooms appear on top.
 // Plain JavaScript, no build step.
-const ROOM = 'vayumitra/room1';
+const ROOM_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$/;          // same rule as node-red/lib/topics.js
+const asked = new URLSearchParams(location.search).get('room') || '';
+const ROOM_ID = ROOM_RE.test(asked) && asked !== 'building' ? asked : 'room1';
+const ROOM = `vayumitra/${ROOM_ID}`;
 const HOST = location.hostname || 'localhost';
 const BROKER = `ws://${HOST}:9001`;
 const $ = (id) => document.getElementById(id);
@@ -225,7 +229,9 @@ const client = mqtt.connect(BROKER, { clientId: `copilot-${Math.random().toStrin
 client.on('connect', () => {
   $('conn').textContent = 'live';
   $('conn').className = 'chip ok';
-  client.subscribe(`${ROOM}/#`);
+  // everything about this room, plus just enough about the others for the tabs and alerts
+  client.subscribe([`${ROOM}/#`, 'vayumitra/+/scenario', 'vayumitra/+/ai/decision', 'vayumitra/+/safety',
+    'vayumitra/building/active']);
 });
 client.on('close', () => { $('conn').textContent = 'offline'; $('conn').className = 'chip bad'; });
 
@@ -237,7 +243,7 @@ const handlers = {
       if (state.lastDecision && state.lastDecision.scenario === m.name) renderDecision(state.lastDecision);
       if (state.alarm) showHazard();
     }
-    $('scenario').textContent = `Scenario: ${m.name.replace(/_/g, ' ')} · ${m.label} (simulated)`;
+    $('scenario').textContent = `${roomName()} · scenario: ${m.name.replace(/_/g, ' ')} · ${m.label} (simulated)`;
   },
   telemetry: (m) => { state.tel = m; renderTiles(); },
   features: (m) => {
@@ -247,7 +253,7 @@ const handlers = {
     state.run = m.run_id || state.run;
     if (m.scenario && m.scenario !== state.scenario) {          // page opened mid-scenario
       resetForScenario(m.scenario, 'Listening to the room');
-      $('scenario').textContent = `Scenario: ${m.scenario.replace(/_/g, ' ')} (simulated)`;
+      $('scenario').textContent = `${roomName()} · scenario: ${m.scenario.replace(/_/g, ' ')} (simulated)`;
     }
     state.feat = m; state.simNowS = Date.parse(m.ts) / 1000; renderTiles(); renderLedger(); renderAudit();
   },
@@ -282,17 +288,67 @@ const handlers = {
     if (m.quota) $('budget').textContent = `AI budget today: ${m.quota.rpd_used} / ${m.quota.rpd_limit}`;
   },
   ledger: (m) => { state.promises.set(m.id, m); renderLedger(m.summary); },
+  // retained list of active events: fills the timeline when the page opens mid-story
+  active: (m) => {
+    if (state.events.length || !Array.isArray(m.active) || (m.scenario && state.scenario && m.scenario !== state.scenario)) return;
+    state.events = m.active.map((e) => ({ ...e, state: 'started', ts: m.ts }));
+    renderTimeline();
+  },
   'camera/snapshot': (m) => {
     $('snap').innerHTML = `<img src="/snapshots/${encodeURIComponent(m.file)}" alt="Latest photo, faces blurred on the device">`;
     $('snap-text').textContent = `Faces blurred on the device: ${m.faces_blurred}. Only this blurred copy exists; no video stream.`;
   },
 };
 client.on('message', (topic, buf) => {
-  const kind = topic.slice(ROOM.length + 1);
-  const h = handlers[kind];
-  if (!h) return;
-  try { h(JSON.parse(buf.toString())); } catch (err) { /* ignore malformed messages */ }
+  const [, room, ...rest] = topic.split('/');
+  const kind = rest.join('/');
+  let m;
+  try { m = JSON.parse(buf.toString()); } catch (err) { return; }   // ignore malformed messages
+  if (!m || typeof m !== 'object') return;
+  if (room === 'building') { if (kind === 'active') renderBuilding(m.active); return; }
+  noteRoom(room, kind, m);
+  if (room !== ROOM_ID || !handlers[kind]) return;
+  try { handlers[kind](m); } catch (err) { /* a bad message must not break the page */ }
 });
+
+// ---------------- rooms (tabs) and building alerts ----------------
+const rooms = new Map();          // room id -> { name, scenario, status, alarm }
+const roomName = () => (rooms.get(ROOM_ID) || {}).name || ROOM_ID;
+function noteRoom(id, kind, m) {
+  if (!ROOM_RE.test(id)) return;
+  const r = rooms.get(id) || { name: id, scenario: null, status: 'WAITING', alarm: false };
+  rooms.set(id, r);
+  if (kind === 'scenario') {
+    if (m.room_name) r.name = String(m.room_name);
+    if (m.name !== r.scenario) { r.scenario = m.name; r.status = 'WAITING'; }
+  } else if (kind === 'ai/decision' && m.decision && (!m.scenario || m.scenario === r.scenario)) {
+    r.status = m.decision.room_status;
+  } else if (kind === 'safety') {
+    r.alarm = Boolean(m.alarm);
+  } else return;
+  if (id === ROOM_ID) document.title = `VayuMitra · ${r.name}`;
+  renderTabs();
+}
+function renderTabs() {
+  const tabs = [...rooms.entries()].sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }));
+  $('rooms').innerHTML = '<a class="room-tab home" href="./">Building</a>' + tabs.map(([id, r]) => {
+    const status = r.alarm ? 'HAZARD' : r.status;
+    return `<a class="room-tab" href="room.html?room=${encodeURIComponent(id)}" data-status="${esc(status)}"`
+      + `${id === ROOM_ID ? ' aria-current="page"' : ''}><span class="dot"></span>${esc(r.name)}</a>`;
+  }).join('');
+}
+// Alerts that come from OTHER rooms (a gas leak next door) or from several rooms at once (smog)
+function renderBuilding(active) {
+  const list = (Array.isArray(active) ? active : [])
+    .filter((b) => !(b.type === 'building_gas_alert' && b.rooms.length === 1 && b.rooms[0] === ROOM_ID));
+  $('bldg').hidden = !list.length;
+  $('bldg').innerHTML = list.map((b) => {
+    const here = b.rooms.includes(ROOM_ID) && b.type !== 'building_gas_alert'
+      ? `<span class="here">This room is one of ${b.rooms.length}.</span> ` : '';
+    return `<div class="bldg-item ${esc(b.severity)}"><p class="bldg-title">Building · ${esc(b.label)}</p>`
+      + `<p>${here}${esc(b.summary)} <b>${esc(b.advice)}</b></p></div>`;
+  }).join('');
+}
 
 // ---------------- ask ----------------
 function ask(q) {
@@ -305,7 +361,7 @@ function ask(q) {
 $('ask-form').addEventListener('submit', (e) => { e.preventDefault(); ask($('ask-input').value); $('ask-input').value = ''; });
 $('ask-chips').addEventListener('click', (e) => { if (e.target.tagName === 'BUTTON') ask(e.target.textContent); });
 
-$('grafana-link').href = `http://${HOST}:3000/d/vayumitra-room1`;
+$('grafana-link').href = `http://${HOST}:3000/d/vayumitra?var-room=${encodeURIComponent(ROOM_ID)}`;
 renderTiles();
 
 // ---------------- installable app (PWA) ----------------

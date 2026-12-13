@@ -118,3 +118,15 @@ test('fallback: a gas hazard always wins, whatever triggered the call', () => {
   const d = fallbackDecision({ batch: { kind: 'event', changes: [{ type: 'weak_fan', state: 'started' }] }, events });
   assert.equal(d.room_status, 'HAZARD');
 });
+
+test('policy: building gas alert refuses fan commands but not advice, with a clear reason', () => {
+  const { checkPolicy } = require('../../node-red/lib/policy');
+  const decision = { room_status: 'STUFFY', actions: [{ type: 'fan_on', duration_min: 10, reason: 'x' },
+    { type: 'advise_open_window', reason: 'y' }] };
+  const ev = { type: 'poor_ventilation', advice: { actions: ['fan_on', 'advise_open_window'], forbid: [] } };
+  const res = checkPolicy(decision, { fanLocked: false, fanOn: false, hazardActive: false, buildingHold: true,
+    activeEvents: [ev], lastFanCmdS: null, nowS: 0 });
+  assert.equal(res.ok, false);
+  assert.deepEqual(res.approved.map((a) => a.type), ['advise_open_window']);
+  assert.match(res.errors.join(' '), /another room/);
+});

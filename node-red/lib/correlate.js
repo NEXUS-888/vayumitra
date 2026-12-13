@@ -2,9 +2,10 @@
 // event lifecycle messages: started / updated / ended (BUILD_PLAN 4.5).
 //
 // Times are SIMULATION time (from each message's `ts`), so a sped-up demo behaves exactly
-// like real time. One engine per room; in Node-RED it lives in flow context (engineFor).
+// like real time. One engine per room; in Node-RED it lives in that room's slot (engineFor).
 const { RULES } = require('./rules');
 const topics = require('./topics');
+const { per } = require('./rooms');
 
 const FAULT_MEMORY_S = 120;      // a sensor counts as faulty for 2 min after its last fault
 const DEFAULT_PERSIST_S = 120;
@@ -15,7 +16,8 @@ function confidenceLevel(score) {
   return 'low';
 }
 
-function createEngine() {
+function createEngine(room = topics.DEFAULT_ROOM) {
+  const T = topics.forRoom(room);
   let st = fresh();
 
   function fresh() {
@@ -66,14 +68,14 @@ function createEngine() {
 
   function message(rule, s, state, f, extra = {}) {
     return {
-      topic: topics.events,
+      topic: T.events,
       payload: {
         id: s.event.id,
         type: rule.id,
         label: rule.label,
         state,
         ts: new Date(st.nowS * 1000).toISOString(),
-        room: topics.ROOM,
+        room,
         scenario: st.scenario,
         severity: s.event.severity,
         confidence: s.event.confidence,
@@ -203,10 +205,12 @@ function createEngine() {
     return st.last ? evaluate(st.last) : [];
   }
 
+  // Routed by the last part of the topic, so the same code serves every room.
   function onMessage(topic, payload) {
-    if (topic === topics.features) return onFeatures(payload);
-    if (topic === topics.safety) return onSafety(payload);
-    if (topic === topics.cameraSnapshot) return onCamera(payload);
+    const kind = topics.kindOf(topic);
+    if (kind === 'features') return onFeatures(payload);
+    if (kind === 'safety') return onSafety(payload);
+    if (kind === 'camera/snapshot') return onCamera(payload);
     return [];
   }
 
@@ -224,14 +228,9 @@ function safe(fn, f, ctx) {
   try { return Boolean(fn(f, ctx)); } catch (err) { return false; }
 }
 
-// Node-RED: one engine per flow, kept in flow context.
-function engineFor(flow) {
-  let eng = flow.get('correlator');
-  if (!eng) {
-    eng = createEngine();
-    flow.set('correlator', eng);
-  }
-  return eng;
+// Node-RED: one engine per room, kept in flow context.
+function engineFor(flow, room = topics.DEFAULT_ROOM) {
+  return per(flow, room, 'correlator', () => createEngine(room));
 }
 
 module.exports = { createEngine, engineFor };

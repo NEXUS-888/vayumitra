@@ -1,7 +1,7 @@
 {
-  "uid": "vayumitra-room1",
-  "title": "VayuMitra Room 1",
-  "description": "Live simulated room: telemetry, features, safety state. Data: MQTT -> Telegraf -> InfluxDB.",
+  "uid": "vayumitra",
+  "title": "VayuMitra",
+  "description": "Live simulated rooms: pick the room at the top. Telemetry, features, safety state, AI checks. Data: MQTT -> Telegraf -> InfluxDB.",
   "tags": [
     "vayumitra"
   ],
@@ -35,7 +35,7 @@
         "iconColor": "red",
         "target": {
           "refId": "Anno",
-          "query": "import \"join\"\nbase = from(bucket: \"room1\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"events\")\n  |> filter(fn: (r) => r._field == \"id\" or r._field == \"state\" or r._field == \"label\" or r._field == \"summary\" or r._field == \"severity\" or r._field == \"confidence\")\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> group()\n  |> filter(fn: (r) => r.severity == \"critical\")\nstarts = base |> filter(fn: (r) => r.state == \"started\") |> keep(columns: [\"_time\", \"id\", \"label\", \"summary\"])\nends = base |> filter(fn: (r) => r.state == \"ended\") |> map(fn: (r) => ({id: r.id, timeEnd: r._time}))\njoin.left(left: starts, right: ends, on: (l, r) => l.id == r.id,\n  as: (l, r) => ({_time: l._time, timeEnd: if exists r.timeEnd then r.timeEnd else now(),\n                  text: l.label + \": \" + l.summary, tags: l.label}))"
+          "query": "import \"join\"\nbase = from(bucket: \"vayumitra\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"events\")\n  |> filter(fn: (r) => r.room == \"${room}\" or r.room == \"building\")\n  |> filter(fn: (r) => r._field == \"id\" or r._field == \"state\" or r._field == \"label\" or r._field == \"summary\" or r._field == \"severity\" or r._field == \"confidence\")\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> group()\n  |> filter(fn: (r) => r.severity == \"critical\")\nstarts = base |> filter(fn: (r) => r.state == \"started\") |> keep(columns: [\"_time\", \"id\", \"label\", \"summary\"])\nends = base |> filter(fn: (r) => r.state == \"ended\") |> map(fn: (r) => ({id: r.id, timeEnd: r._time}))\njoin.left(left: starts, right: ends, on: (l, r) => l.id == r.id,\n  as: (l, r) => ({_time: l._time, timeEnd: if exists r.timeEnd then r.timeEnd else now(),\n                  text: l.label + \": \" + l.summary, tags: l.label}))"
         },
         "mappings": {
           "time": {
@@ -66,7 +66,7 @@
         "iconColor": "orange",
         "target": {
           "refId": "Anno",
-          "query": "import \"join\"\nbase = from(bucket: \"room1\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"events\")\n  |> filter(fn: (r) => r._field == \"id\" or r._field == \"state\" or r._field == \"label\" or r._field == \"summary\" or r._field == \"severity\" or r._field == \"confidence\")\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> group()\n  |> filter(fn: (r) => r.severity != \"critical\")\nstarts = base |> filter(fn: (r) => r.state == \"started\") |> keep(columns: [\"_time\", \"id\", \"label\", \"summary\"])\nends = base |> filter(fn: (r) => r.state == \"ended\") |> map(fn: (r) => ({id: r.id, timeEnd: r._time}))\njoin.left(left: starts, right: ends, on: (l, r) => l.id == r.id,\n  as: (l, r) => ({_time: l._time, timeEnd: if exists r.timeEnd then r.timeEnd else now(),\n                  text: l.label + \": \" + l.summary, tags: l.label}))"
+          "query": "import \"join\"\nbase = from(bucket: \"vayumitra\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"events\")\n  |> filter(fn: (r) => r.room == \"${room}\" or r.room == \"building\")\n  |> filter(fn: (r) => r._field == \"id\" or r._field == \"state\" or r._field == \"label\" or r._field == \"summary\" or r._field == \"severity\" or r._field == \"confidence\")\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> group()\n  |> filter(fn: (r) => r.severity != \"critical\")\nstarts = base |> filter(fn: (r) => r.state == \"started\") |> keep(columns: [\"_time\", \"id\", \"label\", \"summary\"])\nends = base |> filter(fn: (r) => r.state == \"ended\") |> map(fn: (r) => ({id: r.id, timeEnd: r._time}))\njoin.left(left: starts, right: ends, on: (l, r) => l.id == r.id,\n  as: (l, r) => ({_time: l._time, timeEnd: if exists r.timeEnd then r.timeEnd else now(),\n                  text: l.label + \": \" + l.summary, tags: l.label}))"
         },
         "mappings": {
           "time": {
@@ -90,7 +90,27 @@
     ]
   },
   "templating": {
-    "list": []
+    "list": [
+      {
+        "name": "room",
+        "label": "Room",
+        "type": "query",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "influxdb"
+        },
+        "refresh": 2,
+        "query": "import \"influxdata/influxdb/schema\"\nschema.tagValues(bucket: \"vayumitra\", tag: \"room\", start: -30d)\n  |> filter(fn: (r) => r._value != \"building\")",
+        "definition": "room tag values",
+        "current": {
+          "text": "room1",
+          "value": "room1"
+        },
+        "includeAll": false,
+        "multi": false,
+        "sort": 1
+      }
+    ]
   },
   "panels": [
     {
@@ -115,7 +135,7 @@
             "type": "influxdb",
             "uid": "influxdb"
           },
-          "query": "from(bucket: \"room1\")\n  |> range(start: -1h)\n  |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"co2_ppm\")\n  |> last()\n  |> keep(columns: [\"_time\", \"_value\"])"
+          "query": "from(bucket: \"vayumitra\")\n  |> range(start: -1h)\n  |> filter(fn: (r) => r.room == \"${room}\")\n  |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"co2_ppm\")\n  |> last()\n  |> keep(columns: [\"_time\", \"_value\"])"
         }
       ],
       "fieldConfig": {
@@ -178,7 +198,7 @@
             "type": "influxdb",
             "uid": "influxdb"
           },
-          "query": "from(bucket: \"room1\")\n  |> range(start: -1h)\n  |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"temp_c\")\n  |> last()\n  |> keep(columns: [\"_time\", \"_value\"])"
+          "query": "from(bucket: \"vayumitra\")\n  |> range(start: -1h)\n  |> filter(fn: (r) => r.room == \"${room}\")\n  |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"temp_c\")\n  |> last()\n  |> keep(columns: [\"_time\", \"_value\"])"
         }
       ],
       "fieldConfig": {
@@ -241,7 +261,7 @@
             "type": "influxdb",
             "uid": "influxdb"
           },
-          "query": "from(bucket: \"room1\")\n  |> range(start: -1h)\n  |> filter(fn: (r) => r._measurement == \"features\" and r._field == \"heat_index_c\")\n  |> last()\n  |> keep(columns: [\"_time\", \"_value\"])"
+          "query": "from(bucket: \"vayumitra\")\n  |> range(start: -1h)\n  |> filter(fn: (r) => r.room == \"${room}\")\n  |> filter(fn: (r) => r._measurement == \"features\" and r._field == \"heat_index_c\")\n  |> last()\n  |> keep(columns: [\"_time\", \"_value\"])"
         }
       ],
       "fieldConfig": {
@@ -304,7 +324,7 @@
             "type": "influxdb",
             "uid": "influxdb"
           },
-          "query": "from(bucket: \"room1\")\n  |> range(start: -1h)\n  |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"rh_pct\")\n  |> last()\n  |> keep(columns: [\"_time\", \"_value\"])"
+          "query": "from(bucket: \"vayumitra\")\n  |> range(start: -1h)\n  |> filter(fn: (r) => r.room == \"${room}\")\n  |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"rh_pct\")\n  |> last()\n  |> keep(columns: [\"_time\", \"_value\"])"
         }
       ],
       "fieldConfig": {
@@ -367,7 +387,7 @@
             "type": "influxdb",
             "uid": "influxdb"
           },
-          "query": "from(bucket: \"room1\")\n  |> range(start: -1h)\n  |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"pm25\")\n  |> last()\n  |> keep(columns: [\"_time\", \"_value\"])"
+          "query": "from(bucket: \"vayumitra\")\n  |> range(start: -1h)\n  |> filter(fn: (r) => r.room == \"${room}\")\n  |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"pm25\")\n  |> last()\n  |> keep(columns: [\"_time\", \"_value\"])"
         }
       ],
       "fieldConfig": {
@@ -430,7 +450,7 @@
             "type": "influxdb",
             "uid": "influxdb"
           },
-          "query": "from(bucket: \"room1\")\n  |> range(start: -1h)\n  |> filter(fn: (r) => r._measurement == \"gas\" and r._field == \"gas_rs_r0\")\n  |> last()\n  |> keep(columns: [\"_time\", \"_value\"])"
+          "query": "from(bucket: \"vayumitra\")\n  |> range(start: -1h)\n  |> filter(fn: (r) => r.room == \"${room}\")\n  |> filter(fn: (r) => r._measurement == \"gas\" and r._field == \"gas_rs_r0\")\n  |> last()\n  |> keep(columns: [\"_time\", \"_value\"])"
         }
       ],
       "fieldConfig": {
@@ -493,7 +513,7 @@
             "type": "influxdb",
             "uid": "influxdb"
           },
-          "query": "from(bucket: \"room1\")\n  |> range(start: -1h)\n  |> filter(fn: (r) => r._measurement == \"gas\" and r._field == \"alarm\")\n  |> last()\n  |> toInt()\n  |> keep(columns: [\"_time\", \"_value\"])"
+          "query": "from(bucket: \"vayumitra\")\n  |> range(start: -1h)\n  |> filter(fn: (r) => r.room == \"${room}\")\n  |> filter(fn: (r) => r._measurement == \"gas\" and r._field == \"alarm\")\n  |> last()\n  |> toInt()\n  |> keep(columns: [\"_time\", \"_value\"])"
         }
       ],
       "fieldConfig": {
@@ -564,7 +584,7 @@
             "type": "influxdb",
             "uid": "influxdb"
           },
-          "query": "from(bucket: \"room1\")\n  |> range(start: -1h)\n  |> filter(fn: (r) => r._measurement == \"scenario\" and r._field == \"label\")\n  |> last()\n  |> keep(columns: [\"_value\"])"
+          "query": "from(bucket: \"vayumitra\")\n  |> range(start: -1h)\n  |> filter(fn: (r) => r.room == \"${room}\")\n  |> filter(fn: (r) => r._measurement == \"scenario\" and r._field == \"label\")\n  |> last()\n  |> keep(columns: [\"_value\"])"
         }
       ],
       "fieldConfig": {
@@ -612,7 +632,7 @@
             "type": "influxdb",
             "uid": "influxdb"
           },
-          "query": "from(bucket: \"room1\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"co2_ppm\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\"])"
+          "query": "from(bucket: \"vayumitra\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r.room == \"${room}\")\n  |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"co2_ppm\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\"])"
         },
         {
           "refId": "B",
@@ -620,7 +640,7 @@
             "type": "influxdb",
             "uid": "influxdb"
           },
-          "query": "from(bucket: \"room1\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"features\" and r._field == \"occ_co2\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\"])"
+          "query": "from(bucket: \"vayumitra\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r.room == \"${room}\")\n  |> filter(fn: (r) => r._measurement == \"features\" and r._field == \"occ_co2\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\"])"
         }
       ],
       "fieldConfig": {
@@ -736,7 +756,7 @@
             "type": "influxdb",
             "uid": "influxdb"
           },
-          "query": "from(bucket: \"room1\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"temp_c\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\"])"
+          "query": "from(bucket: \"vayumitra\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r.room == \"${room}\")\n  |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"temp_c\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\"])"
         },
         {
           "refId": "B",
@@ -744,7 +764,7 @@
             "type": "influxdb",
             "uid": "influxdb"
           },
-          "query": "from(bucket: \"room1\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"features\" and r._field == \"heat_index_c\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\"])"
+          "query": "from(bucket: \"vayumitra\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r.room == \"${room}\")\n  |> filter(fn: (r) => r._measurement == \"features\" and r._field == \"heat_index_c\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\"])"
         },
         {
           "refId": "C",
@@ -752,7 +772,7 @@
             "type": "influxdb",
             "uid": "influxdb"
           },
-          "query": "from(bucket: \"room1\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"features\" and r._field == \"dew_point_c\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\"])"
+          "query": "from(bucket: \"vayumitra\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r.room == \"${room}\")\n  |> filter(fn: (r) => r._measurement == \"features\" and r._field == \"dew_point_c\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\"])"
         }
       ],
       "fieldConfig": {
@@ -836,7 +856,7 @@
             "type": "influxdb",
             "uid": "influxdb"
           },
-          "query": "from(bucket: \"room1\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"rh_pct\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\"])"
+          "query": "from(bucket: \"vayumitra\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r.room == \"${room}\")\n  |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"rh_pct\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\"])"
         }
       ],
       "fieldConfig": {
@@ -896,7 +916,7 @@
             "type": "influxdb",
             "uid": "influxdb"
           },
-          "query": "from(bucket: \"room1\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"pm25\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\"])"
+          "query": "from(bucket: \"vayumitra\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r.room == \"${room}\")\n  |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"pm25\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\"])"
         },
         {
           "refId": "B",
@@ -904,7 +924,7 @@
             "type": "influxdb",
             "uid": "influxdb"
           },
-          "query": "from(bucket: \"room1\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"pm10\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\"])"
+          "query": "from(bucket: \"vayumitra\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r.room == \"${room}\")\n  |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"pm10\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\"])"
         }
       ],
       "fieldConfig": {
@@ -992,7 +1012,7 @@
             "type": "influxdb",
             "uid": "influxdb"
           },
-          "query": "from(bucket: \"room1\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"noise_db\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\"])"
+          "query": "from(bucket: \"vayumitra\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r.room == \"${room}\")\n  |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"noise_db\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\"])"
         },
         {
           "refId": "B",
@@ -1000,7 +1020,7 @@
             "type": "influxdb",
             "uid": "influxdb"
           },
-          "query": "from(bucket: \"room1\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"features\" and r._field == \"noise_avg5\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\"])"
+          "query": "from(bucket: \"vayumitra\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r.room == \"${room}\")\n  |> filter(fn: (r) => r._measurement == \"features\" and r._field == \"noise_avg5\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\"])"
         }
       ],
       "fieldConfig": {
@@ -1088,7 +1108,7 @@
             "type": "influxdb",
             "uid": "influxdb"
           },
-          "query": "from(bucket: \"room1\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"gas\" and r._field == \"gas_rs_r0\")\n  |> aggregateWindow(every: v.windowPeriod, fn: min, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\"])"
+          "query": "from(bucket: \"vayumitra\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r.room == \"${room}\")\n  |> filter(fn: (r) => r._measurement == \"gas\" and r._field == \"gas_rs_r0\")\n  |> aggregateWindow(every: v.windowPeriod, fn: min, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\"])"
         }
       ],
       "fieldConfig": {
@@ -1165,7 +1185,7 @@
             "type": "influxdb",
             "uid": "influxdb"
           },
-          "query": "from(bucket: \"room1\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"actuators\" and r._field == \"fan_on\")\n  |> toInt()\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\"])"
+          "query": "from(bucket: \"vayumitra\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r.room == \"${room}\")\n  |> filter(fn: (r) => r._measurement == \"actuators\" and r._field == \"fan_on\")\n  |> toInt()\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\"])"
         },
         {
           "refId": "B",
@@ -1173,7 +1193,7 @@
             "type": "influxdb",
             "uid": "influxdb"
           },
-          "query": "from(bucket: \"room1\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"actuators\" and r._field == \"fan_locked\")\n  |> toInt()\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\"])"
+          "query": "from(bucket: \"vayumitra\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r.room == \"${room}\")\n  |> filter(fn: (r) => r._measurement == \"actuators\" and r._field == \"fan_locked\")\n  |> toInt()\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\"])"
         },
         {
           "refId": "C",
@@ -1181,7 +1201,7 @@
             "type": "influxdb",
             "uid": "influxdb"
           },
-          "query": "from(bucket: \"room1\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"gas\" and r._field == \"alarm\")\n  |> toInt()\n  |> aggregateWindow(every: v.windowPeriod, fn: max, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\"])"
+          "query": "from(bucket: \"vayumitra\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r.room == \"${room}\")\n  |> filter(fn: (r) => r._measurement == \"gas\" and r._field == \"alarm\")\n  |> toInt()\n  |> aggregateWindow(every: v.windowPeriod, fn: max, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\"])"
         }
       ],
       "fieldConfig": {
@@ -1302,7 +1322,7 @@
             "type": "influxdb",
             "uid": "influxdb"
           },
-          "query": "from(bucket: \"room1\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"events\")\n  |> filter(fn: (r) => r._field == \"id\" or r._field == \"state\" or r._field == \"label\" or r._field == \"summary\" or r._field == \"severity\" or r._field == \"confidence\")\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> group()\n  |> keep(columns: [\"_time\", \"state\", \"label\", \"confidence\", \"summary\"])\n  |> sort(columns: [\"_time\"], desc: true)\n  |> limit(n: 25)"
+          "query": "from(bucket: \"vayumitra\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"events\")\n  |> filter(fn: (r) => r.room == \"${room}\" or r.room == \"building\")\n  |> filter(fn: (r) => r._field == \"id\" or r._field == \"state\" or r._field == \"label\" or r._field == \"summary\" or r._field == \"severity\" or r._field == \"confidence\")\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> group()\n  |> keep(columns: [\"_time\", \"state\", \"label\", \"confidence\", \"summary\"])\n  |> sort(columns: [\"_time\"], desc: true)\n  |> limit(n: 25)"
         }
       ],
       "fieldConfig": {
@@ -1387,7 +1407,7 @@
             "type": "influxdb",
             "uid": "influxdb"
           },
-          "query": "from(bucket: \"room1\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ai_audit\" and r._field == \"latency_ms\")\n  |> count()"
+          "query": "from(bucket: \"vayumitra\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r.room == \"${room}\")\n  |> filter(fn: (r) => r._measurement == \"ai_audit\" and r._field == \"latency_ms\")\n  |> count()"
         }
       ],
       "fieldConfig": {
@@ -1441,7 +1461,7 @@
             "type": "influxdb",
             "uid": "influxdb"
           },
-          "query": "from(bucket: \"room1\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ai_audit\" and r._field == \"final_checks_pass\")\n  |> toInt()\n  |> mean()\n  |> map(fn: (r) => ({r with _value: r._value * 100.0}))"
+          "query": "from(bucket: \"vayumitra\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r.room == \"${room}\")\n  |> filter(fn: (r) => r._measurement == \"ai_audit\" and r._field == \"final_checks_pass\")\n  |> toInt()\n  |> mean()\n  |> map(fn: (r) => ({r with _value: r._value * 100.0}))"
         }
       ],
       "fieldConfig": {
@@ -1500,7 +1520,7 @@
             "type": "influxdb",
             "uid": "influxdb"
           },
-          "query": "from(bucket: \"room1\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ai_audit\" and r._field == \"used_fallback\")\n  |> toInt()\n  |> sum()"
+          "query": "from(bucket: \"vayumitra\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r.room == \"${room}\")\n  |> filter(fn: (r) => r._measurement == \"ai_audit\" and r._field == \"used_fallback\")\n  |> toInt()\n  |> sum()"
         }
       ],
       "fieldConfig": {
@@ -1558,7 +1578,7 @@
             "type": "influxdb",
             "uid": "influxdb"
           },
-          "query": "from(bucket: \"room1\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ai_audit\" and r._field == \"quota_rpd_used\")\n  |> last()"
+          "query": "from(bucket: \"vayumitra\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r.room == \"${room}\")\n  |> filter(fn: (r) => r._measurement == \"ai_audit\" and r._field == \"quota_rpd_used\")\n  |> last()"
         }
       ],
       "fieldConfig": {
@@ -1616,7 +1636,7 @@
             "type": "influxdb",
             "uid": "influxdb"
           },
-          "query": "from(bucket: \"room1\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ledger\" and r._field == \"summary_accuracy_pct\")\n  |> last()"
+          "query": "from(bucket: \"vayumitra\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r.room == \"${room}\")\n  |> filter(fn: (r) => r._measurement == \"ledger\" and r._field == \"summary_accuracy_pct\")\n  |> last()"
         }
       ],
       "fieldConfig": {
@@ -1675,7 +1695,7 @@
             "type": "influxdb",
             "uid": "influxdb"
           },
-          "query": "from(bucket: \"room1\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ledger\" and r._field == \"summary_broken\")\n  |> last()"
+          "query": "from(bucket: \"vayumitra\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r.room == \"${room}\")\n  |> filter(fn: (r) => r._measurement == \"ledger\" and r._field == \"summary_broken\")\n  |> last()"
         }
       ],
       "fieldConfig": {

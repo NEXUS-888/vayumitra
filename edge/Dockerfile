@@ -10,10 +10,11 @@ RUN pip install --no-cache-dir -r edge/requirements.txt
 
 COPY edge/ edge/
 COPY scenarios/ scenarios/
+COPY buildings/ buildings/
 
 # Run as a normal user, not root
 RUN useradd --create-home --uid 1000 vayu
 USER vayu
 
-# SCENARIO and SPEED come from .env (default: tour of all scenarios at 20x, forever)
+# ROOM_ID, ROOM_NAME, BUILDING, SCENARIO and SPEED come from docker-compose / .env
 CMD ["python", "-m", "edge.run", "--loop"]

@@ -148,3 +148,17 @@ test('fan + window advice: the promise covers only what is executed (the fan)', 
   assert.equal(out.promise.forecast_option, 'fan_on');
   assert.equal(out.promise.predicted_ppm, out.forecast.co2_ppm.fan_on);
 });
+
+test('gas alarm in ANOTHER room: this room keeps its status, but no fan switching anywhere', async () => {
+  const BOTH = { ...GOOD, actions: [{ type: 'fan_on', duration_min: 15, reason: 'Clear stale air' },
+    { type: 'advise_open_window', reason: 'Fresh air' }] };
+  const { d, calls } = deps({ gemini: async (model, body) => { calls.push({ model, body }); return geminiReply(BOTH); },
+    room: { fanOn: false, fanLocked: false, lastHour: {}, lastFanCmdS: null, buildingHold: true } });
+  const out = await decide(BATCH, d);
+  assert.equal(out.fanCmd, null, 'no fan command while the building alert is on');
+  assert.ok(out.decision.actions.some((a) => a.type === 'advise_open_window'), 'safe advice still goes through');
+  assert.notEqual(out.decision.room_status, 'HAZARD', 'the hazard is in another room');
+  const sent = JSON.stringify(calls[0].body.contents);
+  assert.match(sent, /forbidden_now[^\]]*fan_on/, 'the AI is told fans are off-limits');
+  assert.match(sent, /building_gas_alert/, 'and why');
+});
