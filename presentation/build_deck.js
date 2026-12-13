@@ -83,7 +83,7 @@ function content(title, notes) {
 const txt = (slide, text, o) => slide.addText(text, { isTextBox: true, fontFace: FONT_BODY, color: COL.ink, margin: 0, valign: 'top', ...o });
 
 // Motif: rounded card with a numbered teal circle
-function card(slide, x, y, w, h, { num, title, body, fill = COL.tealPale, titleColor = COL.ink, name }) {
+function card(slide, x, y, w, h, { num, title, body, fill = COL.tealPale, titleColor = COL.ink, name, bodySize = 14 }) {
   slide.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, fill: { color: fill }, line: { color: fill }, rectRadius: 0.12, objectName: name || `card ${title}` });
   let tx = x + 0.3;
   if (num !== undefined) {
@@ -92,11 +92,20 @@ function card(slide, x, y, w, h, { num, title, body, fill = COL.tealPale, titleC
     tx = x + 0.95;
   }
   txt(slide, title, { x: tx, y: y + 0.28, w: x + w - tx - 0.25, h: 0.6, fontSize: 18, bold: true, color: titleColor, valign: 'middle' });
-  if (body) txt(slide, body, { x: x + 0.3, y: y + 0.98, w: w - 0.6, h: h - 1.15, fontSize: 14, color: COL.ink });
+  if (body) txt(slide, body, { x: x + 0.3, y: y + 0.98, w: w - 0.6, h: h - 1.15, fontSize: bodySize, color: COL.ink });
 }
-function stat(slide, x, y, w, big, label, color = COL.teal) {
-  txt(slide, big, { x, y, w, h: 1.0, fontSize: 48, bold: true, color, fontFace: FONT_HEAD });
-  txt(slide, label, { x, y: y + 1.0, w, h: 0.7, fontSize: 13, color: COL.grey });
+function stat(slide, x, y, w, big, label, color = COL.teal, size = 48) {
+  const h = size / 48;
+  txt(slide, big, { x, y, w, h, fontSize: size, bold: true, color, fontFace: FONT_HEAD });
+  txt(slide, label, { x, y: y + h, w, h: 0.7, fontSize: 13, color: COL.grey });
+}
+// Numbered step: circle, title on the first line, a short description under it (never overlapping)
+function step(slide, x, y, w, h, num, title, body) {
+  slide.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, fill: { color: COL.tealPale }, line: { color: COL.tealPale }, rectRadius: 0.12, objectName: `step ${title}` });
+  slide.addShape(pres.shapes.OVAL, { x: x + 0.25, y: y + (h - 0.5) / 2, w: 0.5, h: 0.5, fill: { color: COL.teal }, line: { color: COL.teal } });
+  txt(slide, String(num), { x: x + 0.25, y: y + (h - 0.5) / 2, w: 0.5, h: 0.5, fontSize: 16, bold: true, color: COL.white, align: 'center', valign: 'middle' });
+  txt(slide, title, { x: x + 0.95, y: y + 0.1, w: w - 1.15, h: 0.4, fontSize: 16, bold: true, valign: 'middle' });
+  txt(slide, body, { x: x + 0.95, y: y + 0.5, w: w - 1.15, h: h - 0.58, fontSize: 12, color: COL.grey });
 }
 function arrow(slide, x1, y1, x2, y2) {
   slide.addShape(pres.shapes.LINE, { x: x1, y: y1, w: x2 - x1, h: y2 - y1, line: { color: COL.grey, width: 1.5, endArrowType: 'triangle' } });
@@ -117,17 +126,19 @@ function arrow(slide, x1, y1, x2, y2) {
 // ===== 2. Problem =====
 {
   const slide = content('A room can pass every limit and still be unsafe', 'Problems with today\'s approach: single-value rules, no explanation, and AI chatbots that invent numbers and never check their advice.');
-  card(slide, 0.6, 1.5, 3.9, 4.9, { num: 1, title: 'One value at a time', body: 'Fixed rules check CO₂ OR gas OR heat. The same gas reading can mean cooking, a fire or an LPG leak, and those need opposite actions.' });
-  card(slide, 4.72, 1.5, 3.9, 4.9, { num: 2, title: 'No explanation', body: 'A red light says "bad air" but not why, what to do, or whether the fan, the window or the AC is the right fix.' });
-  card(slide, 8.84, 1.5, 3.9, 4.9, { num: 3, title: 'Chatbots guess', body: 'Cloud LLMs are slow for emergencies, can state numbers that were never measured, and nobody checks whether their advice worked.', fill: COL.paleAmber });
+  card(slide, 0.6, 1.5, 3.9, 3.4, { num: 1, title: 'One value at a time', body: 'Fixed rules check CO₂ OR gas OR heat. The same gas reading can mean cooking, a fire or an LPG leak, and those need opposite actions.', bodySize: 18 });
+  card(slide, 4.72, 1.5, 3.9, 3.4, { num: 2, title: 'No explanation', body: 'A red light says "bad air" but not why, what to do, or whether the fan, the window or the AC is the right fix.', bodySize: 18 });
+  card(slide, 8.84, 1.5, 3.9, 3.4, { num: 3, title: 'Chatbots guess', body: 'Cloud LLMs are slow for emergencies, can state numbers that were never measured, and nobody checks whether their advice worked.', bodySize: 18, fill: COL.paleAmber });
+  txt(slide, 'A room needs a copilot that combines sensors, explains itself, and is checked against reality.', { x: 0.6, y: 5.3, w: 12.1, h: 0.9, fontSize: 22, bold: true, color: COL.teal, align: 'center', valign: 'middle' });
 }
 
 // ===== 3. Core idea =====
 {
   const slide = content('Our idea in three rules', 'Edge handles life safety alone. Gemini decides comfort and air quality. Every answer passes three checks, and every action is recorded as a promise.');
-  card(slide, 0.6, 1.5, 3.9, 4.9, { num: 1, title: 'Rules where lives are at stake', body: 'The gas alarm runs on the edge device, in about 200 ms, with the network down. It locks the fan: switching electrics in an LPG leak can spark.', fill: COL.paleRed });
-  card(slide, 4.72, 1.5, 3.9, 4.9, { num: 2, title: 'The AI decides the rest', body: 'Twelve correlation rules turn readings into events. Gemini is called only when something changes, sees a blurred photo, and explains in plain English.' });
-  card(slide, 8.84, 1.5, 3.9, 4.9, { num: 3, title: 'Every answer checked, every action a promise', body: 'Schema, grounding (every number traced to a reading) and safety policy. Each action carries a physics forecast that is checked 10 minutes later.' });
+  card(slide, 0.6, 1.5, 3.9, 3.4, { num: 1, title: 'Rules where lives are at stake', body: 'The gas alarm runs on the edge device, in about 200 ms, with the network down. It locks the fan: switching electrics in an LPG leak can spark.', fill: COL.paleRed, bodySize: 18 });
+  card(slide, 4.72, 1.5, 3.9, 3.4, { num: 2, title: 'The AI decides the rest', body: 'Thirteen correlation rules turn readings into events. Gemini is called only when something changes, sees a blurred photo, and explains in plain English.', bodySize: 18 });
+  card(slide, 8.84, 1.5, 3.9, 3.4, { num: 3, title: 'Every answer checked, every action a promise', body: 'Schema, grounding (every number traced to a reading) and safety policy. Each action carries a physics forecast that is checked 10 minutes later.', bodySize: 18 });
+  txt(slide, 'Fixed rules only where lives are at stake. The AI decides the rest, and every answer is checked.', { x: 0.6, y: 5.3, w: 12.1, h: 0.9, fontSize: 22, bold: true, color: COL.teal, align: 'center', valign: 'middle' });
 }
 
 // ===== 4. Architecture =====
@@ -138,7 +149,7 @@ function arrow(slide, x1, y1, x2, y2) {
     txt(slide, title, { x: x + 0.2, y: y + 0.15, w: w - 0.4, h: 0.45, fontSize: 16, bold: true });
     txt(slide, body, { x: x + 0.2, y: y + 0.65, w: w - 0.4, h: h - 0.8, fontSize: 13, color: COL.ink });
   };
-  box(0.6, 1.55, 3.6, 4.6, 'Edge (Python · Raspberry Pi)', 'Physics room model → sensors (SCD40, PMS5003, MQ-2, INMP441, reed switch)\n\nGas safety rule: alarm + fan lock, offline\n\nFeatures: trends, feels-like, people from CO₂\n\nCamera: faces blurred on device', COL.paleRed);
+  box(0.6, 1.55, 3.6, 4.6, 'Edge (Python · Raspberry Pi)', 'Physics room model → sensors (SCD40, PMS5003, MQ-2, INMP441, reed switch)\n\nGas safety rule: alarm + fan lock, offline\n\nFeatures: trends, feels-like, people from CO₂, Air Audit (real fan from CO₂ decay)\n\nCamera: faces blurred on device', COL.paleRed);
   box(4.85, 1.55, 3.6, 4.6, 'Docker · MING stack', 'Mosquitto: private MQTT broker\n\nNode-RED: correlation rules, AI pipeline, 3 checks, Promise Ledger\n\nTelegraf → InfluxDB → Grafana', COL.tealPale);
   box(9.1, 1.55, 3.6, 2.1, 'Gemini Flash', 'Free tier · quota guard at 50% · structured JSON · blurred photo', COL.paleAmber);
   box(9.1, 4.05, 3.6, 2.1, 'Copilot web UI', 'MQTT over WebSockets · traceable numbers · Promise Ledger · safety banner', COL.tealPale);
@@ -157,7 +168,7 @@ function arrow(slide, x1, y1, x2, y2) {
     ['Raw readings', 'CO₂, temperature, humidity, PM, noise every 5 s; gas every 200 ms'],
     ['Features (edge)', 'Trends, NOAA feels-like, dew point, people from the CO₂ mass balance, voice, frozen-sensor detection'],
     ['Events (rules)', '13 readable rules with persistence, hysteresis and confidence; the reasons travel with the event'],
-    ['Checked AI decision', '≈350-token context + blurred photo → Gemini → 3 checks → action + promise'],
+    ['Checked AI decision', `~${fmt(dr.median_prompt_tokens)}-token prompt (median, measured) + blurred photo → Gemini → 3 checks → action + promise`],
   ];
   steps.forEach(([t, b], i) => {
     card(slide, 0.6 + i * 3.1, 1.5, 2.85, 2.9, { num: i + 1, title: t, body: b });
@@ -175,7 +186,7 @@ function arrow(slide, x1, y1, x2, y2) {
   const slide = content('Correlation, not single thresholds', `Event accuracy on all scenarios: ${ev.scenarios_fully_correct} of ${K.scenarios} fully correct, recall ${fmt(ev.recall_pct)}%, precision ${fmt(ev.precision_pct)}%.`);
   card(slide, 0.6, 1.5, 5.95, 2.45, { num: 1, title: 'Smoke vs LPG vs cooking', body: 'One gas sensor. Fire adds fast smoke, heat and CO₂ and dries the air; cooking adds slower particles and steam, far above the alarm; LPG adds none of these.' });
   card(slide, 6.75, 1.5, 5.95, 2.45, { num: 2, title: 'Stale air vs outdoor smog', body: 'Both look like "bad air", but stale air needs the window OPEN and outdoor pollution needs it CLOSED. The policy forbids the wrong one.' });
-  card(slide, 0.6, 4.15, 5.95, 2.45, { num: 3, title: 'People from three sources', body: 'CO₂ mass balance, voice activity on the microphone, and the camera. Disagreement becomes evidence.' });
+  card(slide, 0.6, 4.15, 5.95, 2.45, { num: 3, title: 'People counted two ways (three at the finale)', body: 'CO₂ mass balance and voice activity on the microphone today; the camera count joins with the finale hardware (Round 2 uses stock photos). Disagreement becomes evidence.' });
   card(slide, 6.75, 4.15, 5.95, 2.45, { num: 4, title: 'Closed loop', body: `After switching the fan on it checks CO₂ really falls; if not, "fan not helping" escalates to the window. Detected in the crowded meeting: ${K.closed_loop.fan_not_helping_detected ? 'yes' : 'no'}.` });
 }
 
@@ -200,9 +211,9 @@ function arrow(slide, x1, y1, x2, y2) {
   const checks = [['Schema', 'Exact JSON shape, allowed values, length limits, no extra fields'],
     ['Grounding', 'Every number traced to a reading, a forecast, the photo or an action parameter'],
     ['Safety policy', 'Fan 5–30 min, AC 22–28 °C, no fan during hazards, nothing an event forbids']];
-  checks.forEach(([t, b], i) => card(slide, 0.6, 1.5 + i * 1.62, 5.2, 1.45, { num: i + 1, title: t }) || txt(slide, b, { x: 1.55, y: 2.08 + i * 1.62, w: 4.1, h: 0.8, fontSize: 13 }));
-  stat(slide, 0.6, 6.4 - 1.25, 2.6, `${rt.blocked}/${rt.cases}`, 'red-team answers blocked', COL.green);
-  stat(slide, 3.2, 6.4 - 1.25, 2.6, `${s.unsafe_fan_cmds_sent}`, 'unsafe fan commands sent', COL.green);
+  checks.forEach(([t, b], i) => step(slide, 0.6, 1.45 + i * 1.25, 5.3, 1.1, i + 1, t, b));
+  stat(slide, 0.6, 5.3, 2.6, `${rt.blocked}/${rt.cases}`, 'red-team answers blocked', COL.green, 40);
+  stat(slide, 3.3, 5.3, 2.6, `${s.unsafe_fan_cmds_sent}`, 'unsafe fan commands sent', COL.green, 40);
   image(slide, 'copilot_answer.png', 6.1, 1.5, 6.6, 5.3, { alt: 'Copilot answer with underlined, traceable numbers and check badges' });
 }
 
@@ -213,7 +224,7 @@ function arrow(slide, x1, y1, x2, y2) {
     ['AI quotes, never invents', 'Grounding rejects any forecast number not computed by the physics'],
     ['Action = promise', '"Fan on → CO₂ near the forecast in 10 minutes"'],
     ['Reality grades it', 'Kept · broken (diagnosed: "as if N more people") · advice not followed']];
-  steps.forEach(([t, b], i) => card(slide, 0.6, 1.5 + i * 1.3, 5.6, 1.15, { num: i + 1, title: t }) || txt(slide, b, { x: 1.55, y: 2.0 + i * 1.3, w: 4.5, h: 0.55, fontSize: 12, color: COL.grey }));
+  steps.forEach(([t, b], i) => step(slide, 0.6, 1.45 + i * 1.3, 5.6, 1.15, i + 1, t, b));
   image(slide, 'copilot_ledger.png', 6.5, 1.5, 6.2, 3.6, { alt: 'Promise Ledger panel with kept and broken promises' });
   stat(slide, 6.6, 5.3, 2.9, `${pl.kept}/${pl.kept + pl.broken}`, 'testable promises kept', COL.teal);
   stat(slide, 9.6, 5.3, 3.1, `${pl.broken}`, 'broken, each with a diagnosis fed to the next AI call', COL.amber);
@@ -226,10 +237,10 @@ function arrow(slide, x1, y1, x2, y2) {
     ['The room empties', 'Nobody adds CO₂ now. It fades at exactly the rate fresh air comes in'],
     ['Free tracer-gas test', 'Straight line through ln(CO₂ − outdoor): slope = real air changes (ASTM E741 method)'],
     ['Fix + recalibrate', '"Service the fan" (only allowed after a measurement), then honest forecasts and head count']];
-  steps.forEach(([t, b], i) => card(slide, 0.6, 1.5 + i * 1.3, 5.6, 1.15, { num: i + 1, title: t }) || txt(slide, b, { x: 1.55, y: 2.0 + i * 1.3, w: 4.5, h: 0.55, fontSize: 12, color: COL.grey }));
+  steps.forEach(([t, b], i) => step(slide, 0.6, 1.45 + i * 1.3, 5.6, 1.15, i + 1, t, b));
   image(slide, 'copilot_audit.png', 6.5, 1.5, 6.2, 3.6, { alt: 'Air Audit card: fan delivers a third of its rated air' });
-  stat(slide, 6.6, 5.3, 2.9, `${fmt(hf.hidden_fan_pct)}% → ${fmt(hf.measured_fan_pct)}%`, 'hidden fan strength → measured from CO₂ alone', COL.teal);
-  stat(slide, 9.6, 5.3, 3.1, `${aa.false_weak_fan_scenarios.length}`, 'false weak-fan alarms in the other scenarios', COL.green);
+  stat(slide, 6.5, 5.3, 3.9, `${fmt(hf.hidden_fan_pct)}% → ${fmt(hf.measured_fan_pct)}%`, 'hidden fan strength → measured from CO₂ alone', COL.teal, 40);
+  stat(slide, 10.6, 5.3, 2.1, `${aa.false_weak_fan_scenarios.length}`, 'false weak-fan alarms in the other scenarios', COL.green, 40);
 }
 
 // ===== 10. Privacy =====
@@ -243,7 +254,7 @@ function arrow(slide, x1, y1, x2, y2) {
 
 // ===== 11. Prototype =====
 {
-  const slide = content('Working prototype: one command, full stack', 'docker compose up -d: Copilot UI at localhost:1880/copilot, Grafana at localhost:3000, Node-RED flow at localhost:1880.');
+  const slide = content('Working prototype: one click, full stack', 'Double-click start.bat (or docker compose up -d): Copilot UI at localhost:1880/copilot, Grafana at localhost:3000, Node-RED flow at localhost:1880.');
   image(slide, 'copilot.png', 0.6, 1.4, 6.3, 3.6, { alt: 'Copilot UI' });
   image(slide, 'grafana.png', 7.1, 1.4, 5.6, 3.6, { alt: 'Grafana dashboard' });
   image(slide, 'nodered.png', 3.2, 5.1, 6.9, 1.85, { alt: 'Node-RED flow' });
@@ -275,7 +286,7 @@ function arrow(slide, x1, y1, x2, y2) {
   const slide = content('What is new, and what comes next', 'Prior work: LLM Q&A for HVAC from sensor data [6], an LLM air-quality interface [7], LLM air-quality alerts [8]. They work from readings alone.');
   card(slide, 0.6, 1.5, 6.0, 5.2, { num: '★', title: 'New compared with prior work', body:
     'Prior LLM systems answer HVAC questions [6], chat about air quality [7] or send alerts [8], from sensor readings alone.\n\n'
-    + 'VayuMitra adds: a safety path outside the AI · correlation of several sensors into events · a blurred photo · three checks on every answer · and a Promise Ledger that grades every action against physics.\n\n'
+    + 'VayuMitra adds: a safety path outside the AI · correlation of several sensors into events · a blurred photo · three checks on every answer · a Promise Ledger that grades every action against physics · an Air Audit that measures the real fan from CO₂ decay.\n\n'
     + '[6] Lee et al., arXiv:2507.04748 · [7] Pan & Nipu, arXiv:2511.03706 · [8] Vieira et al., arXiv:2609.17954' });
   card(slide, 6.8, 1.5, 5.9, 5.2, { num: '→', title: 'Roadmap to the finale (Jan 2027)', body:
     'Real sensors on a Raspberry Pi (wiring and pin map ready), est. ₹3,100–5,100 plus the PMS5003 and INMP441 we own\n\n'

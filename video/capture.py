@@ -1,8 +1,11 @@
 """Records the Copilot UI while a scenario plays, for the demo video (Remotion) and the PPT.
 
-    pip install playwright && python -m playwright install ffmpeg     # once (uses your installed Chrome)
+    pip install playwright && python -m playwright install ffmpeg     # once (uses your installed Edge/Chrome)
     docker compose up -d && docker compose stop edge
     python video/capture.py --scenario crowded_meeting --speed 20 --shots 30,60,90
+
+The scenario's questions (edge/kpi.py QUESTIONS) are asked at the same SIMULATED minute as in the
+recording run, so the replayed real answer passes its checks against the same live numbers.
 
 Output: video/assets/<scenario>.webm (1920x1080) and video/assets/<scenario>_<second>s.png.
 The scenario runs through the real stack (replay mode answers with recorded real Gemini output).
@@ -22,6 +25,7 @@ from edge import config                      # noqa: E402
 from edge.mqtt_link import MqttLink          # noqa: E402
 from edge.run import run_scenario            # noqa: E402
 from edge.scenario import load_scenario      # noqa: E402
+from edge.kpi import QUESTIONS               # noqa: E402
 
 OUT = ROOT / "video" / "assets"
 
@@ -35,7 +39,8 @@ def main():
     ap.add_argument("--theme", default="light", choices=["light", "dark"])
     ap.add_argument("--width", type=int, default=1920)
     ap.add_argument("--height", type=int, default=1080)
-    ap.add_argument("--ask", default="", help="'second:question' to type a question during the recording")
+    ap.add_argument("--browser", default="msedge", help="installed browser channel: msedge or chrome")
+    ap.add_argument("--no-questions", action="store_true", help="don't ask the scenario's recorded questions")
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     shots = sorted(float(s) for s in args.shots.split(",") if s)
@@ -46,26 +51,40 @@ def main():
     sc = load_scenario(args.scenario)
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(channel="chrome")
+        browser = p.chromium.launch(channel=args.browser)
         ctx = browser.new_context(viewport={"width": args.width, "height": args.height}, color_scheme=args.theme,
                                   record_video_dir=str(OUT / "_raw"), record_video_size={"width": args.width, "height": args.height})
         page = ctx.new_page()
         page.goto(args.url)
         page.wait_for_timeout(2500)
-        runner = threading.Thread(target=run_scenario, args=(sc, link), kwargs={"speed": args.speed, "print_every_s": 0}, daemon=True)
+        # Questions: sent at the exact simulated minute (from the edge thread), and typed into the
+        # Ask box by the main thread so the video shows them (Playwright is not thread-safe).
+        to_ask = [] if args.no_questions else list(QUESTIONS.get(args.scenario, []))
+        shown = []
+
+        def ask(sim_s):
+            while to_ask and sim_s >= to_ask[0][0] * 60:
+                _, q = to_ask.pop(0)
+                link.publish(config.TOPICS["ask"], {"question": q})
+                shown.append(q)
+
+        runner = threading.Thread(target=run_scenario, args=(sc, link),
+                                  kwargs={"speed": args.speed, "print_every_s": 0, "on_telemetry": ask}, daemon=True)
         start = time.time()
         runner.start()
-        ask_at, ask_q = (float(args.ask.split(":", 1)[0]), args.ask.split(":", 1)[1]) if args.ask else (None, None)
+        clear_at = None
         while runner.is_alive() or shots:
             el = time.time() - start
             if shots and el >= shots[0]:
                 page.screenshot(path=str(OUT / f"{args.scenario}_{int(shots[0])}s.png"))
                 print(f"screenshot at {int(shots[0])} s")
                 shots.pop(0)
-            if ask_at is not None and el >= ask_at:
-                page.fill("#ask-input", ask_q)
-                page.click("#ask-form button")
-                ask_at = None
+            if shown:
+                page.fill("#ask-input", shown.pop(0))
+                clear_at = time.time() + 3
+            if clear_at and time.time() >= clear_at:
+                page.fill("#ask-input", "")
+                clear_at = None
             if not runner.is_alive() and not shots:
                 break
             time.sleep(0.2)

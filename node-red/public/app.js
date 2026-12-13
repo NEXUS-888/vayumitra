@@ -266,7 +266,11 @@ const handlers = {
     $('fan').className = `fan ${m.fan_locked ? 'locked' : m.fan_on ? 'on' : ''}`;
     $('fan-text').textContent = m.fan_locked ? `Fan LOCKED (${m.fan_on ? 'on' : 'off'})` : m.fan_on ? 'Fan ON' : 'Fan off';
   },
-  events: (m) => { state.events.push(m); renderTimeline(); },
+  events: (m) => {
+    // Old events closed because a new scenario started are bookkeeping, not news for the user
+    if (m.reason === 'scenario changed' || (m.scenario && state.scenario && m.scenario !== state.scenario)) return;
+    state.events.push(m); renderTimeline();
+  },
   'ai/decision': (m) => {
     state.lastDecision = m;
     // Retained answers from an earlier scenario must never be shown as current advice
