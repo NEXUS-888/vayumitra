@@ -5,7 +5,7 @@ REM
 REM  1. Makes sure Docker Desktop is running (starts it if needed)
 REM  2. First run only: creates .env from .env.example (replay mode, no key needed)
 REM  3. Starts everything: Mosquitto, Node-RED, InfluxDB, Telegraf, Grafana
-REM     and the edge room simulator
+REM     and three edge room simulators (Classroom, Kitchen, Office)
 REM  4. Waits for the Copilot UI, then opens it and Grafana in your browser
 REM
 REM  To stop everything: double-click stop.bat
@@ -34,7 +34,8 @@ echo   [1/4] Starting Docker Desktop, this can take a minute...
 if exist "%ProgramFiles%\Docker\Docker\Docker Desktop.exe" start "" "%ProgramFiles%\Docker\Docker\Docker Desktop.exe"
 set /a tries=0
 :wait_docker
-timeout /t 3 /nobreak >nul
+REM wait 3 s: ping works in any window (timeout /t needs an interactive console)
+ping -n 4 127.0.0.1 >nul
 docker info >nul 2>&1
 if not errorlevel 1 goto :docker_ready
 set /a tries+=1
@@ -84,7 +85,7 @@ if %tries% geq 60 (
   echo       Check with:  docker compose ps   and   docker compose logs node-red
   goto :fail
 )
-timeout /t 2 /nobreak >nul
+ping -n 3 127.0.0.1 >nul
 goto :wait_ui
 
 :ui_ready
@@ -94,7 +95,7 @@ call :port_open 9001
 if errorlevel 1 (
   echo         Live-data port 9001 not reachable: restarting the MQTT broker...
   docker compose up -d --force-recreate mosquitto >nul 2>&1
-  timeout /t 3 /nobreak >nul
+  ping -n 4 127.0.0.1 >nul
   call :port_open 9001
   if errorlevel 1 (
     echo   [X] Port 9001 is still blocked. Run fix_ports_windows.bat once, then start.bat again.
@@ -111,7 +112,7 @@ echo     Building   : http://localhost:1880/copilot/   (click a room for its cop
 echo     Grafana    : http://localhost:3000
 echo     Node-RED   : http://localhost:1880
 echo.
-echo   The room simulator plays all 11 scenarios in a loop.
+echo   Three rooms (Classroom, Kitchen, Office) play a 5-act story in a loop, about 10 minutes.
 echo   You can close this window; VayuMitra keeps running.
 echo   To stop it, double-click stop.bat
 echo.
