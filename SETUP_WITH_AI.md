@@ -28,7 +28,7 @@ ask the user for a Gemini API key, and never print the contents of `.env`.
 
    It works as-is: `AI_MODE=replay`, no key.
 4. **Start everything:** `docker compose up -d --build`
-   The first run downloads about 2 GB of images and can take 5–10 minutes.
+   The first run downloads the images (about 4 GB on disk) and can take 5–10 minutes.
 5. **Wait until the Copilot answers.** Poll `http://localhost:1880/copilot/` every 5 seconds for up
    to 3 minutes, e.g. `curl -sf -o /dev/null http://localhost:1880/copilot/`
    (PowerShell: `Invoke-WebRequest -UseBasicParsing http://localhost:1880/copilot/`).
