@@ -3,7 +3,7 @@
 Everything comes from one command, run against the full Docker stack:
 
 ```
-docker compose up -d && docker compose stop edge
+docker compose up -d && docker compose stop edge edge-kitchen edge-office
 python -m edge.kpi            # writes results/kpi.json and results/KPI_REPORT.md
 ```
 
@@ -42,8 +42,9 @@ finale.
 - **Promise Ledger accuracy:** resolved promises: kept / broken / not followed; accuracy = kept ÷
   (kept + broken); mean absolute error in ppm. See `docs/PROMISE_LEDGER.md` for why this is an upper
   bound in simulation.
-- **Privacy:** every blurred snapshot from the run is re-scanned with three extra-sensitive face
-  detectors (`camera.count_faces_strict`); target 0 faces. Raw images published: 0 (only file names
+- **Privacy:** every blurred snapshot from the run (still on disk) and every snapshot published in the
+  web demo (`web-demo/snapshots/`) is re-scanned with three extra-sensitive face detectors
+  (`camera.count_faces_strict`); target 0 faces. Raw images published: 0 (only file names
   travel over MQTT; Gemini receives only the blurred file).
 - **Data reduction:** raw readings (9 values every 5 s + gas at 5 Hz) vs event-driven AI calls,
   scaled to a day; median prompt tokens per call.
@@ -55,12 +56,36 @@ finale.
   the hidden %, the measured %, the error in points, when `weak_fan` started, and how many other
   scenarios raised a false `weak_fan` (target 0). Method: [AIR_AUDIT.md](AIR_AUDIT.md).
 
+## Building KPI
+
+`python -m edge.record_building` (stack up, the 3 rooms running) records one full loop of the demo
+building (`buildings/demo.yaml`, 5 acts, ~10 min) from the live stack and writes
+`results/building_kpi.json`:
+
+- **Acts correct:** for each act, the building events that *should* start are derived from the
+  scenario files (any scenario with `expected.alarm` → `building_gas_alert`; the same shared-type
+  event expected in 2+ rooms → `shared_<type>`) and compared with the building events that did start.
+- **Fan commands during a building alert:** every `cmd/fan` sent to any room while a building gas
+  alert is active (target 0).
+- **Alert delay:** from a room's edge gas alarm to the building alert (ms, wall clock).
+- **AI decisions in all rooms:** how many passed all three checks.
+
+The same recording becomes the web demo (`web-demo/stream.json`).
+
+## Load test and access rules
+
+- `python tools/load_test.py`: N fake rooms replay real simulator streams through the whole stack at
+  20× real time; reports message rate, event delay (feature message → event), AI decisions and their
+  checks, and CPU / memory per container. → `results/LOAD_TEST.md`, [SCALING.md](SCALING.md).
+- `python tools/check_mqtt_acl.py`: 10 allowed and forbidden actions against the production broker
+  rules. → [DEPLOYMENT.md](DEPLOYMENT.md#security-for-a-real-building).
+
 ## Recording the AI answers (once)
 
 ```
 # 1. Record (real Gemini calls). Stop the edge container first: the runner plays the edge itself.
 #    .env: AI_MODE=record, then:
-docker compose stop edge && docker compose up -d node-red
+docker compose stop edge edge-kitchen edge-office && docker compose up -d node-red
 python -m edge.kpi --speed 6 --no-latency --mode-label record --only crowded_meeting --out kpi_record_crowded_meeting
 #    ...one scenario per run (each ~5-8 min). Re-running a scenario reuses saved answers.
 

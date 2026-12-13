@@ -183,7 +183,7 @@ async function decide(batch, d) {
     gemini_latency_ms: geminiMs,
     latency_ms: Date.now() - started,
     photo_used: needsPhoto(batch) && (d.mode === 'live' || d.mode === 'record'),
-    quota: d.quota && model ? d.quota.usage(model) : null,
+    quota: d.quota && model && source === 'gemini' ? d.quota.usage(model) : null,   // replay uses no quota
   };
 
   return { key, decision, grounding, checks, source, model, fanCmd, promise, audit, forecast: fc, context: ctx.context };

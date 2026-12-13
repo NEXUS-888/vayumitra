@@ -1,0 +1,87 @@
+{
+  "acts": [
+    {
+      "act": 1,
+      "label": "A busy morning",
+      "rooms": {
+        "room1": "crowded_meeting",
+        "room2": "cooking",
+        "room3": "heat_humidity_afternoon"
+      },
+      "expected": [],
+      "detected": [],
+      "correct": true
+    },
+    {
+      "act": 2,
+      "label": "Gas leak in the kitchen (every fan in the building is held)",
+      "rooms": {
+        "room1": "normal_day",
+        "room2": "lpg_leak",
+        "room3": "monsoon_muggy"
+      },
+      "expected": [
+        "building_gas_alert"
+      ],
+      "detected": [
+        "building_gas_alert"
+      ],
+      "correct": true
+    },
+    {
+      "act": 3,
+      "label": "Smog day (the same dust in every room = an outside cause)",
+      "rooms": {
+        "room1": "outdoor_pollution",
+        "room2": "outdoor_pollution",
+        "room3": "outdoor_pollution"
+      },
+      "expected": [
+        "shared_outdoor_pollution"
+      ],
+      "detected": [
+        "shared_outdoor_pollution"
+      ],
+      "correct": true
+    },
+    {
+      "act": 4,
+      "label": "A faulty sensor, a pan fire, a loud office",
+      "rooms": {
+        "room1": "sensor_fault",
+        "room2": "kitchen_smoke",
+        "room3": "noisy_room"
+      },
+      "expected": [
+        "building_gas_alert"
+      ],
+      "detected": [
+        "building_gas_alert"
+      ],
+      "correct": true
+    },
+    {
+      "act": 5,
+      "label": "Quiet evening (Air Audit checks the classroom fan)",
+      "rooms": {
+        "room1": "clogged_fan",
+        "room2": "normal_day",
+        "room3": "normal_day"
+      },
+      "expected": [],
+      "detected": [],
+      "correct": true
+    }
+  ],
+  "acts_correct": 5,
+  "acts_total": 5,
+  "rooms": 3,
+  "fan_commands_during_building_alert": 0,
+  "alert_after_edge_alarm_ms": [
+    5
+  ],
+  "ai_decisions": 40,
+  "ai_decisions_passing_all_checks": 40,
+  "ai_fallbacks": 1,
+  "messages_recorded": 56786
+}

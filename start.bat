@@ -107,7 +107,7 @@ start "" "http://localhost:1880/copilot/"
 
 echo.
 echo   VayuMitra is running.
-echo     Copilot UI : http://localhost:1880/copilot/
+echo     Building   : http://localhost:1880/copilot/   (click a room for its copilot)
 echo     Grafana    : http://localhost:3000
 echo     Node-RED   : http://localhost:1880
 echo.

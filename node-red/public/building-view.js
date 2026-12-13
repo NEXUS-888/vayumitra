@@ -94,7 +94,8 @@ const handlers = {
   },
   'ai/audit': (r, m) => {
     $('mode').textContent = `AI: ${m.mode}`;
-    if (m.quota) $('budget').textContent = `AI budget today: ${m.quota.rpd_used} / ${m.quota.rpd_limit}`;
+    if (m.mode === 'replay') $('budget').textContent = 'AI budget: not used (replay)';
+    else if (m.quota) $('budget').textContent = `AI budget today: ${m.quota.rpd_used} / ${m.quota.rpd_limit}`;
   },
   active: (r, m) => {               // retained snapshot: what is active right now
     if (!Array.isArray(m.active) || (m.scenario && r.scenario && m.scenario !== r.scenario)) return;

@@ -31,6 +31,6 @@ open_url() { if command -v open >/dev/null 2>&1; then open "$1"; elif command -v
 open_url "http://localhost:1880/copilot/"
 
 echo "VayuMitra is running."
-echo "  Copilot UI : http://localhost:1880/copilot/"
+echo "  Building   : http://localhost:1880/copilot/   (click a room for its copilot)"
 echo "  Grafana    : http://localhost:3000"
 echo "  Stop with  : docker compose stop"

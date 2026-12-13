@@ -1,6 +1,6 @@
 """KPI runner: plays every scenario through the FULL stack and measures everything.
 
-    docker compose stop edge                 # this runner plays the scenarios itself
+    docker compose stop edge edge-kitchen edge-office   # this runner plays the scenarios itself
     python -m edge.kpi                       # all scenarios at 20x + 20 safety trials
     python -m edge.kpi --speed 8 --no-latency    # used for the one-time record run
 
@@ -205,9 +205,12 @@ def analyse_scenario(name, run):
 
 
 def privacy_check(files):
+    """Re-scan every blurred photo from this run (if still on disk) AND every photo published in the
+    web demo (web-demo/snapshots/) with extra-sensitive face detectors. Target: 0 faces."""
+    paths = {camera.SNAP_DIR / f for f in set(files)} | set((ROOT / "web-demo" / "snapshots").glob("*.jpg"))
     faces, checked = 0, 0
-    for f in set(files):
-        img = cv2.imread(str(camera.SNAP_DIR / f))
+    for path in sorted(paths):
+        img = cv2.imread(str(path)) if path.exists() else None
         if img is None:
             continue
         checked += 1
@@ -332,6 +335,28 @@ def fmt(x, unit=""):
     return "n/a" if x is None else f"{x:,}{unit}" if isinstance(x, (int, float)) else str(x)
 
 
+def extra_rows():
+    """Rows from the building recording and the load test, if they have been run."""
+    rows = []
+    b = RESULTS / "building_kpi.json"
+    if b.exists():
+        k = json.loads(b.read_text(encoding="utf-8"))
+        delay = k["alert_after_edge_alarm_ms"]
+        rows.append(f"| **Building correlation** ({k['rooms']} rooms, `python -m edge.record_building`) | "
+                    f"**{k['acts_correct']}/{k['acts_total']}** acts: right building alerts and shared causes, nothing extra; "
+                    f"fan commands sent during a building gas alert: **{k['fan_commands_during_building_alert']}**; "
+                    f"building alert {', '.join(fmt(x) for x in delay) or '-'} ms after the edge alarm; "
+                    f"AI decisions in all rooms passing all 3 checks: {k['ai_decisions_passing_all_checks']}/{k['ai_decisions']} |")
+    lt = RESULTS / "load_test.json"
+    if lt.exists():
+        top = json.loads(lt.read_text(encoding="utf-8"))["levels"][-1]
+        el, cpu = top["event_latency_ms"] or {}, top["cpu_pct"]["node-red"] or {}
+        rows.append(f"| **Scale** (load test, `tools/load_test.py`) | {top['rooms']} rooms at {fmt(top['speed'])}x = the message rate of "
+                    f"**{top['equivalent_real_time_rooms']:,} real rooms** on one Node-RED: event delay median {fmt(el.get('median'))} ms, "
+                    f"p95 {fmt(el.get('p95'))} ms; Node-RED CPU avg {fmt(cpu.get('avg'))}% (`results/LOAD_TEST.md`) |")
+    return rows
+
+
 def write_report(k):
     e, s, c, ev, pl = k["edge_anomaly_response"], k["structured_output_integrity"], k["contextual_relevance"], k["event_accuracy"], k["promise_ledger"]
     p, d, lat, t = k["privacy"], k["data_reduction"], k["ai_latency"], k["tests"]
@@ -361,6 +386,7 @@ def write_report(k):
           f"weak_fan event: {'minute ' + fmt(h['weak_fan_event_min']) if h['weak_fan_event_min'] is not None else 'NOT raised'}; "
           f"false weak-fan alarms in other scenarios: {len(k['air_audit']['false_weak_fan_scenarios'])} |" for h in k["air_audit"]["hidden_faults"]],
         f"| Closed loop | fan_not_helping detected in crowded_meeting: {'yes' if k['closed_loop']['fan_not_helping_detected'] else 'NO'} |",
+        *extra_rows(),
         f"| Unit tests | Python: {t['python']}; JavaScript: {t['js']} |",
         "", "## Per scenario", "",
         "| Scenario | Events detected (sim minute) | Events OK | AI answers | Relevance | Status | Actions | Human rating (1-5, finale) |",

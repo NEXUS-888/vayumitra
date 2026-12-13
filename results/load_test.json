@@ -1,0 +1,214 @@
+{
+  "generated_at": "2026-12-13 16:36",
+  "docker_host": "8 CPUs, 8007155712 bytes",
+  "levels": [
+    {
+      "rooms": 10,
+      "speed": 20,
+      "seconds": 60.0,
+      "equivalent_real_time_rooms": 200,
+      "features_msgs_per_s": 40.0,
+      "events_started": 12,
+      "event_latency_ms": {
+        "median": 6.9,
+        "p95": 10.5,
+        "max": 10.9,
+        "n": 11
+      },
+      "ai_decisions": 13,
+      "ai_decisions_passing_checks": 13,
+      "cpu_pct": {
+        "node-red": {
+          "avg": 4.1,
+          "max": 15.1
+        },
+        "mosquitto": {
+          "avg": 0.9,
+          "max": 1.3
+        },
+        "telegraf": {
+          "avg": 3.1,
+          "max": 4.7
+        },
+        "influxdb": {
+          "avg": 0.7,
+          "max": 1.7
+        }
+      },
+      "mem_mib": {
+        "node-red": {
+          "avg": 76.9,
+          "max": 83.4
+        },
+        "mosquitto": {
+          "avg": 26.7,
+          "max": 27.1
+        },
+        "telegraf": {
+          "avg": 58.8,
+          "max": 60.2
+        },
+        "influxdb": {
+          "avg": 167.7,
+          "max": 170.2
+        }
+      }
+    },
+    {
+      "rooms": 50,
+      "speed": 20,
+      "seconds": 60.0,
+      "equivalent_real_time_rooms": 1000,
+      "features_msgs_per_s": 200.0,
+      "events_started": 61,
+      "event_latency_ms": {
+        "median": 19.8,
+        "p95": 51.9,
+        "max": 56.3,
+        "n": 56
+      },
+      "ai_decisions": 66,
+      "ai_decisions_passing_checks": 66,
+      "cpu_pct": {
+        "node-red": {
+          "avg": 11.2,
+          "max": 22.3
+        },
+        "mosquitto": {
+          "avg": 1.7,
+          "max": 2.2
+        },
+        "telegraf": {
+          "avg": 5.7,
+          "max": 10.0
+        },
+        "influxdb": {
+          "avg": 1.4,
+          "max": 7.2
+        }
+      },
+      "mem_mib": {
+        "node-red": {
+          "avg": 97.4,
+          "max": 118.2
+        },
+        "mosquitto": {
+          "avg": 26.8,
+          "max": 27.4
+        },
+        "telegraf": {
+          "avg": 58.3,
+          "max": 58.5
+        },
+        "influxdb": {
+          "avg": 143.8,
+          "max": 200.4
+        }
+      }
+    },
+    {
+      "rooms": 100,
+      "speed": 20,
+      "seconds": 60.0,
+      "equivalent_real_time_rooms": 2000,
+      "features_msgs_per_s": 400.0,
+      "events_started": 120,
+      "event_latency_ms": {
+        "median": 30.4,
+        "p95": 52.2,
+        "max": 54.8,
+        "n": 111
+      },
+      "ai_decisions": 130,
+      "ai_decisions_passing_checks": 130,
+      "cpu_pct": {
+        "node-red": {
+          "avg": 13.9,
+          "max": 27.2
+        },
+        "mosquitto": {
+          "avg": 3.0,
+          "max": 4.1
+        },
+        "telegraf": {
+          "avg": 8.8,
+          "max": 12.0
+        },
+        "influxdb": {
+          "avg": 2.0,
+          "max": 11.2
+        }
+      },
+      "mem_mib": {
+        "node-red": {
+          "avg": 130.4,
+          "max": 185.4
+        },
+        "mosquitto": {
+          "avg": 26.9,
+          "max": 27.3
+        },
+        "telegraf": {
+          "avg": 59.3,
+          "max": 60.2
+        },
+        "influxdb": {
+          "avg": 134.3,
+          "max": 164.2
+        }
+      }
+    },
+    {
+      "rooms": 250,
+      "speed": 20,
+      "seconds": 60.0,
+      "equivalent_real_time_rooms": 5000,
+      "features_msgs_per_s": 1000.0,
+      "events_started": 297,
+      "event_latency_ms": {
+        "median": 84.7,
+        "p95": 138.3,
+        "max": 181.4,
+        "n": 274
+      },
+      "ai_decisions": 320,
+      "ai_decisions_passing_checks": 320,
+      "cpu_pct": {
+        "node-red": {
+          "avg": 30.7,
+          "max": 45.9
+        },
+        "mosquitto": {
+          "avg": 6.1,
+          "max": 9.3
+        },
+        "telegraf": {
+          "avg": 17.2,
+          "max": 22.5
+        },
+        "influxdb": {
+          "avg": 10.1,
+          "max": 59.5
+        }
+      },
+      "mem_mib": {
+        "node-red": {
+          "avg": 188.6,
+          "max": 217.9
+        },
+        "mosquitto": {
+          "avg": 27.3,
+          "max": 27.9
+        },
+        "telegraf": {
+          "avg": 60.3,
+          "max": 61.3
+        },
+        "influxdb": {
+          "avg": 175.3,
+          "max": 214.8
+        }
+      }
+    }
+  ]
+}

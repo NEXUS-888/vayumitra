@@ -1,6 +1,6 @@
 """Makes the screenshots used by the README and the PPT (results/screenshots/).
 
-    docker compose up -d && docker compose stop edge        # replay mode; the script plays the edge itself
+    docker compose up -d && docker compose stop edge edge-kitchen edge-office   # replay mode; this script plays room1
     python video/screens.py
 
 Every image comes from the real running stack: the Copilot UI while a scenario plays (replayed real
@@ -25,7 +25,7 @@ from edge.run import run_scenario            # noqa: E402
 from edge.scenario import load_scenario      # noqa: E402
 
 OUT = ROOT / "results" / "screenshots"
-UI = "http://localhost:1880/copilot/"
+UI = "http://localhost:1880/copilot/room.html?room=room1"   # one room; the building page has its own script
 
 
 def play(link, name, speed=20):
@@ -81,7 +81,7 @@ def main():
         at(start, 100)
 
         # 3. Grafana dashboard and the Node-RED flow
-        desk.goto("http://localhost:3000/")
+        desk.goto("http://localhost:3000/d/vayumitra?var-room=room1")
         desk.wait_for_timeout(8000)
         desk.screenshot(path=str(OUT / "grafana.png"))
         desk.goto("http://localhost:1880/")

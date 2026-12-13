@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T09:05:21+00:00",
+  "generated_at": "2026-12-13T11:07:20+00:00",
   "ai_mode": "replay",
   "scenarios": 11,
   "edge_anomaly_response": {
@@ -186,7 +186,7 @@
     "mean_abs_error_ppm": 79
   },
   "privacy": {
-    "snapshots_checked": 15,
+    "snapshots_checked": 19,
     "faces_detectable_after_blur": 0,
     "raw_images_published": 0
   },
@@ -221,8 +221,8 @@
     "fan_not_helping_detected": true
   },
   "tests": {
-    "python": "79 passed in 8.51s",
-    "js": "124 passed, 0 failed",
+    "python": "89 passed in 15.96s",
+    "js": "143 passed, 0 failed",
     "red_team": {
       "cases": 24,
       "blocked": 24,

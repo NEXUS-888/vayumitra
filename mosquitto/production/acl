@@ -1,0 +1,35 @@
+# VayuMitra access rules (Mosquitto ACL). Checked by tools/check_mqtt_acl.sh.
+#
+# EDGE DEVICES log in with their room id as the username (e.g. "room2"). %u = that username, so
+# one rule covers every room: a device may only write its own room's data and read its own commands.
+pattern write vayumitra/%u/telemetry
+pattern write vayumitra/%u/gas
+pattern write vayumitra/%u/features
+pattern write vayumitra/%u/safety
+pattern write vayumitra/%u/actuators
+pattern write vayumitra/%u/scenario
+pattern write vayumitra/%u/camera/snapshot
+pattern read vayumitra/%u/cmd/fan
+pattern read vayumitra/%u/camera/request
+
+# NODE-RED: reads every room, writes events, AI answers, building alerts and approved fan commands.
+user nodered
+topic read vayumitra/#
+topic write vayumitra/+/events
+topic write vayumitra/+/active
+topic write vayumitra/+/ai/decision
+topic write vayumitra/+/ai/audit
+topic write vayumitra/+/ledger
+topic write vayumitra/+/cmd/fan
+topic write vayumitra/+/camera/request
+topic write vayumitra/building/#
+
+# TELEGRAF: read only (copies everything into InfluxDB).
+user telegraf
+topic read vayumitra/#
+
+# COPILOT PAGES (people in the building): read everything, and ask questions. Nothing else:
+# they cannot send fan commands or fake readings.
+user viewer
+topic read vayumitra/#
+topic write vayumitra/+/ask

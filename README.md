@@ -13,10 +13,16 @@
 SIC Hackathon 2026 · Problem 2 (GenAI-Powered Multimodal Indoor Ambient Climate & Building Safety
 Copilot) · Team **Node Ninjas**: Ankitha Jade, Sindhu G V, Vishal Gowda B
 
+**Try it now, nothing to install:** [**web demo**](https://nexus-888.github.io/vayumitra/), a recording of the
+real stack playing through the real pages · **Run it yourself:** one command ([Quick start](#quick-start)), or hand
+[SETUP_WITH_AI.md](SETUP_WITH_AI.md) to your AI coding agent
+
 **Demo video:** *(link added after rendering)* · **Screenshots:** [results/screenshots/](results/screenshots/) ·
 **KPI report:** [results/KPI_REPORT.md](results/KPI_REPORT.md) · **Every real AI prompt and answer:** [recorded/](recorded/)
 
-![Copilot UI](results/screenshots/copilot.png)
+![Building overview: three rooms, worst first, with a building-wide alert](results/screenshots/building_gas_alert.png)
+
+![Copilot for one room](results/screenshots/copilot.png)
 
 ---
 
@@ -26,6 +32,7 @@ Copilot) · Team **Node Ninjas**: Ankitha Jade, Sindhu G V, Vishal Gowda B
 |---|---|---|---|
 | ★ | **Promise Ledger** | Physics forecasts every option; the AI may only quote those numbers; every action becomes a promise checked 10 min later; a broken promise is turned into a diagnosis ("as if 3 more people than counted") | [docs/PROMISE_LEDGER.md](docs/PROMISE_LEDGER.md), `node-red/lib/forecast.js`, `ledger.js`, KPI report |
 | ★ | **Air Audit** | When the room empties, the CO₂ people left behind fades at the rate fresh air comes in: a free airflow meter (tracer-gas decay, ASTM E741). It measured a fan secretly set to 35% at 33%, said "service the fan", and recalibrated its own forecasts | [docs/AIR_AUDIT.md](docs/AIR_AUDIT.md), `edge/air_audit.py`, `scenarios/clogged_fan.yaml`, KPI report |
+| ★ | **The building, not just a room** | Every room has its own device, rules and AI; a building layer looks *across* rooms. A gas leak in the kitchen warns every room and holds **every** fan in the building; dust rising in several rooms at once is recognised as city smog ("close windows everywhere"). Add a room = start one more device with a new `ROOM_ID` | `node-red/lib/building.js`, `tests/js/building.test.js`, building KPI, [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
 | 1 | **A safety path the AI can never touch** | The gas alarm fires on the edge in ~200 ms, works with the network down, and **locks the fan** (switching electrics in an LPG leak can spark) | `tests/python/test_safety.py`, 20 timed trials in the KPI report |
 | 2 | **Physics room simulator** | Scenarios script *what happens* (people enter, gas leaks); a physics model produces the readings. We never type sensor values | `edge/room_model.py`, `scenarios/*.yaml` |
 | 3 | **Correlation, not single thresholds** | Smoke vs LPG vs cooking from one gas sensor + particles + heat + humidity; stale air vs outdoor smog need *opposite* window advice | `node-red/lib/rules.js`, `tests/js/scenarios.test.js` |
@@ -55,12 +62,14 @@ Plus full transparency: every prompt sent to Gemini and every answer is saved in
 |---|---|
 | Event correlation accuracy | 11/11 scenarios fully correct; recall 100.0%, precision 100.0%; gas alarm correct in 11/11 |
 | **Promise Ledger** (forecast accuracy) | 9 promises resolved: 2 kept, 1 broken (diagnosed), 6 advice not followed; accuracy 66.7%, mean error 79 ppm |
-| Privacy | 0 faces detectable in 15 blurred snapshots (strict re-detection); raw images published: 0 |
+| Privacy | 0 faces detectable in 19 blurred snapshots (strict re-detection); raw images published: 0 |
 | Data reduction | ~587,520 raw readings/day → ~79.2 event-driven AI calls/day; median prompt 1,108 tokens |
 | AI latency (real Gemini, recorded) | median 1,890 ms, max 12,703 ms over 31 answers |
 | **Air Audit** (hidden fault found from CO2 decay alone) | clogged_fan: fan secretly at **35%**, measured **33%** (error 2 points) at sim minute 23.8; weak_fan event: minute 23.8; false weak-fan alarms in other scenarios: 0 |
 | Closed loop | fan_not_helping detected in crowded_meeting: yes |
-| Unit tests | Python: 79 passed in 8.51s; JavaScript: 124 passed, 0 failed |
+| **Building correlation** (3 rooms, `python -m edge.record_building`) | **5/5** acts: right building alerts and shared causes, nothing extra; fan commands sent during a building gas alert: **0**; building alert 5 ms after the edge alarm; AI decisions in all rooms passing all 3 checks: 40/40 |
+| **Scale** (load test, `tools/load_test.py`) | 250 rooms at 20x = the message rate of **5,000 real rooms** on one Node-RED: event delay median 84.7 ms, p95 138.3 ms; Node-RED CPU avg 30.7% (`results/LOAD_TEST.md`) |
+| Unit tests | Python: 89 passed in 15.96s; JavaScript: 143 passed, 0 failed |
 
 <!-- KPI:END -->
 
@@ -68,7 +77,7 @@ Plus full transparency: every prompt sent to Gemini and every answer is saved in
 
 ```mermaid
 flowchart LR
-  subgraph EDGE["Edge (Python · simulates the Raspberry Pi)"]
+  subgraph EDGE["Edge device, one per room (Python · simulates a Raspberry Pi · demo: Classroom, Kitchen, Office)"]
     RM[Physics room model] --> SENS[Simulated sensors<br/>SCD40 · PMS5003 · MQ-2 · INMP441 · reed switch]
     SENS --> SAFE[Gas safety rule<br/>alarm ~200 ms · fan locked]
     SENS --> FEAT[Feature engine<br/>trends · feels-like · people from CO₂<br/>Air Audit: real fan from CO₂ decay]
@@ -76,7 +85,7 @@ flowchart LR
   end
   subgraph STACK["Docker · MING stack"]
     MQ[(Mosquitto<br/>private broker)]
-    NR[Node-RED<br/>correlation · AI · 3 checks · Promise Ledger]
+    NR[Node-RED<br/>per-room correlation · AI · 3 checks · Promise Ledger<br/>building layer: alerts across rooms]
     TG[Telegraf] --> IDB[(InfluxDB)] --> GF[Grafana]
   end
   GEM[[Gemini Flash]]
@@ -92,10 +101,12 @@ flowchart LR
   NR -- approved fan command --> MQ
 ```
 
-The edge reads sensors, runs the gas rule locally and computes features. Node-RED turns features into
-events (`rules.js`), asks Gemini only when something changes, checks every answer, sends approved fan
-commands back to the edge, and records each action as a promise. Telegraf copies every MQTT message
-into InfluxDB for Grafana. The Copilot UI talks MQTT over WebSockets.
+Each room's edge device reads its sensors, runs the gas rule locally and computes features. Every
+topic carries the room (`vayumitra/<room>/...`). Node-RED keeps separate state per room, turns features
+into events (`rules.js`), asks Gemini only when something changes, checks every answer, sends approved
+fan commands back to that room's device, and records each action as a promise. A building layer
+(`building.js`) reads every room's events and raises alerts across rooms. Telegraf copies every MQTT
+message into InfluxDB for Grafana (one dashboard, pick the room). The Copilot pages talk MQTT over WebSockets.
 
 ## How it gets smart
 
@@ -106,6 +117,8 @@ into InfluxDB for Grafana. The Copilot UI talks MQTT over WebSockets.
    lists its conditions in plain English, and those reasons travel with the event.
 4. **AI decision**: ~350 tokens of context + a blurred photo → Gemini → three checks → action +
    **promise** (physics forecast) → checked 10 minutes later.
+5. **Building**: events from every room → building alerts (gas anywhere holds every fan) and shared
+   causes (the same problem in 2+ rooms points outside the room).
 
 Details and every threshold with its source: [docs/INTELLIGENCE.md](docs/INTELLIGENCE.md) ·
 AI pipeline: [docs/AI_PIPELINE.md](docs/AI_PIPELINE.md) · Example real answers: [KPI report](results/KPI_REPORT.md#example-real-ai-answers)
@@ -125,9 +138,28 @@ starts, or when someone asks a question. Faces are blurred on the edge, then re-
 sensitive detector and blurred again if anything is still found. Only the blurred 640 px copy is saved,
 and Gemini receives only that copy. The microphone reports only a noise level and a "speech share".
 
+## Built to deploy, built to scale
+
+- **One device per room, one small server per building.** Adding a room = starting one more device with
+  a new `ROOM_ID`; Node-RED, Grafana and the building page pick it up with no code changes.
+- **Measured load:** one laptop-sized stack carried the message rate of **5,000 rooms** (250 rooms at
+  20×) with a median event delay of 85 ms, and every AI decision still passed all three checks
+  ([docs/SCALING.md](docs/SCALING.md)).
+- **Locked-down broker for real buildings:** logins, per-room access rules (a kitchen device cannot fake
+  the classroom's readings or gas alarm) and TLS, checked by `tools/check_mqtt_acl.py` (10/10)
+  ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
+- **Works without the internet:** alarms, events, building alerts and rule-based advice keep running;
+  only new AI answers pause. The pages carry their own copy of `mqtt.js`.
+
 ## Quick start
 
-Requires Docker Desktop.
+**No install:** open the [web demo](https://nexus-888.github.io/vayumitra/). It plays a recording of the real
+stack (one loop of the 3-room building) through the real Copilot pages; jump between acts at the bottom.
+
+**With an AI coding agent:** paste *"Clone https://github.com/NEXUS-888/vayumitra and set it up by following
+SETUP_WITH_AI.md"* into Claude Code, Cursor, Copilot or Gemini CLI. The steps are in [SETUP_WITH_AI.md](SETUP_WITH_AI.md).
+
+The full stack requires Docker Desktop.
 
 **One click:** on Windows, double-click `start.bat` (stop with `stop.bat`). On macOS or Linux, run `./start.sh`.
 It starts Docker if needed, creates `.env` on the first run, starts the whole stack, and opens the Copilot website
@@ -147,17 +179,19 @@ docker compose up -d
 ```
 
 Then open:
-- **Copilot UI:** http://localhost:1880/copilot/
-- **Grafana:** http://localhost:3000 (no login)
+- **Building overview:** http://localhost:1880/copilot/ (click a room for its copilot)
+- **Grafana:** http://localhost:3000 (no login; pick the room at the top)
 - **Node-RED flow:** http://localhost:1880
 
-The edge container plays all 11 scenarios in a loop at 20× speed. **Replay mode** (default) answers
-with the real Gemini responses recorded in `recorded/`, so no API key is needed.
+Three edge containers (Classroom, Kitchen, Office) play [`buildings/demo.yaml`](buildings/demo.yaml) in sync at
+20× speed, about 10 minutes per loop: a busy morning, a gas leak in the kitchen, a smog day, a pan fire,
+and a quiet evening when the classroom fan gets audited. All 11 scenarios appear. **Replay mode** (default)
+answers with the real Gemini responses recorded in `recorded/`, so no API key is needed.
 
 **One scenario, natively (developer mode):**
 
 ```bash
-docker compose stop edge
+docker compose stop edge edge-kitchen edge-office
 python -m venv .venv && .venv/Scripts/pip install -r edge/requirements.txt   # Linux/macOS: .venv/bin/pip
 python -m edge.run --scenario lpg_leak --speed 20
 ```
@@ -166,7 +200,8 @@ python -m edge.run --scenario lpg_leak --speed 20
 `docker compose up -d node-red`. The quota guard keeps usage under 50% of the free-tier limits.
 
 **Tests:** `python -m pytest -q` and `node --test tests/js/` (no Docker, no key).
-**KPIs:** `docker compose stop edge && python -m edge.kpi` → [results/KPI_REPORT.md](results/KPI_REPORT.md).
+**KPIs:** `docker compose stop edge edge-kitchen edge-office && python -m edge.kpi` → [results/KPI_REPORT.md](results/KPI_REPORT.md).
+Building KPI + web-demo recording: `python -m edge.record_building` (rooms running). Load test: `python tools/load_test.py`.
 
 ## What is simulated and what is real
 
@@ -185,15 +220,19 @@ that symmetry on purpose: it hides a weak fan inside the physics, and VayuMitra 
 ## Repository map
 
 ```
-edge/          room model, sensors, safety rule, features, Air Audit, camera blur, run loop, KPI runner
-node-red/      flows.json + lib/ (rules, correlate, trigger, context, forecast, ledger,
-               prompt, gemini, quota, validate, policy, fallback, replay, pipeline) + public/ (UI)
+edge/          room model, sensors, safety rule, features, Air Audit, camera blur, run loop,
+               building mode, KPI runner, building recorder
+node-red/      flows.json + lib/ (rules, correlate, rooms, building, trigger, context, forecast, ledger,
+               prompt, gemini, quota, validate, policy, fallback, replay, pipeline) + public/ (building + room pages)
 scenarios/     11 scenario stories (YAML), one with a hidden fault
+buildings/     demo.yaml: which room plays which story, act by act
 recorded/      every real Gemini prompt and answer
-results/       KPI_REPORT.md, kpi.json, screenshots
-tests/         python/ (pytest) and js/ (node --test, incl. red team and scenario fixtures)
-docs/          INTELLIGENCE, SAFETY, AI_PIPELINE, PROMISE_LEDGER, AIR_AUDIT, HARDWARE, KPI_METHOD
-grafana/ telegraf/ mosquitto/   stack configuration
+results/       KPI_REPORT.md, kpi.json, building_kpi.json, LOAD_TEST.md, screenshots
+tests/         python/ (pytest) and js/ (node --test, incl. red team, building and scenario fixtures)
+docs/          INTELLIGENCE, SAFETY, AI_PIPELINE, PROMISE_LEDGER, AIR_AUDIT, DEPLOYMENT, SCALING, HARDWARE, KPI_METHOD
+web-demo/      the no-install demo: recording + player (GitHub Pages builds it with tools/build_web_demo.py)
+tools/         load test, MQTT access-rule check, web-demo build
+grafana/ telegraf/ mosquitto/   stack configuration (mosquitto/production/: logins, access rules, TLS)
 video/         storyboard and assets for the demo video
 ```
 
@@ -203,7 +242,7 @@ video/         storyboard and assets for the demo video
 - Kannada and Hindi answers (the language field already exists in the context).
 - 20 scenarios with human 1–5 relevance ratings.
 - Promises for AC and window-closing advice (needs an outdoor sensor and a thermal model).
-- ESP32 sensor nodes for more rooms.
+- Real devices in two rooms, to show the building alert across real hardware (the software already runs many rooms).
 
 ## References
 

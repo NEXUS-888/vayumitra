@@ -4,8 +4,11 @@
   The safety rule relies on this (fire-and-forget).
 - Reconnects on its own in a background thread and keeps an `online` flag.
 - Incoming commands (fan, camera) land in `inbox`; the main loop picks them up.
+- Production: MQTT_USERNAME / MQTT_PASSWORD log in to a locked-down broker, and MQTT_TLS=1
+  encrypts the link (optionally MQTT_CA_FILE). See docs/DEPLOYMENT.md.
 """
 import json
+import os
 import queue
 
 import paho.mqtt.client as mqtt
@@ -24,6 +27,11 @@ class MqttLink:
         self.client.on_disconnect = self._on_disconnect
         self.client.on_message = self._on_message
         self.client.reconnect_delay_set(min_delay=1, max_delay=10)
+        user = os.environ.get("MQTT_USERNAME")
+        if user:
+            self.client.username_pw_set(user, os.environ.get("MQTT_PASSWORD", ""))
+        if os.environ.get("MQTT_TLS") == "1":
+            self.client.tls_set(ca_certs=os.environ.get("MQTT_CA_FILE") or None)
 
     def start(self):
         self.client.connect_async(self.host, self.port, keepalive=15)

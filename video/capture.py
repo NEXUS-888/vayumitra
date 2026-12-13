@@ -35,7 +35,7 @@ def main():
     ap.add_argument("--scenario", required=True)
     ap.add_argument("--speed", type=float, default=20)
     ap.add_argument("--shots", default="", help="comma-separated seconds after start for screenshots")
-    ap.add_argument("--url", default="http://localhost:1880/copilot/")
+    ap.add_argument("--url", default="http://localhost:1880/copilot/room.html?room=room1")
     ap.add_argument("--theme", default="light", choices=["light", "dark"])
     ap.add_argument("--width", type=int, default=1920)
     ap.add_argument("--height", type=int, default=1080)

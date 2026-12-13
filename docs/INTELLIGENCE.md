@@ -70,13 +70,33 @@ Rules for all events:
 - **Hazards first:** while a gas hazard is active, comfort events wait (sensor faults still report).
 - **Faulty sensors are ignored:** rules that depend on a faulty sensor cannot start for 2 min after its last fault.
 - **Smoke vs LPG vs cooking from one gas sensor:** the gas reading alone cannot tell them apart. Fire adds fast-rising smoke, heat and CO₂ and *dries* the air; cooking adds slower particles plus steam, and stays far above the alarm level; LPG adds none of these.
-- Messages on `vayumitra/room1/events`: `{id, type, state: started|updated|ended, ts, severity, confidence, evidence, summary, reasons, advice}`. `updated` is sent when severity changes (CO₂ passes 1,500 ppm; it drops back only below 1,400, so it cannot flap).
+- Messages on `vayumitra/<room>/events` (one engine per room, `lib/rooms.js`): `{id, type, state: started|updated|ended, ts, severity, confidence, evidence, summary, reasons, advice}`. `updated` is sent when severity changes (CO₂ passes 1,500 ppm; it drops back only below 1,400, so it cannot flap).
 
 ### Proof
 
 `tests/js/scenarios.test.js` plays the real simulator output of all 11 scenarios
 (`tests/js/fixtures/`, made by `python -m edge.export_streams`) through the rule engine and checks
 that each produces its expected events and nothing unexpected.
+
+## Layer 3b: The building (`node-red/lib/building.js`)
+
+Every room has its own device, rules, AI and checks. A second, small correlator reads the event
+messages of **all** rooms and looks for what no single room can see:
+
+| Building event | When | What it does |
+|---|---|---|
+| `building_gas_alert` | an LPG leak or smoke/fire event in any room | Tells every room where the danger is (*"Gas leak in Kitchen: do not switch anything on or off in any room… call 1906"*). While it lasts, **no fan is switched in any room**: the AI policy refuses fan commands everywhere (`policy.js`, `buildingHold`), and the AI context tells the model why. LPG drifts next door, and switching electrics can spark. |
+| `shared_outdoor_pollution` | `outdoor_pollution` in 2+ rooms at once | The dust is coming from outside, not from any one room: close windows in every room. |
+| `shared_poor_ventilation` | `poor_ventilation` in 2+ rooms at once | Check the building's fresh-air supply before blaming each room. |
+| `shared_heat_discomfort`, `shared_muggy_air` | the same comfort problem in 2+ rooms | A building-wide cause (sun load, humid weather), building-wide advice. |
+
+Building events use the same `started / updated / ended` lifecycle on `vayumitra/building/events`;
+a retained `vayumitra/building/active` lists what is active now, for pages opened later.
+
+**Proof:** `tests/js/building.test.js` (incl. two rooms replaying the real `outdoor_pollution` stream
+at the same time, and the real `lpg_leak` stream), `tests/js/pipeline.test.js` (fan held during a
+building alert, advice still allowed), and the building KPI: `python -m edge.record_building` scores
+every act of the 3-room demo building ([KPI_METHOD.md](KPI_METHOD.md#building-kpi)).
 
 ## Thresholds and sources
 

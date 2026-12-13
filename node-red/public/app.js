@@ -238,6 +238,7 @@ client.on('close', () => { $('conn').textContent = 'offline'; $('conn').classNam
 const handlers = {
   scenario: (m) => {
     if (m.name !== state.scenario) {
+      state.run = null;                 // a new story: its first features message is not a restart
       resetForScenario(m.name, m.label);
       // A retained AI answer may have arrived first: show it if it belongs to this scenario
       if (state.lastDecision && state.lastDecision.scenario === m.name) renderDecision(state.lastDecision);
@@ -285,7 +286,8 @@ const handlers = {
   },
   'ai/audit': (m) => {
     $('mode').textContent = `AI: ${m.mode}`;
-    if (m.quota) $('budget').textContent = `AI budget today: ${m.quota.rpd_used} / ${m.quota.rpd_limit}`;
+    if (m.mode === 'replay') $('budget').textContent = 'AI budget: not used (replay)';
+    else if (m.quota) $('budget').textContent = `AI budget today: ${m.quota.rpd_used} / ${m.quota.rpd_limit}`;
   },
   ledger: (m) => { state.promises.set(m.id, m); renderLedger(m.summary); },
   // retained list of active events: fills the timeline when the page opens mid-story
@@ -295,7 +297,7 @@ const handlers = {
     renderTimeline();
   },
   'camera/snapshot': (m) => {
-    $('snap').innerHTML = `<img src="/snapshots/${encodeURIComponent(m.file)}" alt="Latest photo, faces blurred on the device">`;
+    $('snap').innerHTML = `<img src="../snapshots/${encodeURIComponent(m.file)}" alt="Latest photo, faces blurred on the device">`;
     $('snap-text').textContent = `Faces blurred on the device: ${m.faces_blurred}. Only this blurred copy exists; no video stream.`;
   },
 };

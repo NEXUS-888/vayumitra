@@ -37,3 +37,6 @@ results/parts/
 
 # Screen recordings for the Remotion video (100+ MB; regenerate with video/capture.py)
 video/assets/*.webm
+
+# Web demo build output (GitHub Actions rebuilds it)
+web-demo/site/
