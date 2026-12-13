@@ -245,7 +245,7 @@ def build():
                             description="AI answers must pass schema, grounding and policy checks. Promises: physics forecast vs reality, 10 min later."))
 
     return {
-        "uid": "vayumitra",
+        "uid": "vayumitra-room1",   # kept from the single-room version so existing installs update in place
         "title": "VayuMitra",
         "description": "Live simulated rooms: pick the room at the top. Telemetry, features, safety state, AI checks. Data: MQTT -> Telegraf -> InfluxDB.",
         "tags": ["vayumitra"],

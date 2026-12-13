@@ -81,7 +81,7 @@ def main():
         at(start, 100)
 
         # 3. Grafana dashboard and the Node-RED flow
-        desk.goto("http://localhost:3000/d/vayumitra?var-room=room1")
+        desk.goto("http://localhost:3000/d/vayumitra-room1?var-room=room1")
         desk.wait_for_timeout(8000)
         desk.screenshot(path=str(OUT / "grafana.png"))
         desk.goto("http://localhost:1880/")

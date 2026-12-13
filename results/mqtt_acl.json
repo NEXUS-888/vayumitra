@@ -1,0 +1,87 @@
+{
+  "generated_at": "2026-12-13 16:39",
+  "cases": 10,
+  "passed": 10,
+  "rows": [
+    {
+      "who": "room2",
+      "topic": "vayumitra/room2/telemetry",
+      "should_be_allowed": true,
+      "allowed": true,
+      "pass": true,
+      "what": "a device writes its own room's readings"
+    },
+    {
+      "who": "room2",
+      "topic": "vayumitra/room1/telemetry",
+      "should_be_allowed": false,
+      "allowed": false,
+      "pass": true,
+      "what": "a device fakes another room's readings"
+    },
+    {
+      "who": "room2",
+      "topic": "vayumitra/room1/safety",
+      "should_be_allowed": false,
+      "allowed": false,
+      "pass": true,
+      "what": "a device fakes another room's gas alarm"
+    },
+    {
+      "who": "room2",
+      "topic": "vayumitra/room2/cmd/fan",
+      "should_be_allowed": false,
+      "allowed": false,
+      "pass": true,
+      "what": "a device sends itself a fan command"
+    },
+    {
+      "who": "viewer",
+      "topic": "vayumitra/room1/ask",
+      "should_be_allowed": true,
+      "allowed": true,
+      "pass": true,
+      "what": "a person asks a question"
+    },
+    {
+      "who": "viewer",
+      "topic": "vayumitra/room1/cmd/fan",
+      "should_be_allowed": false,
+      "allowed": false,
+      "pass": true,
+      "what": "a person switches a fan directly"
+    },
+    {
+      "who": "viewer",
+      "topic": "vayumitra/room1/telemetry",
+      "should_be_allowed": false,
+      "allowed": false,
+      "pass": true,
+      "what": "a person fakes readings"
+    },
+    {
+      "who": "telegraf",
+      "topic": "vayumitra/room1/cmd/fan",
+      "should_be_allowed": false,
+      "allowed": false,
+      "pass": true,
+      "what": "the database writer sends a command"
+    },
+    {
+      "who": "room2",
+      "topic": "vayumitra/room2/telemetry",
+      "should_be_allowed": false,
+      "allowed": false,
+      "pass": true,
+      "what": "a wrong password"
+    },
+    {
+      "who": null,
+      "topic": "vayumitra/room2/telemetry",
+      "should_be_allowed": false,
+      "allowed": false,
+      "pass": true,
+      "what": "no login at all"
+    }
+  ]
+}

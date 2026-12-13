@@ -135,7 +135,7 @@ client.on('message', (topic, buf) => {
 // Redraw at most 4 times a second, however many rooms are talking
 setInterval(() => { if (dirty) { dirty = false; render(); } }, 250);
 
-$('grafana-link').href = `http://${HOST}:3000/d/vayumitra`;
+$('grafana-link').href = `http://${HOST}:3000/d/vayumitra-room1`;
 render();
 
 // ---------------- installable app (PWA), same as the room page ----------------

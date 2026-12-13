@@ -29,6 +29,13 @@ const lat = K.ai_latency;
 const rt = K.tests.red_team;
 const aa = K.air_audit || { hidden_faults: [], false_weak_fan_scenarios: [] };
 const hf = aa.hidden_faults[0] || {};
+// Building recording, load test and broker access-rule check (each written by its own command)
+const readResult = (name) => JSON.parse(fs.readFileSync(path.join(ROOT, 'results', name), 'utf8'));
+const B = readResult('building_kpi.json');          // python -m edge.record_building
+const LT = readResult('load_test.json');            // python tools/load_test.py
+const TOP = LT.levels[LT.levels.length - 1];
+const ACL = readResult('mqtt_acl.json');            // python tools/check_mqtt_acl.py
+const DEMO_URL = 'nexus-888.github.io/vayumitra';
 const fmt = (x, d = 0) => (x === null || x === undefined ? 'n/a'
   : Number(x).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }));
 
@@ -143,7 +150,7 @@ function arrow(slide, x1, y1, x2, y2) {
 
 // ===== 4. Architecture =====
 {
-  const slide = content('Architecture: edge + private MING stack + Gemini', 'Edge in Python simulates the Raspberry Pi. Mosquitto, Node-RED, Telegraf, InfluxDB and Grafana run in Docker with one command. Gemini Flash on the free tier, behind a quota guard.');
+  const slide = content('Architecture: edge + private MING stack + Gemini', 'One edge device per room (Python, simulating a Raspberry Pi; 3 rooms in the demo). Mosquitto, Node-RED, Telegraf, InfluxDB and Grafana run in Docker with one command. Gemini Flash behind a quota guard.');
   const box = (x, y, w, h, title, body, fill) => {
     slide.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, fill: { color: fill }, line: { color: fill }, rectRadius: 0.1 });
     txt(slide, title, { x: x + 0.2, y: y + 0.15, w: w - 0.4, h: 0.45, fontSize: 16, bold: true });
@@ -243,6 +250,19 @@ function arrow(slide, x1, y1, x2, y2) {
   stat(slide, 10.6, 5.3, 2.1, `${aa.false_weak_fan_scenarios.length}`, 'false weak-fan alarms in the other scenarios', COL.green, 40);
 }
 
+// ===== 9c. Building =====
+{
+  const slide = content('★ The building, not just a room', `3 rooms, one device each, recorded from the live stack (python -m edge.record_building): ${B.acts_correct}/${B.acts_total} acts correct; ${B.ai_decisions_passing_all_checks} of ${B.ai_decisions} AI decisions in all rooms passed all three checks.`);
+  const steps = [['Every room on its own', 'Its own device, rules, AI and checks. Add a room = one more device with a new ROOM_ID; nothing else changes'],
+    ['Gas anywhere holds every fan', 'Kitchen leak → every room is told where and what to do; no fan is switched in ANY room (policy-enforced)'],
+    ['Same problem in many rooms = shared cause', 'Dust rising in several rooms with windows open is the city\'s air: close windows everywhere']];
+  steps.forEach(([t, b], i) => step(slide, 0.6, 1.45 + i * 1.3, 5.6, 1.15, i + 1, t, b));
+  image(slide, 'building_gas_alert.png', 6.5, 1.5, 6.2, 3.6, { alt: 'Building overview during a kitchen gas leak: red building alert, fans held in every room' });
+  stat(slide, 0.6, 5.3, 2.8, `${B.acts_correct}/${B.acts_total}`, 'demo acts with exactly the right building alerts', COL.teal, 40);
+  stat(slide, 3.5, 5.3, 2.8, `${B.fan_commands_during_building_alert}`, 'fan commands sent during a building gas alert', COL.green, 40);
+  stat(slide, 6.6, 5.3, 6.0, `${B.alert_after_edge_alarm_ms.map((x) => fmt(x)).join(', ')} ms`, 'from the kitchen\'s edge alarm to the building-wide alert', COL.red, 40);
+}
+
 // ===== 10. Privacy =====
 {
   const slide = content('Privacy-first multimodal', 'No video and no audio recording. One photo only when an event needs it or someone asks; faces blurred on the device, re-scanned by stricter detectors, only the blurred copy leaves.');
@@ -252,12 +272,25 @@ function arrow(slide, x1, y1, x2, y2) {
   txt(slide, 'Microphone: only a noise level and a speech share. Photos: public-domain stand-ins in Round 2, Pi Camera in the finale.', { x: 7.0, y: 5.6, w: 5.6, h: 1.0, fontSize: 14 });
 }
 
+// ===== 10b. Deploy + scale =====
+{
+  const el = TOP.event_latency_ms;
+  const slide = content('Built to deploy, built to scale', `Load test (python tools/load_test.py): real simulator streams for ${TOP.rooms} rooms at ${fmt(TOP.speed)}× through the whole stack on one laptop; every one of ${TOP.ai_decisions} AI decisions still passed all three checks.`);
+  stat(slide, 0.6, 1.5, 4.0, fmt(TOP.equivalent_real_time_rooms), 'rooms\' worth of messages on one stack', COL.teal);
+  stat(slide, 4.75, 1.5, 4.0, `${fmt(el.median)} ms`, `median delay from reading to event (p95 ${fmt(el.p95)} ms)`, COL.teal);
+  stat(slide, 8.9, 1.5, 3.8, `${ACL.passed}/${ACL.cases}`, 'broker access-rule checks passed', COL.green);
+  card(slide, 0.6, 3.75, 3.9, 2.95, { title: 'Add a room = one device', body: 'Each device has a ROOM_ID. Node-RED, Grafana and the building page pick it up with no code changes.', bodySize: 15 });
+  card(slide, 4.72, 3.75, 3.9, 2.95, { title: 'Locked-down broker', body: 'Logins, TLS and per-room rules: a kitchen device cannot fake the classroom\'s readings or gas alarm; people cannot switch fans directly.', bodySize: 15 });
+  card(slide, 8.84, 3.75, 3.9, 2.95, { title: 'Works without internet', body: 'Alarms, events, building alerts and rule-based advice keep running; only new AI answers pause. The AI budget, not computing, grows with the building.', bodySize: 15, fill: COL.paleAmber });
+}
+
 // ===== 11. Prototype =====
 {
-  const slide = content('Working prototype: one click, full stack', 'Double-click start.bat (or docker compose up -d): Copilot UI at localhost:1880/copilot, Grafana at localhost:3000, Node-RED flow at localhost:1880.');
-  image(slide, 'copilot.png', 0.6, 1.4, 6.3, 3.6, { alt: 'Copilot UI' });
-  image(slide, 'grafana.png', 7.1, 1.4, 5.6, 3.6, { alt: 'Grafana dashboard' });
-  image(slide, 'nodered.png', 3.2, 5.1, 6.9, 1.85, { alt: 'Node-RED flow' });
+  const slide = content('Working prototype: try it three ways', `No install: web demo at ${DEMO_URL} (a recording of the real stack). One command: start.bat or docker compose up -d. Or hand SETUP_WITH_AI.md to an AI coding agent.`);
+  image(slide, 'building.png', 0.6, 1.4, 6.3, 3.6, { alt: 'Building overview with three rooms' });
+  image(slide, 'copilot.png', 7.1, 1.4, 5.6, 3.6, { alt: 'Copilot for one room' });
+  image(slide, 'grafana.png', 0.6, 5.1, 6.0, 1.85, { alt: 'Grafana dashboard' });
+  image(slide, 'nodered.png', 6.8, 5.1, 5.9, 1.85, { alt: 'Node-RED flow' });
 }
 
 // ===== 12. KPIs =====
@@ -276,9 +309,11 @@ function arrow(slide, x1, y1, x2, y2) {
     [cell('Privacy (bonus)'), cell(`${pv.faces_detectable_after_blur} faces detectable; ${pv.raw_images_published} raw images published`), cell('0 and 0')],
     [cell('Data reduction (bonus)'), cell(`~${fmt(dr.readings_per_day)} readings/day → ~${fmt(dr.ai_calls_per_day, 1)} AI calls/day; median ${fmt(dr.median_prompt_tokens)} tokens`), cell('report')],
     [cell('AI latency (bonus)'), cell(`median ${fmt(lat.median_gemini_ms)} ms real Gemini (${lat.answers_measured} answers)`), cell('report')],
+    [cell('Building correlation (bonus)'), cell(`${B.acts_correct}/${B.acts_total} acts correct; ${B.fan_commands_during_building_alert} fan commands during a building alert`), cell('new KPI')],
+    [cell('Scale (bonus)'), cell(`${fmt(TOP.equivalent_real_time_rooms)} rooms' message rate; median event delay ${fmt(TOP.event_latency_ms.median)} ms`), cell('report')],
   ];
   slide.addTable(rows, { x: 0.6, y: 1.4, w: 12.1, colW: [3.0, 6.9, 2.2], border: { type: 'solid', color: COL.line, pt: 0.75 },
-    fontFace: FONT_BODY, rowH: 0.5, autoPage: false });
+    fontFace: FONT_BODY, rowH: 0.44, autoPage: false });
 }
 
 // ===== 13. Novelty + roadmap =====
@@ -290,6 +325,7 @@ function arrow(slide, x1, y1, x2, y2) {
     + '[6] Lee et al., arXiv:2507.04748 · [7] Pan & Nipu, arXiv:2511.03706 · [8] Vieira et al., arXiv:2609.17954' });
   card(slide, 6.8, 1.5, 5.9, 5.2, { num: '→', title: 'Roadmap to the finale (Jan 2027)', body:
     'Real sensors on a Raspberry Pi (wiring and pin map ready), est. ₹3,100–5,100 plus the PMS5003 and INMP441 we own\n\n'
+    + 'Real devices in two rooms: the building alert across real hardware\n\n'
     + 'Kannada and Hindi answers\n\n20 scenarios with human 1–5 relevance ratings\n\nPromises for AC advice (outdoor sensor + thermal model)\n\n'
     + `Code, docs, KPI report and every real AI answer: ${REPO}` });
 }
@@ -299,7 +335,7 @@ function arrow(slide, x1, y1, x2, y2) {
   const slide = pres.addSlide({ masterName: 'DARK' });
   slide.addText('VayuMitra keeps its promises, and tells you when it can\'t', { placeholder: 'title' });
   n += 1;
-  txt(slide, `${REPO}  ·  demo video in the README`, { x: 0.8, y: 4.0, w: 11.7, h: 0.6, fontSize: 20, color: 'CFE3E0' });
+  txt(slide, `${REPO}  ·  web demo: ${DEMO_URL}  ·  video in the README`, { x: 0.8, y: 4.0, w: 11.7, h: 0.6, fontSize: 20, color: 'CFE3E0' });
   txt(slide, 'Team Node Ninjas · SIC Hackathon 2026', { x: 0.8, y: 4.7, w: 11.7, h: 0.5, fontSize: 16, color: 'CFE3E0' });
 }
 

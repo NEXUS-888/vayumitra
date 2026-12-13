@@ -363,7 +363,7 @@ function ask(q) {
 $('ask-form').addEventListener('submit', (e) => { e.preventDefault(); ask($('ask-input').value); $('ask-input').value = ''; });
 $('ask-chips').addEventListener('click', (e) => { if (e.target.tagName === 'BUTTON') ask(e.target.textContent); });
 
-$('grafana-link').href = `http://${HOST}:3000/d/vayumitra?var-room=${encodeURIComponent(ROOM_ID)}`;
+$('grafana-link').href = `http://${HOST}:3000/d/vayumitra-room1?var-room=${encodeURIComponent(ROOM_ID)}`;
 renderTiles();
 
 // ---------------- installable app (PWA) ----------------

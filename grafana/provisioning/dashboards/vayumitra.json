@@ -1,5 +1,5 @@
 {
-  "uid": "vayumitra",
+  "uid": "vayumitra-room1",
   "title": "VayuMitra",
   "description": "Live simulated rooms: pick the room at the top. Telemetry, features, safety state, AI checks. Data: MQTT -> Telegraf -> InfluxDB.",
   "tags": [

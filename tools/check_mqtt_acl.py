@@ -6,6 +6,7 @@ Starts a throw-away Mosquitto (same image as the stack) with the production pass
 (TLS left out, so no certificates are needed for the check), then tries allowed and forbidden
 actions and checks what a Node-RED subscriber actually receives.
 """
+import json
 import subprocess
 import sys
 import tempfile
@@ -68,6 +69,11 @@ def main():
             verdict = ("allowed" if i in got else "blocked")
             print(f"{('PASS' if passed else 'FAIL') + ' ' + verdict:16} {str(user):9} {topic:28} {what}")
         print("\nAll access rules behave as documented." if ok else "\nSOME RULES DID NOT BEHAVE AS DOCUMENTED.")
+        rows = [{"who": u, "topic": t, "should_be_allowed": a, "allowed": i in got, "pass": (i in got) == a, "what": w}
+                for i, (u, _, t, a, w) in enumerate(CASES)]
+        (ROOT / "results" / "mqtt_acl.json").write_text(json.dumps({
+            "generated_at": time.strftime("%Y-%m-%d %H:%M"), "cases": len(rows),
+            "passed": sum(r["pass"] for r in rows), "rows": rows}, indent=2) + "\n", encoding="utf-8", newline="\n")
         sys.exit(0 if ok else 1)
     finally:
         sh("docker", "rm", "-f", NAME, check=False)
