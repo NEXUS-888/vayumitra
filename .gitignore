@@ -50,3 +50,5 @@ video/remotion/public/
 video/remotion/out/
 video/voice/*
 !video/voice/.gitkeep
+# Phone footage of the ESP32 node for the video (large; kept local)
+video/hardware/

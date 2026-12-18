@@ -5,7 +5,7 @@ import {
   AbsoluteFill, Audio, Easing, Img, OffthreadVideo, Sequence, interpolate, spring, staticFile,
   useCurrentFrame,
 } from 'remotion';
-import { SCENES, FPS, sceneText } from './scenes';
+import { resolveScenes, FPS, sceneText } from './scenes';
 
 const C = {
   ink: '#1D2A2C', teal: '#1F6F6A', tealPale: '#E8F2F0', paper: '#F4F7F6', amber: '#B7791F',
@@ -82,7 +82,7 @@ function ClipShot({ shot, prevRect, len }) {
   return (
     <Zoomed fromRect={prevRect} toRect={shot.zoom}>
       <OffthreadVideo src={staticFile(`clips/${shot.clip}.mp4`)} trimBefore={Math.round(shot.from * FPS)}
-        playbackRate={rate} muted style={{ width: W, height: H }} />
+        playbackRate={rate} muted style={{ width: W, height: H, objectFit: 'contain', background: C.ink }} />
     </Zoomed>
   );
 }
@@ -306,6 +306,7 @@ function Scene({ scene, durationF, manifest }) {
       {Card ? <Card step={step} frame={frame} manifest={manifest} shotFrom={shotFrom} /> : (
         <Framed>
           {shots.map(({ shot, i, from, len }) => {
+            if (shot.card) return null;
             const prev = shots[i - 1]?.shot;
             const prevRect = prev && (prev.clip === shot.clip && prev.image === shot.image) ? prev.zoom : undefined;
             return (
@@ -317,6 +318,14 @@ function Scene({ scene, durationF, manifest }) {
           })}
         </Framed>
       )}
+      {!Card && shots.filter(({ shot }) => shot.card).map(({ shot, i, from, len }) => {
+        const ShotCard = cards[shot.card];
+        return (
+          <Sequence key={`c${i}`} from={from} durationInFrames={len}>
+            <AbsoluteFill style={{ background: C.ink }}><ShotCard step={0} frame={frame - from} manifest={manifest} shotFrom={[0]} /></AbsoluteFill>
+          </Sequence>
+        );
+      })}
       {!Card && <SceneLabel text={scene.title} />}
       {shots.map(({ shot, i, from, len, speechFrom }) => (
         <Sequence key={`s${i}`} from={from} durationInFrames={len} layout="none">
@@ -332,7 +341,7 @@ export function VayuMitraVideo({ manifest, durations }) {
   let from = 0;
   return (
     <AbsoluteFill style={{ background: C.ink }}>
-      {SCENES.map((scene, i) => {
+      {resolveScenes(manifest).map((scene, i) => {
         const d = durations[i];
         const seq = (
           <Sequence key={scene.id} from={from} durationInFrames={d} name={`${scene.id} ${scene.title}`}>

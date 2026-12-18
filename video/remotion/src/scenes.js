@@ -101,6 +101,17 @@ export const SCENES = [
     shots: [
       { say: 'For the finale we\'re moving to real hardware: an ESP32 in the room with the gas alarm on the board, and a Raspberry Pi 4 running everything else.' },
     ],
+    // Used instead when real ESP32 footage is in video/hardware/ (board.mp4 and gas_test.mp4).
+    // The from/to seconds are set after watching the footage.
+    withFootage: {
+      title: 'Our ESP32 node',
+      shots: [
+        { say: 'And this is our ESP32 sensor node, already built.', clip: 'hw_board', from: 0, to: 6 },
+        { say: 'We switch the Wi-Fi off and release a little gas from an unlit lighter near the sensor.', clip: 'hw_gas_test', from: 0, to: 6 },
+        { say: 'The buzzer and the red light go off on the board itself, and the fan is locked.', clip: 'hw_gas_test', from: 6, to: 12 },
+        { say: 'For the finale, a Raspberry Pi 4 will run everything else.', card: 'hardware' },
+      ],
+    },
   },
   {
     id: 'scene11', title: 'Close', card: 'close',
@@ -114,6 +125,16 @@ export const SCENES = [
 export const FPS = 30;
 export const PAD_S = 0.6;            // pause after each voice recording before the next scene
 export const CHARS_PER_S = 14;       // speaking speed used until a scene is recorded (~150 words/min)
+
+// The scenes for this render: a scene with `withFootage` switches to it when that footage exists.
+export function resolveScenes(manifest) {
+  return SCENES.map((s) => {
+    if (!s.withFootage) return s;
+    const need = s.withFootage.shots.filter((x) => x.clip).map((x) => x.clip);
+    const have = need.every((c) => manifest && manifest.clips && manifest.clips[c]);
+    return have ? { ...s, ...s.withFootage, card: undefined } : s;
+  });
+}
 
 export const sceneText = (scene) => scene.shots.map((s) => s.say).join(' ');
 export const defaultSeconds = (scene) => sceneText(scene).length / CHARS_PER_S + 1.2;

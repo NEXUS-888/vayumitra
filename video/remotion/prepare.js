@@ -48,6 +48,24 @@ for (const name of CLIPS) {
   clips[name] = seconds(out);
 }
 
+// Real hardware footage from your phone: video/hardware/board.* and gas_test.* -> clips/hw_*.mp4
+const HW = path.join(ROOT, 'video', 'hardware');
+if (fs.existsSync(HW)) {
+  for (const f of fs.readdirSync(HW)) {
+    const m = f.match(/^(.+)\.(mp4|mov|m4v|webm)$/i);
+    if (!m) continue;
+    const src = path.join(HW, f);
+    const out = path.join(PUB, 'clips', `hw_${m[1].toLowerCase()}.mp4`);
+    if (!fs.existsSync(out) || fs.statSync(out).mtimeMs < fs.statSync(src).mtimeMs) {
+      console.log(`converting hardware clip ${f} -> mp4`);
+      // Codec change only (Remotion's ffmpeg has few filters); the video fits it to the frame.
+      remotion('ffmpeg', ['-y', '-v', 'error', '-i', src,
+        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', '30', '-an', out]);
+    }
+    clips[`hw_${m[1].toLowerCase()}`] = seconds(out);
+  }
+}
+
 // Voice: scene01..scene10, any of these formats. Missing scenes fall back to the default length.
 const voice = {};
 for (let i = 1; i <= 20; i++) {
@@ -81,4 +99,4 @@ const redTeam = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'js', 'bad_r
   .map((c) => c.name || c.id);
 
 fs.writeFileSync(path.join(PUB, 'manifest.json'), JSON.stringify({ clips, voice, kpi, redTeam }, null, 2));
-console.log(`manifest: ${Object.keys(clips).length} clips, ${Object.keys(voice).length}/10 voice files`);
+console.log(`manifest: ${Object.keys(clips).length} clips, ${Object.keys(voice).length} voice files`);

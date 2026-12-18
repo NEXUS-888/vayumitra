@@ -42,8 +42,34 @@ The video stretches each scene to fit your recording, and the pictures follow yo
 ### Scene 9 · The whole building (about 18 s) · save as `scene09.m4a`
 > Every room gets its own device. When the kitchen leaks gas, every room is warned, and no fan is switched anywhere in the building. When dust rises in three rooms at once, the cause is outside, so it says: close the windows everywhere.
 
-### Scene 10 · Real hardware next (about 12 s) · save as `scene10.m4a`
+### Scene 10 · Real hardware next (about 21 s) · save as `scene10.m4a`
+**Record ONE of these two versions, after filming the hardware.**
+
+**Version A, if the ESP32 gas test worked on camera:**
+> And this is our ESP32 sensor node, already built. We switch the Wi-Fi off and release a little gas from an unlit lighter near the sensor. The buzzer and the red light go off on the board itself, and the fan is locked. For the finale, a Raspberry Pi 4 will run everything else.
+
+**Version B, if there is no hardware footage:**
 > For the finale we're moving to real hardware: an ESP32 in the room with the gas alarm on the board, and a Raspberry Pi 4 running everything else.
 
 ### Scene 11 · Close (about 13 s) · save as `scene11.m4a`
 > The code, the test results and every AI answer are on GitHub, and you can try the demo in your browser. VayuMitra keeps its promises, and tells you when it can't.
+
+---
+
+### Filming the ESP32 node (for scene 10, version A)
+
+Phone held **sideways**, good light, steady (rest your elbows on the table). Save the two clips as
+`video/hardware/board.mp4` and `video/hardware/gas_test.mp4`.
+
+1. **board.mp4 (about 8 s):** a slow pan across the ESP32, MQ-2, buzzer, LEDs and fan. The green LED
+   should be steady (alarm armed).
+2. **gas_test.mp4 (about 15 s), one take with the board and the laptop screen both in view:**
+    - Power the ESP32 at least 2 minutes before (the MQ-2 warms up, then calibrates in clean air).
+    - Open the Serial Monitor (115200 baud) on the laptop, zoomed so its text is readable.
+    - Turn Wi-Fi or the hotspot **off** first.
+    - Hold an **unlit** lighter near the MQ-2 and press the gas release for 1 to 2 seconds.
+    - Keep filming until the buzzer and red LED go off and the screen shows
+     `*** GAS ALARM *** buzzer ON ... ms after the first sample past the threshold. Fan LOCKED.`
+
+**Rules:** never use a flame; only a tiny puff of gas, in a ventilated room. Don't film the `test`
+serial command: it only beeps and spins the fan, it is not gas detection.
