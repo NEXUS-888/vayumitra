@@ -17,7 +17,7 @@ const VOICE = path.join(ROOT, 'video', 'voice');
 
 const CLIPS = ['crowded_meeting', 'lpg_leak', 'clogged_fan'];
 const IMAGES = [
-  [ASSETS, 'architecture.png'], [ASSETS, 'cooking_45s.png'], [ASSETS, 'kitchen_smoke_45s.png'],
+  [ASSETS, 'cooking_45s.png'], [ASSETS, 'kitchen_smoke_45s.png'],
   [ASSETS, 'lpg_leak_32s.png'], [ASSETS, 'copilot_audit.png'], [ASSETS, 'grafana.png'],
   [SHOTS, 'building_gas_alert.png'], [SHOTS, 'building_smog.png'],
 ];

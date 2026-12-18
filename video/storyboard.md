@@ -18,3 +18,6 @@ Numbers in narration: read them off the KPI report / screenshots, never invent t
 | 10 | 2:53–3:00 | Close | "VayuMitra keeps its promises, and tells you when it can't." | tagline + GitHub link + web demo link | title card |
 
 **Honesty line (show small, scenes 3–5):** *Sensor data simulated by a physics model · AI answers are real Gemini responses.*
+
+> **Superseded (2026-12-18):** the video is now defined shot by shot in `video/remotion/src/scenes.js`
+> (narration, clip moments and zoom regions), and `video/NARRATION.md` is generated from it.

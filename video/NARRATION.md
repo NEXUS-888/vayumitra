@@ -1,43 +1,46 @@
-# Narration script (about 3 minutes)
+# Narration script (about 3.3 minutes)
+
+Generated from `video/remotion/src/scenes.js` by `node export_script.mjs`. Edit the scenes there, not here.
 
 Record **one audio file per scene** and put them in `video/voice/`, named exactly
-`scene01.m4a`, `scene02.m4a`, … `scene10.m4a` (`.mp3` or `.wav` also work).
-The video stretches each scene to fit your recording, so you don't need to hit the times exactly.
+`scene01.m4a` … `scene10.m4a` (`.mp3` or `.wav` also work).
+The video stretches each scene to fit your recording, and the pictures follow your sentences.
 
 **How to record (phone is fine):**
 - Quiet room, phone about a hand-width from your mouth, no fan or AC running.
-- Read slowly and calmly; pause at full stops. Leave about 1 second of silence at the start and end.
-- If you stumble, re-record that scene. Don't try to edit audio.
-- Numbers: say them the way they're written below (they come from the KPI report).
+- Speak as if explaining to a friend: calm, not rushed. Pause at full stops.
+- Leave about 1 second of silence at the start and end of each file.
+- If you stumble, re-record that scene. Don't edit the audio.
+- "CO₂" is said "C-O-two". "1906" is said "nineteen-oh-six".
 
 ---
 
-### Scene 1 · Hook (about 10 s)
-> A room can pass every sensor limit and still be stuffy, or unsafe. And most AI assistants never check whether their advice actually worked.
+### Scene 1 · Cold open: a gas leak (about 16 s) · save as `scene01.m4a`
+> This is a gas leak. In about a fifth of a second the alarm goes off and the fan is locked, so nothing can spark. This runs on the device itself, so it works even with the network down, and no AI is involved.
 
-### Scene 2 · What VayuMitra is (about 22 s)
-> This is VayuMitra, an indoor air and safety copilot. A small device in each room handles gas safety on its own. A private MQTT stack stores and connects the data. Gemini explains and decides, but every answer passes three checks before anything happens. In this round, the sensor readings come from a physics simulator. The AI answers are real.
+### Scene 2 · The problem (about 20 s) · save as `scene02.m4a`
+> Most indoor air monitors check one number at a time and turn a light red. They can't tell cooking smoke from a gas leak, and they don't tell you what to do. AI chatbots can explain, but they sometimes invent numbers, and nobody checks if their advice worked.
 
-### Scene 3 · Crowded meeting (about 35 s)
-> Six people in a meeting, window shut. CO₂ climbs. VayuMitra notices, takes one photo with every face blurred, and explains. Every number it says is underlined, and you can see exactly which reading it came from. It switches the fan on and makes a promise: CO₂ near the forecast in ten minutes. That promise is kept. Then four more people squeeze in. CO₂ keeps rising, so VayuMitra sees that its own fan is not enough, and escalates: open the window.
+### Scene 3 · How VayuMitra works (about 30 s) · save as `scene03.m4a`
+> VayuMitra works in four steps. Sensors read the room every few seconds. Rules turn those readings into events, like stale air or a gas leak. Only then do we ask Google's Gemini what is going on and what to do. Before anything happens, its answer must pass three checks: correct format, every number real, and a safe action. In this round the sensors are simulated, but every AI answer you will see is real.
 
-### Scene 4 · Gas leak (about 28 s)
-> Now a gas leak, with no flame. The alarm fires on the device itself in about two hundred milliseconds, even with the network down. It also locks the fan, because switching it on or off could cause a spark. The AI can't override any of this. It only explains afterwards: leave the room, don't touch switches, call nineteen-oh-six.
+### Scene 4 · A crowded meeting (about 32 s) · save as `scene04.m4a`
+> Here's a meeting room: six people, window shut, and CO₂ rising. VayuMitra turns the fan on and explains why. Every underlined number comes from a real reading; if the AI invents one, the answer is rejected. It also makes a promise: in ten minutes, CO₂ should be near 1,060. Ten minutes later it checks: 1,071. Promise kept. But more people have walked in and CO₂ keeps climbing, so it says the fan alone isn't enough: open the window.
 
-### Scene 5 · One sensor, three answers (about 20 s)
-> One gas sensor sees three very different things: cooking, smoke, and an LPG leak. Particles, heat and humidity tell them apart, so the advice is different too: ventilate, leave the room, or close the regulator.
+### Scene 5 · One sensor, three answers (about 16 s) · save as `scene05.m4a`
+> The same gas sensor also reacts to cooking and to smoke. By also looking at dust, heat and humidity, VayuMitra tells them apart. Cooking: ventilate the room. Smoke: get out. Gas: close the regulator and leave.
 
-### Scene 6 · Air Audit (about 22 s)
-> Now we hid a fault: the fan secretly moves only about a third of its air. This time the promise breaks. When the room empties, the CO₂ people left behind fades at exactly the rate fresh air comes in. VayuMitra uses that as a free airflow meter, finds the weak fan, and says: service it.
+### Scene 6 · Testing the checks (about 14 s) · save as `scene06.m4a`
+> To test those three checks, we wrote 24 deliberately bad AI answers: invented numbers, the fan on during a gas leak, even an attempt to silence the alarm. All 24 were blocked.
 
-### Scene 7 · The whole building (about 20 s)
-> Every room has its own device. When the kitchen leaks gas, every other room is warned, and no fan is switched anywhere in the building. When dust rises in three rooms at once, that's the city's air: close the windows everywhere.
+### Scene 7 · A hidden fault: the Air Audit (about 26 s) · save as `scene07.m4a`
+> A harder test: we secretly weakened the fan to a third of its power. So the fan's promise breaks: CO₂ ends up 222 ppm above the forecast, and VayuMitra says so. When the room empties, it times how fast the stale air clears. That shows how much air the fan really moves: 33 percent, close to the hidden 35. So the advice becomes: service the fan.
 
-### Scene 8 · Red team (about 10 s)
-> We attacked our own AI with twenty-four bad answers: made-up numbers, fan on during a leak, silence the alarm. All twenty-four were blocked.
+### Scene 8 · The whole building (about 18 s) · save as `scene08.m4a`
+> Every room gets its own device. When the kitchen leaks gas, every room is warned, and no fan is switched anywhere in the building. When dust rises in three rooms at once, the cause is outside, so it says: close the windows everywhere.
 
-### Scene 9 · Real hardware next (about 12 s)
-> For the finale, this runs on real hardware: an ESP32 in the room, with the gas alarm on the board itself, and a Raspberry Pi 4 as the hub.
+### Scene 9 · Real hardware next (about 12 s) · save as `scene09.m4a`
+> For the finale we're moving to real hardware: an ESP32 in the room with the gas alarm on the board, and a Raspberry Pi 4 running everything else.
 
-### Scene 10 · Close (about 8 s)
-> Try it in your browser, no install needed. VayuMitra keeps its promises, and tells you when it can't.
+### Scene 10 · Close (about 13 s) · save as `scene10.m4a`
+> The code, the test results and every AI answer are on GitHub, and you can try the demo in your browser. VayuMitra keeps its promises, and tells you when it can't.
