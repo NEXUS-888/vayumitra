@@ -43,3 +43,10 @@ web-demo/site/
 
 # ESP32 Wi-Fi password and broker address
 firmware/esp32/vayumitra_node/secrets.h
+
+# Remotion video project: dependencies, copied assets, renders, and voice recordings
+video/remotion/node_modules/
+video/remotion/public/
+video/remotion/out/
+video/voice/*
+!video/voice/.gitkeep

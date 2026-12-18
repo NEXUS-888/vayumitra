@@ -1,0 +1,16 @@
+{
+  "name": "vayumitra-video",
+  "private": true,
+  "description": "Demo video for VayuMitra, built with Remotion. See video/README.md.",
+  "scripts": {
+    "prepare-assets": "node prepare.js",
+    "studio": "node prepare.js && remotion studio src/index.jsx",
+    "render": "node prepare.js && remotion render src/index.jsx VayuMitra out/VayuMitra_demo.mp4"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.548",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.548"
+  }
+}

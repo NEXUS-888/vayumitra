@@ -1,0 +1,26 @@
+import React from 'react';
+import { Composition, staticFile } from 'remotion';
+import { VayuMitraVideo } from './Video';
+import { SCENES, FPS, PAD_S } from './scenes';
+
+// Each scene lasts as long as its voice recording (+ a short pause), or its default length if
+// that scene has not been recorded yet. prepare.js measured the recordings into manifest.json.
+async function calculateMetadata() {
+  const manifest = await (await fetch(staticFile('manifest.json'))).json();
+  const durations = SCENES.map((s) => {
+    const v = manifest.voice[s.id];
+    return Math.round((v ? v.seconds + PAD_S : s.seconds) * FPS);
+  });
+  return {
+    durationInFrames: durations.reduce((a, b) => a + b, 0),
+    props: { manifest, durations },
+  };
+}
+
+export function Root() {
+  return (
+    <Composition id="VayuMitra" component={VayuMitraVideo} width={1920} height={1080} fps={FPS}
+      durationInFrames={FPS * 180} defaultProps={{ manifest: null, durations: [] }}
+      calculateMetadata={calculateMetadata} />
+  );
+}
