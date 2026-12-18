@@ -18,8 +18,8 @@ const VOICE = path.join(ROOT, 'video', 'voice');
 const CLIPS = ['crowded_meeting', 'lpg_leak', 'clogged_fan'];
 const IMAGES = [
   [ASSETS, 'cooking_45s.png'], [ASSETS, 'kitchen_smoke_45s.png'],
-  [ASSETS, 'lpg_leak_32s.png'], [ASSETS, 'copilot_audit.png'], [ASSETS, 'grafana.png'],
-  [SHOTS, 'building_gas_alert.png'], [SHOTS, 'building_smog.png'],
+  [ASSETS, 'lpg_leak_32s.png'], [ASSETS, 'copilot_audit.png'], 
+  [SHOTS, 'building_gas_alert.png'], [SHOTS, 'nodered.png'], [SHOTS, 'grafana.png'], [SHOTS, 'building_smog.png'],
 ];
 
 // Remotion ships its own ffmpeg/ffprobe; use those so nothing else needs installing.
@@ -50,7 +50,7 @@ for (const name of CLIPS) {
 
 // Voice: scene01..scene10, any of these formats. Missing scenes fall back to the default length.
 const voice = {};
-for (let i = 1; i <= 10; i++) {
+for (let i = 1; i <= 20; i++) {
   const id = `scene${String(i).padStart(2, '0')}`;
   const file = ['m4a', 'mp3', 'wav', 'aac', 'ogg'].map((ext) => `${id}.${ext}`)
     .find((f) => fs.existsSync(path.join(VOICE, f)));

@@ -25,7 +25,7 @@ The video stretches each scene to fit your recording, and the pictures follow yo
 - Speak as if explaining to a friend: calm, not rushed. Pause at full stops.
 - Leave about 1 second of silence at the start and end of each file.
 - If you stumble, re-record that scene. Don't edit the audio.
-- "CO₂" is said "C-O-two". "1906" is said "nineteen-oh-six".
+- "CO₂" is said "C-O-two", "1906" "nineteen-oh-six", "MQTT" "M-Q-T-T".
 
 ---
 `;

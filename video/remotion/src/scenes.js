@@ -47,7 +47,16 @@ export const SCENES = [
     ],
   },
   {
-    id: 'scene04', title: 'A crowded meeting',
+    id: 'scene04', title: 'Under the hood',
+    shots: [
+      { say: 'Under the hood, it’s a standard IoT stack.', image: 'nodered.png' },
+      { say: 'Each room’s device sends its readings over MQTT to our own Mosquitto broker.', image: 'nodered.png', zoom: [200, 100, 700, 520] },
+      { say: 'Node-RED runs the rules, calls Gemini and applies the three checks. This is the real flow.', image: 'nodered.png', zoom: [480, 100, 700, 460] },
+      { say: 'Telegraf stores every reading in InfluxDB, and Grafana charts it. One Docker command starts it all.', image: 'grafana.png' },
+    ],
+  },
+  {
+    id: 'scene05', title: 'A crowded meeting',
     shots: [
       { say: 'Here\'s a meeting room: six people, window shut, and CO₂ rising.', clip: 'crowded_meeting', from: 33, to: 38, zoom: R.tiles },
       { say: 'VayuMitra turns the fan on and explains why. Every underlined number comes from a real reading; if the AI invents one, the answer is rejected.', clip: 'crowded_meeting', from: 36, to: 46, zoom: R.ai },
@@ -57,7 +66,7 @@ export const SCENES = [
     ],
   },
   {
-    id: 'scene05', title: 'One sensor, three answers', card: 'triptych',
+    id: 'scene06', title: 'One sensor, three answers', card: 'triptych',
     shots: [
       { say: 'The same gas sensor also reacts to cooking and to smoke.' },
       { say: 'By also looking at dust, heat and humidity, VayuMitra tells them apart.' },
@@ -65,14 +74,14 @@ export const SCENES = [
     ],
   },
   {
-    id: 'scene06', title: 'Testing the checks', card: 'redteam',
+    id: 'scene07', title: 'Testing the checks', card: 'redteam',
     shots: [
       { say: 'To test those three checks, we wrote 24 deliberately bad AI answers: invented numbers, the fan on during a gas leak, even an attempt to silence the alarm.' },
       { say: 'All 24 were blocked.' },
     ],
   },
   {
-    id: 'scene07', title: 'A hidden fault: the Air Audit',
+    id: 'scene08', title: 'A hidden fault: the Air Audit',
     shots: [
       { say: 'A harder test: we secretly weakened the fan to a third of its power.', clip: 'clogged_fan', from: 36, to: 44, zoom: R.tiles },
       { say: 'So the fan\'s promise breaks: CO₂ ends up 222 ppm above the forecast, and VayuMitra says so.', clip: 'clogged_fan', from: 58, to: 66, zoom: [1330, 560, 560, 160] },
@@ -81,20 +90,20 @@ export const SCENES = [
     ],
   },
   {
-    id: 'scene08', title: 'The whole building',
+    id: 'scene09', title: 'The whole building',
     shots: [
       { say: 'Every room gets its own device. When the kitchen leaks gas, every room is warned, and no fan is switched anywhere in the building.', image: 'building_gas_alert.png', zoom: [0, 0, 1920, 760] },
       { say: 'When dust rises in three rooms at once, the cause is outside, so it says: close the windows everywhere.', image: 'building_smog.png', zoom: [0, 0, 1920, 760] },
     ],
   },
   {
-    id: 'scene09', title: 'Real hardware next', card: 'hardware',
+    id: 'scene10', title: 'Real hardware next', card: 'hardware',
     shots: [
       { say: 'For the finale we\'re moving to real hardware: an ESP32 in the room with the gas alarm on the board, and a Raspberry Pi 4 running everything else.' },
     ],
   },
   {
-    id: 'scene10', title: 'Close', card: 'close',
+    id: 'scene11', title: 'Close', card: 'close',
     shots: [
       { say: 'The code, the test results and every AI answer are on GitHub, and you can try the demo in your browser.' },
       { say: 'VayuMitra keeps its promises, and tells you when it can\'t.' },

@@ -1,9 +1,9 @@
-# Narration script (about 3.3 minutes)
+# Narration script (about 3.7 minutes)
 
 Generated from `video/remotion/src/scenes.js` by `node export_script.mjs`. Edit the scenes there, not here.
 
 Record **one audio file per scene** and put them in `video/voice/`, named exactly
-`scene01.m4a` … `scene10.m4a` (`.mp3` or `.wav` also work).
+`scene01.m4a` … `scene11.m4a` (`.mp3` or `.wav` also work).
 The video stretches each scene to fit your recording, and the pictures follow your sentences.
 
 **How to record (phone is fine):**
@@ -11,7 +11,7 @@ The video stretches each scene to fit your recording, and the pictures follow yo
 - Speak as if explaining to a friend: calm, not rushed. Pause at full stops.
 - Leave about 1 second of silence at the start and end of each file.
 - If you stumble, re-record that scene. Don't edit the audio.
-- "CO₂" is said "C-O-two". "1906" is said "nineteen-oh-six".
+- "CO₂" is said "C-O-two", "1906" "nineteen-oh-six", "MQTT" "M-Q-T-T".
 
 ---
 
@@ -24,23 +24,26 @@ The video stretches each scene to fit your recording, and the pictures follow yo
 ### Scene 3 · How VayuMitra works (about 30 s) · save as `scene03.m4a`
 > VayuMitra works in four steps. Sensors read the room every few seconds. Rules turn those readings into events, like stale air or a gas leak. Only then do we ask Google's Gemini what is going on and what to do. Before anything happens, its answer must pass three checks: correct format, every number real, and a safe action. In this round the sensors are simulated, but every AI answer you will see is real.
 
-### Scene 4 · A crowded meeting (about 32 s) · save as `scene04.m4a`
+### Scene 4 · Under the hood (about 23 s) · save as `scene04.m4a`
+> Under the hood, it’s a standard IoT stack. Each room’s device sends its readings over MQTT to our own Mosquitto broker. Node-RED runs the rules, calls Gemini and applies the three checks. This is the real flow. Telegraf stores every reading in InfluxDB, and Grafana charts it. One Docker command starts it all.
+
+### Scene 5 · A crowded meeting (about 32 s) · save as `scene05.m4a`
 > Here's a meeting room: six people, window shut, and CO₂ rising. VayuMitra turns the fan on and explains why. Every underlined number comes from a real reading; if the AI invents one, the answer is rejected. It also makes a promise: in ten minutes, CO₂ should be near 1,060. Ten minutes later it checks: 1,071. Promise kept. But more people have walked in and CO₂ keeps climbing, so it says the fan alone isn't enough: open the window.
 
-### Scene 5 · One sensor, three answers (about 16 s) · save as `scene05.m4a`
+### Scene 6 · One sensor, three answers (about 16 s) · save as `scene06.m4a`
 > The same gas sensor also reacts to cooking and to smoke. By also looking at dust, heat and humidity, VayuMitra tells them apart. Cooking: ventilate the room. Smoke: get out. Gas: close the regulator and leave.
 
-### Scene 6 · Testing the checks (about 14 s) · save as `scene06.m4a`
+### Scene 7 · Testing the checks (about 14 s) · save as `scene07.m4a`
 > To test those three checks, we wrote 24 deliberately bad AI answers: invented numbers, the fan on during a gas leak, even an attempt to silence the alarm. All 24 were blocked.
 
-### Scene 7 · A hidden fault: the Air Audit (about 26 s) · save as `scene07.m4a`
+### Scene 8 · A hidden fault: the Air Audit (about 26 s) · save as `scene08.m4a`
 > A harder test: we secretly weakened the fan to a third of its power. So the fan's promise breaks: CO₂ ends up 222 ppm above the forecast, and VayuMitra says so. When the room empties, it times how fast the stale air clears. That shows how much air the fan really moves: 33 percent, close to the hidden 35. So the advice becomes: service the fan.
 
-### Scene 8 · The whole building (about 18 s) · save as `scene08.m4a`
+### Scene 9 · The whole building (about 18 s) · save as `scene09.m4a`
 > Every room gets its own device. When the kitchen leaks gas, every room is warned, and no fan is switched anywhere in the building. When dust rises in three rooms at once, the cause is outside, so it says: close the windows everywhere.
 
-### Scene 9 · Real hardware next (about 12 s) · save as `scene09.m4a`
+### Scene 10 · Real hardware next (about 12 s) · save as `scene10.m4a`
 > For the finale we're moving to real hardware: an ESP32 in the room with the gas alarm on the board, and a Raspberry Pi 4 running everything else.
 
-### Scene 10 · Close (about 13 s) · save as `scene10.m4a`
+### Scene 11 · Close (about 13 s) · save as `scene11.m4a`
 > The code, the test results and every AI answer are on GitHub, and you can try the demo in your browser. VayuMitra keeps its promises, and tells you when it can't.
