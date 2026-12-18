@@ -211,8 +211,13 @@ Building KPI + web-demo recording: `python -m edge.record_building` (rooms runni
 | Camera: public-domain stock photos (credits in `assets/photos/CREDITS.md`) | Face blurring and its verification |
 | Fan, buzzer and LED (state only) | **Gemini answers**: real API calls, recorded and replayed |
 
-The code reads sensors through a `SensorSource` interface. For the finale the same code runs on a
-Raspberry Pi with real sensors: [docs/HARDWARE.md](docs/HARDWARE.md) (wiring, pin map, parts).
+The code reads sensors through a `SensorSource` interface. For the finale, an **ESP32** sensor node
+reads real sensors (DHT11, INMP441 microphone, MQ-2 gas, window switch) and runs the gas alarm and
+fan lock on the board itself; a **Raspberry Pi 4** hub runs the same MING stack and AI over Wi-Fi MQTT,
+with the same topics. The ESP32 firmware is already in [`firmware/esp32/`](firmware/esp32/) (it compiles,
+and its gas rule is unit-tested in CI). CO₂ and PM2.5 stay simulated and labelled, because real sensors
+for them cost ₹1,500+ each and our parts budget is ₹500. Parts and pin map:
+[docs/HARDWARE.md](docs/HARDWARE.md) · wiring and flashing: [docs/WIRING.md](docs/WIRING.md).
 Because the room model and the forecaster share physics, Promise Ledger accuracy here is an upper
 bound; with real sensors the gaps (and diagnoses) will be larger. One scenario (`clogged_fan`) breaks
 that symmetry on purpose: it hides a weak fan inside the physics, and VayuMitra has to discover it.
@@ -228,8 +233,11 @@ scenarios/     11 scenario stories (YAML), one with a hidden fault
 buildings/     demo.yaml: which room plays which story, act by act
 recorded/      every real Gemini prompt and answer
 results/       KPI_REPORT.md, kpi.json, building_kpi.json, LOAD_TEST.md, screenshots
-tests/         python/ (pytest) and js/ (node --test, incl. red team, building and scenario fixtures)
-docs/          INTELLIGENCE, SAFETY, AI_PIPELINE, PROMISE_LEDGER, AIR_AUDIT, DEPLOYMENT, SCALING, HARDWARE, KPI_METHOD
+tests/         python/ (pytest), js/ (node --test, incl. red team, building and scenario fixtures),
+               firmware/ (C++ test of the ESP32 gas rule)
+firmware/      esp32/: finale sensor node (Arduino): sensors, local gas alarm + fan lock, MQTT
+docs/          INTELLIGENCE, SAFETY, AI_PIPELINE, PROMISE_LEDGER, AIR_AUDIT, DEPLOYMENT, SCALING, HARDWARE,
+               WIRING, KPI_METHOD
 web-demo/      the no-install demo: recording + player (GitHub Pages builds it with tools/build_web_demo.py)
 tools/         load test, MQTT access-rule check, web-demo build
 grafana/ telegraf/ mosquitto/   stack configuration (mosquitto/production/: logins, access rules, TLS)
@@ -238,11 +246,11 @@ video/         storyboard and assets for the demo video
 
 ## Roadmap to the finale (January 2027)
 
-- Real sensors on a Raspberry Pi ([docs/HARDWARE.md](docs/HARDWARE.md)); camera people count feeds the occupancy rule.
+- Live demo on real hardware: ESP32 sensor node + Raspberry Pi 4 hub ([docs/HARDWARE.md](docs/HARDWARE.md)); a phone camera's people count feeds the occupancy rule.
 - Kannada and Hindi answers (the language field already exists in the context).
 - 20 scenarios with human 1–5 relevance ratings.
 - Promises for AC and window-closing advice (needs an outdoor sensor and a thermal model).
-- Real devices in two rooms, to show the building alert across real hardware (the software already runs many rooms).
+- More ESP32 nodes = more rooms (the software already runs many rooms; each device only needs its own `ROOM_ID`).
 
 ## References
 

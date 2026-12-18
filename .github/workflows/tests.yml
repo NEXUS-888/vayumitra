@@ -1,4 +1,4 @@
-# Unit tests on every push: Python (edge) + JavaScript (Node-RED logic).
+# Unit tests on every push: Python (edge) + JavaScript (Node-RED logic) + C++ (ESP32 gas rule).
 # No Docker and no API key needed; the AI tests use a mock Gemini.
 name: tests
 on: [push, pull_request]
@@ -19,3 +19,7 @@ jobs:
           python -m pytest -q
       - name: JavaScript tests
         run: node --test "tests/js/**/*.test.js"
+      - name: ESP32 gas rule tests (C++)
+        run: |
+          g++ -std=c++17 -Wall -Wextra -I firmware/esp32/vayumitra_node tests/firmware/test_gas_rule.cpp -o test_gas_rule
+          ./test_gas_rule

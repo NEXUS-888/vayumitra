@@ -40,3 +40,6 @@ video/assets/*.webm
 
 # Web demo build output (GitHub Actions rebuilds it)
 web-demo/site/
+
+# ESP32 Wi-Fi password and broker address
+firmware/esp32/vayumitra_node/secrets.h

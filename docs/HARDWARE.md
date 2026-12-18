@@ -1,59 +1,91 @@
 # Hardware plan for the finale
 
 Round 2 runs on **simulated sensors** (`edge/sensors.py: SimulatedSensors`). For the offline finale
-(January 2027, CIT campus) the same edge code runs on a Raspberry Pi with real sensors, by swapping
-in `RealSensors` (same `SensorSource` interface). Nothing above the sensor layer changes.
+(January 2027, CIT campus) we build a real, low-cost setup on a **₹500 budget**:
+
+- an **ESP32** in the room reads the sensors, runs the **gas safety rule locally**, and drives the
+  buzzer, LEDs and fan;
+- the **Raspberry Pi 4** (provided by the organisers) is the hub: Mosquitto, Node-RED, InfluxDB,
+  Grafana, the feature code and the AI. The ESP32 talks to it over Wi-Fi (MQTT, same topics as now).
+
+```
+ ESP32 (sensor node)                          Raspberry Pi 4 (hub)
+ DHT11, INMP441, MQ-2  --Wi-Fi / MQTT-->      Mosquitto, Node-RED, InfluxDB,
+ buzzer, LEDs, fan  <-- gas safety rule        Grafana, features, AI,
+                        runs on the ESP32      simulated CO2 / PM2.5
+```
+
+**Why the safety rule sits on the ESP32:** the gas sensor, buzzer and fan are all wired to the same
+board, so the alarm fires in under a second even if Wi-Fi, the Pi or the AI is down. The fan lock is
+enforced there too: the ESP32 ignores fan commands while a gas alarm is active.
+
+**What stays simulated (and is labelled "simulated" on screen):** CO₂ and PM2.5. Real sensors for
+these (SCD40 / MH-Z19C, PMS5003) cost ₹1,500+ each, which is over budget. The Pi mixes these two
+simulated signals with the real readings so every rule still runs.
 
 ## Parts
 
-| Part | Measures | Interface | Notes |
+| Part | Qty | What it does | Status / approx. ₹ |
 |---|---|---|---|
-| Raspberry Pi 4 / 5 | edge computer | — | runs `edge/` (safety rule, features, camera blur) |
-| Sensirion **SCD40** | CO₂ (photoacoustic NDIR), temperature, humidity | I²C, addr 0x62 | 5 s readings |
-| Plantower **PMS5003** | PM1, PM2.5, PM10 | UART 9600 baud | team already owns one |
-| **MQ-2** + **ADS1115** | LPG / smoke (Rs/R0) | analog → I²C ADC, addr 0x48 | 24–48 h burn-in, R0 calibrated in clean air |
-| **INMP441** | noise (dBA), speech-band share | I²S | team already owns one; no audio is stored or sent |
-| Pi Camera (v2 / v3) | snapshots on request | CSI | faces blurred on the Pi before saving |
-| Active buzzer + red LED | local alarm | GPIO via transistor | |
-| 5 V relay module (opto-isolated) | exhaust fan | GPIO | relay is **frozen** during a gas alarm |
-| Reed switch | window open / shut | GPIO, pull-up | |
+| Raspberry Pi 4 Model B | 1 | Hub: broker, dashboard, rules, AI | provided |
+| ESP32 WROOM dev board | 1 | Sensor node + local gas alarm | owned |
+| DHT11 | 1 | Temperature and humidity (1 °C steps, ±2 °C) | owned |
+| Phone with "IP Webcam" app | 1 | Camera: people count, faces blurred on the Pi | owned |
+| Jumper wires, resistors, 1N4007 diodes | – | Wiring; diode protects the fan transistor | owned |
+| Slide switch (SPDT) | 1 | "Window open / shut" (middle leg → GPIO13, one outer leg → GND) | owned |
+| 100 nF ceramic capacitor ("104") | 1 | Smooths supply noise near the MQ-2 | owned |
+| **INMP441** I²S microphone | 1 | Noise level and "people talking" share; no audio stored or sent | 200–250 |
+| **MQ-2** gas module | 1 | LPG / smoke. Needs 24–48 h powered burn-in | 90–120 |
+| 5 V mini DC fan | 1 | Exhaust fan (on for stale air, locked in a gas alarm) | 40–60 |
+| Active buzzer, 5 V | 1 | Gas alarm | owned |
+| 2N2222 transistor | 2 | Switches the fan (1 spare) | 10 |
+| BC547 transistor | 2 | Switches the buzzer (1 spare) | 7 |
+| Red + green LED | 2 each | Alarm / system OK | 10 |
+| 100 nF ceramic capacitor | 1 | Second one, near the mic | 2 |
+| Small breadboard (400-point, half size) | 1 | Holds the parts; the ESP32 stays off the board and connects with female-to-male wires (~25 F-M, ~10 M-M) | 50–70 |
 
-Estimated cost (from our Round 1 proposal): about **₹3,100–5,100** plus the PMS5003 and INMP441 we
-already have.
+Total to buy: about **₹410–550**. To stay under ₹500, skip the spare transistors. Prices are rough
+Indian retail estimates; local shops are often cheaper than online + shipping.
+INMP441 boards usually come with the header pins **not soldered**; ask the lab to solder them.
 
-## Pin map (Raspberry Pi 40-pin header)
+Ask the organisers: does the Pi come with a 5 V 3 A USB-C power supply and a microSD card, and how much
+RAM does it have (decides whether the Docker stack runs on the Pi or a laptop)?
 
-| Signal | Pi pin (GPIO) |
-|---|---|
-| I²C SDA (SCD40, ADS1115) | pin 3 (GPIO2) |
-| I²C SCL | pin 5 (GPIO3) |
-| PMS5003 TX → Pi RX | pin 10 (GPIO15) |
-| PMS5003 RX ← Pi TX | pin 8 (GPIO14) |
-| INMP441 SCK | pin 12 (GPIO18) |
-| INMP441 WS | pin 35 (GPIO19) |
-| INMP441 SD | pin 38 (GPIO20) |
-| Buzzer (via NPN transistor) | pin 11 (GPIO17) |
-| Alarm LED (330 Ω) | pin 13 (GPIO27) |
-| Fan relay IN | pin 15 (GPIO22) |
-| Window reed switch | pin 16 (GPIO23) |
-| 5 V (PMS5003, MQ-2 heater, relay) | pins 2 / 4 |
-| 3.3 V (SCD40, ADS1115, INMP441) | pins 1 / 17 |
+## ESP32 pin map
 
-**MQ-2 output** goes through a 10 kΩ / 20 kΩ divider into ADS1115 A0, so the ADC never sees more than
-3.3 V. Rs is computed from the divider voltage and the module's load resistor; R0 is measured once in
-clean air (datasheet: Rs/R0 ≈ 9.8 in clean air).
+| Part | ESP32 pin | Notes |
+|---|---|---|
+| MQ-2 VCC / GND | 5V (VIN) / GND | heater needs 5 V |
+| MQ-2 AO | via 10 kΩ / 20 kΩ divider → **GPIO34** | divider keeps the input ≤ 3.3 V; GPIO34 is ADC1, which works while Wi-Fi is on. 20 kΩ = two 10 kΩ in series |
+| DHT11 data | **GPIO4** | 3.3 V power; 10 kΩ pull-up if it is a bare sensor (modules have one) |
+| INMP441 SCK / WS / SD | **GPIO26 / GPIO25 / GPIO33** | VDD 3.3 V, L/R → GND |
+| Buzzer | **GPIO27** → 1 kΩ → BC547 base | buzzer between 5 V and the collector, emitter to GND |
+| Red LED / green LED | **GPIO18 / GPIO19** | each through 330 Ω to GND |
+| Fan | **GPIO23** → 1 kΩ → 2N2222 base | fan between 5 V and the collector; 1N4007 across the fan (stripe to 5 V) |
+| "Window" switch | **GPIO13** ↔ GND | internal pull-up; LOW = window open |
+
+Power the ESP32 from a phone charger (1 A or more), not a laptop port: the MQ-2 heater, fan and Wi-Fi
+together draw about 0.6 A.
+
+**MQ-2 reading:** Rs is computed from the divider voltage and the module's load resistor; R0 is
+measured once in clean air after burn-in (datasheet: Rs/R0 ≈ 9.8 in clean air). Same thresholds,
+persistence and hysteresis as `edge/safety.py`.
 
 ## Software for the finale
 
-- `RealSensors.read_telemetry()`: SCD40 via Sensirion's I²C driver, PMS5003 frame parser, INMP441
-  1 s Leq (A-weighted) and 300–3400 Hz energy share, reed switch state.
-- `RealSensors.read_gas()`: ADS1115 single-shot read at 5 Hz.
-- `actuators.py`: GPIO outputs (same `set_fan` gate, so the lock still applies).
-- `camera.py`: `picamera2` frame instead of a stock photo; same detect → blur → re-check → save path.
-  With a real camera, `source` becomes `camera`, and the people count feeds the occupancy rule.
+- **Done:** `firmware/esp32/` (Arduino): reads DHT11, INMP441 (sound level + speech-band share) and
+  MQ-2 (every 200 ms); runs the gas rule and fan lock locally (`gas_rule.h`, tested on a PC by
+  `tests/firmware/test_gas_rule.cpp`); publishes `gas`, `safety`, `actuators` and raw `esp32`
+  readings; obeys `cmd/fan` only when not locked. Wiring and flashing: `docs/WIRING.md`.
+- **To do:** Pi side: a `RealSensors` source that reads the ESP32's `esp32` messages and adds
+  simulated CO₂ and PM2.5 (flagged `simulated`), with the Python safety monitor switched off for
+  that room (the ESP32 owns it). Mosquitto must also listen on the hotspot network, not only
+  `127.0.0.1`. Everything above the sensor layer is unchanged.
+- `camera.py`: grabs a frame from the phone's IP Webcam URL instead of a stock photo; same
+  detect → blur → re-check → save path.
 
 ## Safety notes for the demo
 
 - Test gas: a butane lighter released briefly near the MQ-2 (never an open flame), in a ventilated
   room, with a supervisor present.
-- The fan relay only switches a low-voltage DC fan in the demo.
+- Everything runs on 5 V; nothing is connected to mains power.

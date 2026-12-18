@@ -36,6 +36,8 @@ const LT = readResult('load_test.json');            // python tools/load_test.py
 const TOP = LT.levels[LT.levels.length - 1];
 const ACL = readResult('mqtt_acl.json');            // python tools/check_mqtt_acl.py
 const DEMO_URL = 'nexus-888.github.io/vayumitra';
+// Demo video link (set VIDEO_URL when rebuilding once the video is uploaded; left off the slide until then)
+const VIDEO_URL = process.env.VIDEO_URL || '';
 const fmt = (x, d = 0) => (x === null || x === undefined ? 'n/a'
   : Number(x).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }));
 
@@ -150,13 +152,13 @@ function arrow(slide, x1, y1, x2, y2) {
 
 // ===== 4. Architecture =====
 {
-  const slide = content('Architecture: edge + private MING stack + Gemini', 'One edge device per room (Python, simulating a Raspberry Pi; 3 rooms in the demo). Mosquitto, Node-RED, Telegraf, InfluxDB and Grafana run in Docker with one command. Gemini Flash behind a quota guard.');
+  const slide = content('Architecture: edge + private MING stack + Gemini', 'One edge device per room (Round 2: Python with simulated sensors, 3 rooms in the demo; finale: an ESP32 sensor node per room and a Raspberry Pi 4 hub). Mosquitto, Node-RED, Telegraf, InfluxDB and Grafana run in Docker with one command. Gemini Flash behind a quota guard.');
   const box = (x, y, w, h, title, body, fill) => {
     slide.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, fill: { color: fill }, line: { color: fill }, rectRadius: 0.1 });
     txt(slide, title, { x: x + 0.2, y: y + 0.15, w: w - 0.4, h: 0.45, fontSize: 16, bold: true });
     txt(slide, body, { x: x + 0.2, y: y + 0.65, w: w - 0.4, h: h - 0.8, fontSize: 13, color: COL.ink });
   };
-  box(0.6, 1.55, 3.6, 4.6, 'Edge (Python · Raspberry Pi)', 'Physics room model → sensors (SCD40, PMS5003, MQ-2, INMP441, reed switch)\n\nGas safety rule: alarm + fan lock, offline\n\nFeatures: trends, feels-like, people from CO₂, Air Audit (real fan from CO₂ decay)\n\nCamera: faces blurred on device', COL.paleRed);
+  box(0.6, 1.55, 3.6, 4.6, 'Edge (one per room)', 'Today: Python, simulated · finale: ESP32\n\nPhysics room model → sensors (SCD40, PMS5003, MQ-2, INMP441, reed switch)\n\nGas safety rule: alarm + fan lock, offline\n\nFeatures: trends, feels-like, people from CO₂, Air Audit (real fan from CO₂ decay)\n\nCamera: faces blurred on device', COL.paleRed);
   box(4.85, 1.55, 3.6, 4.6, 'Docker · MING stack', 'Mosquitto: private MQTT broker\n\nNode-RED: correlation rules, AI pipeline, 3 checks, Promise Ledger\n\nTelegraf → InfluxDB → Grafana', COL.tealPale);
   box(9.1, 1.55, 3.6, 2.1, 'Gemini Flash', 'Free tier · quota guard at 50% · structured JSON · blurred photo', COL.paleAmber);
   box(9.1, 4.05, 3.6, 2.1, 'Copilot web UI', 'MQTT over WebSockets · traceable numbers · Promise Ledger · safety banner', COL.tealPale);
@@ -269,7 +271,7 @@ function arrow(slide, x1, y1, x2, y2) {
   image(slide, 'snapshot_blurred.png', 0.6, 1.5, 6.0, 5.2, { alt: 'Blurred snapshot from the edge camera' });
   stat(slide, 7.0, 1.7, 5.6, `${pv.faces_detectable_after_blur}`, `faces detectable after blur in ${pv.snapshots_checked} snapshots (three extra-sensitive detectors)`, COL.green);
   stat(slide, 7.0, 3.6, 5.6, `${pv.raw_images_published}`, 'raw images published: only a file name travels over MQTT', COL.green);
-  txt(slide, 'Microphone: only a noise level and a speech share. Photos: public-domain stand-ins in Round 2, Pi Camera in the finale.', { x: 7.0, y: 5.6, w: 5.6, h: 1.0, fontSize: 14 });
+  txt(slide, 'Microphone: only a noise level and a speech share. Photos: public-domain stand-ins in Round 2; a phone camera in the finale, blurred the same way before anything leaves.', { x: 7.0, y: 5.6, w: 5.6, h: 1.0, fontSize: 14 });
 }
 
 // ===== 10b. Deploy + scale =====
@@ -282,6 +284,23 @@ function arrow(slide, x1, y1, x2, y2) {
   card(slide, 0.6, 3.75, 3.9, 2.95, { title: 'Add a room = one device', body: 'Each device has a ROOM_ID. Node-RED, Grafana and the building page pick it up with no code changes.', bodySize: 15 });
   card(slide, 4.72, 3.75, 3.9, 2.95, { title: 'Locked-down broker', body: 'Logins, TLS and per-room rules: a kitchen device cannot fake the classroom\'s readings or gas alarm; people cannot switch fans directly.', bodySize: 15 });
   card(slide, 8.84, 3.75, 3.9, 2.95, { title: 'Works without internet', body: 'Alarms, events, building alerts and rule-based advice keep running; only new AI answers pause. The AI budget, not computing, grows with the building.', bodySize: 15, fill: COL.paleAmber });
+}
+
+// ===== 10c. Hardware (finale) =====
+{
+  const slide = content('Hardware has started: ESP32 node + Raspberry Pi 4 hub', 'Round 2 runs on simulated sensors. For the finale, a real ESP32 node reads the room and a Raspberry Pi 4 runs the same stack. The ESP32 speaks the same MQTT topics, so nothing above the sensor layer changes.');
+  const box = (x, y, w, h, title, body, fill) => {
+    slide.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, fill: { color: fill }, line: { color: fill }, rectRadius: 0.1 });
+    txt(slide, title, { x: x + 0.2, y: y + 0.15, w: w - 0.4, h: 0.45, fontSize: 16, bold: true });
+    txt(slide, body, { x: x + 0.2, y: y + 0.65, w: w - 0.4, h: h - 0.8, fontSize: 13, color: COL.ink });
+  };
+  box(0.6, 1.5, 5.4, 2.6, 'ESP32 sensor node (in the room)', 'Reads: DHT11 (temp, humidity), INMP441 mic (noise, speech share, no audio kept), MQ-2 gas every 200 ms, window switch\n\nDrives: buzzer, LEDs, exhaust fan\n\nRuns the gas alarm + fan lock itself', COL.paleRed);
+  box(7.3, 1.5, 5.4, 2.6, 'Raspberry Pi 4 hub', 'Mosquitto, Node-RED, InfluxDB, Grafana, features, Gemini, Promise Ledger\n\nPhone camera: faces blurred before anything leaves\n\nCO₂ and PM2.5 stay simulated, labelled on screen', COL.tealPale);
+  arrow(slide, 6.0, 2.8, 7.3, 2.8);
+  txt(slide, 'Wi-Fi · MQTT\nsame topics', { x: 6.0, y: 2.9, w: 1.3, h: 0.6, fontSize: 10, color: COL.grey, align: 'center' });
+  card(slide, 0.6, 4.35, 3.9, 2.35, { title: 'Safety stays local', body: 'Gas sensor, buzzer and fan sit on one board: the alarm fires with Wi-Fi, the Pi or the AI down, and the ESP32 refuses fan commands while locked.', bodySize: 14, fill: COL.paleRed });
+  card(slide, 4.72, 4.35, 3.9, 2.35, { title: 'Done already', body: 'ESP32 firmware written and compiling; its gas rule is unit-tested in CI (C++); pin map and wiring guide in docs/WIRING.md.', bodySize: 14 });
+  card(slide, 8.84, 4.35, 3.9, 2.35, { title: 'Honest about cost', body: '₹500 parts budget. Real CO₂ and PM2.5 sensors cost ₹1,500+ each, so those two stay simulated and are marked as such.', bodySize: 14, fill: COL.paleAmber });
 }
 
 // ===== 11. Prototype =====
@@ -324,8 +343,8 @@ function arrow(slide, x1, y1, x2, y2) {
     + 'VayuMitra adds: a safety path outside the AI · correlation of several sensors into events · a blurred photo · three checks on every answer · a Promise Ledger that grades every action against physics · an Air Audit that measures the real fan from CO₂ decay.\n\n'
     + '[6] Lee et al., arXiv:2507.04748 · [7] Pan & Nipu, arXiv:2511.03706 · [8] Vieira et al., arXiv:2609.17954' });
   card(slide, 6.8, 1.5, 5.9, 5.2, { num: '→', title: 'Roadmap to the finale (Jan 2027)', body:
-    'Real sensors on a Raspberry Pi (wiring and pin map ready), est. ₹3,100–5,100 plus the PMS5003 and INMP441 we own\n\n'
-    + 'Real devices in two rooms: the building alert across real hardware\n\n'
+    'Live demo on real hardware: ESP32 sensor node (gas alarm on the board) + Raspberry Pi 4 hub, ₹500 of parts\n\n'
+    + 'Phone camera: people count joins the occupancy rule\n\n'
     + 'Kannada and Hindi answers\n\n20 scenarios with human 1–5 relevance ratings\n\nPromises for AC advice (outdoor sensor + thermal model)\n\n'
     + `Code, docs, KPI report and every real AI answer: ${REPO}` });
 }
@@ -335,7 +354,8 @@ function arrow(slide, x1, y1, x2, y2) {
   const slide = pres.addSlide({ masterName: 'DARK' });
   slide.addText('VayuMitra keeps its promises, and tells you when it can\'t', { placeholder: 'title' });
   n += 1;
-  txt(slide, `${REPO}  ·  web demo: ${DEMO_URL}  ·  video in the README`, { x: 0.8, y: 4.0, w: 11.7, h: 0.6, fontSize: 20, color: 'CFE3E0' });
+  const videoPart = VIDEO_URL ? `  ·  video: ${VIDEO_URL}` : '';
+  txt(slide, `${REPO}  ·  web demo: ${DEMO_URL}${videoPart}`,{ x: 0.8, y: 4.0, w: 11.7, h: 0.6, fontSize: 20, color: 'CFE3E0' });
   txt(slide, 'Team Node Ninjas · SIC Hackathon 2026', { x: 0.8, y: 4.7, w: 11.7, h: 0.5, fontSize: 16, color: 'CFE3E0' });
 }
 

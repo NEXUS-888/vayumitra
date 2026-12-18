@@ -1,0 +1,503 @@
+// VayuMitra ESP32 sensor node (finale hardware).
+//
+// What it does:
+//   1. SAFETY TASK (every 200 ms, highest priority): reads the MQ-2, runs the gas rule, and on an
+//      alarm switches buzzer + red LED ON and LOCKS the fan. It never touches Wi-Fi or MQTT, so the
+//      alarm works even if the network, the Raspberry Pi or the AI is down.
+//   2. MIC TASK: reads the INMP441 all the time and keeps a running sound level and speech share.
+//      No audio is stored or sent, only two numbers every 5 s.
+//   3. MAIN LOOP: Wi-Fi + MQTT, DHT11, window switch, publishing, fan commands from Node-RED.
+//
+// Topics (same as the Python edge, see edge/config.py):
+//   vayumitra/<room>/gas        1 per second   {gas_rs_r0, alarm}
+//   vayumitra/<room>/safety     on change      {alarm, fan_locked, latency_ms, steps, ...}  (retained)
+//   vayumitra/<room>/actuators  on change + 5 s {buzzer, led, fan_on, fan_locked}           (retained)
+//   vayumitra/<room>/esp32      every 5 s      raw readings; the Pi adds simulated CO2 / PM2.5
+//   vayumitra/<room>/cmd/fan    subscribed     {"on": true, "duration_min": 10}
+//
+// Board: "ESP32 Dev Module" (esp32 by Espressif Systems, core 3.x).
+// Libraries: PubSubClient (Nick O'Leary), ArduinoJson 7 (Benoit Blanchon),
+//            DHT sensor library + Adafruit Unified Sensor (Adafruit).
+// Serial monitor at 115200 baud. Type: status | cal | uncal | led | test
+#include <Arduino.h>
+#include <WiFi.h>
+#include <PubSubClient.h>
+#include <ArduinoJson.h>
+#include <DHT.h>
+#include <ESP_I2S.h>
+#include <Preferences.h>
+#include <time.h>
+#include "esp_timer.h"
+
+#include "config.h"
+#include "gas_rule.h"
+
+#if __has_include("secrets.h")
+#include "secrets.h"
+#else
+#error "Copy secrets.example.h to secrets.h and fill in your Wi-Fi and Raspberry Pi address."
+#endif
+
+// ---------------------------------------------------------------------------------------------
+// Shared state. The safety task and the main loop both touch these, so every access is inside
+// a critical section (a tiny lock that also works across the ESP32's two cores).
+// ---------------------------------------------------------------------------------------------
+portMUX_TYPE stateLock = portMUX_INITIALIZER_UNLOCKED;
+GasRule rule;
+FanGate fan;
+bool buzzerOn = false;
+bool redOn = false;
+float gasMv = 0;               // MQ-2 output voltage (before the divider)
+float gasRatio = NAN;          // Rs/R0, NAN while warming up / not calibrated / unplugged
+float latencyMs = NAN;         // first sample past the threshold -> buzzer ON
+bool safetyChanged = true;     // tells the loop to publish a safety message (fire-and-forget)
+float gasV0Mv = 0;             // clean-air calibration voltage (saved in flash)
+bool calibrating = false;
+double calSum = 0;
+int calCount = 0;
+bool calDone = false;
+
+portMUX_TYPE micLock = portMUX_INITIALIZER_UNLOCKED;
+double micEnergy = 0;          // sum of frame energies since the last telemetry message
+int micFrames = 0;
+int micVoiceFrames = 0;
+bool micOk = false;
+
+DHT dht(PIN_DHT, DHT11);
+I2SClass i2s;
+Preferences prefs;
+WiFiClient wifiClient;
+PubSubClient mqtt(wifiClient);
+String topicBase = String("vayumitra/") + ROOM_ID;
+
+uint64_t nowUs() { return (uint64_t)esp_timer_get_time(); }
+bool warmingUp() { return nowUs() < (uint64_t)GAS_WARMUP_S * 1000000ULL; }
+
+// =============================================================================================
+// 1. SAFETY TASK: the only hard-coded rule. Runs on its own, every 200 ms.
+// =============================================================================================
+float readGasMv() {
+  uint32_t sum = 0;
+  for (int i = 0; i < 8; i++) sum += analogReadMilliVolts(PIN_GAS_ADC);   // average 8 reads
+  float pinMv = sum / 8.0f;
+  return pinMv * (GAS_DIVIDER_TOP_OHM + GAS_DIVIDER_BOTTOM_OHM) / GAS_DIVIDER_BOTTOM_OHM;
+}
+
+void safetyTask(void*) {
+  TickType_t wake = xTaskGetTickCount();
+  for (;;) {
+    float mv = readGasMv();
+    uint64_t t = nowUs();
+
+    portENTER_CRITICAL(&stateLock);
+    float ratio = warmingUp() ? NAN : rsR0FromMv(mv, gasV0Mv, GAS_SUPPLY_MV);
+    GasRule::Result r = rule.onSample(ratio, t);
+    if (r == GasRule::ALARM_ON) {
+      // Local actions first, in this order. The fan is NOT switched, only frozen.
+      digitalWrite(PIN_BUZZER, HIGH);
+      uint64_t buzzerUs = nowUs();
+      digitalWrite(PIN_LED_RED, HIGH);
+      digitalWrite(PIN_LED_GREEN, LOW);
+      fan.locked = true;
+      buzzerOn = redOn = true;
+      latencyMs = (buzzerUs - rule.firstCrossUs) / 1000.0f;
+      safetyChanged = true;
+    } else if (r == GasRule::ALARM_OFF) {
+      digitalWrite(PIN_BUZZER, LOW);
+      digitalWrite(PIN_LED_RED, LOW);
+      fan.locked = false;
+      buzzerOn = redOn = false;
+      safetyChanged = true;
+    }
+    gasMv = mv;
+    gasRatio = ratio;
+    if (calibrating && !calDone) {           // clean-air calibration: average 10 s of readings
+      calSum += mv;
+      if (++calCount >= GAS_CAL_SAMPLES) calDone = true;
+    }
+    portEXIT_CRITICAL(&stateLock);
+
+    vTaskDelayUntil(&wake, pdMS_TO_TICKS(GAS_PERIOD_MS));
+  }
+}
+
+// =============================================================================================
+// 2. MIC TASK: sound level + how much of the sound is in the speech band (300-3400 Hz).
+// =============================================================================================
+void micTask(void*) {
+  i2s.setPins(PIN_MIC_SCK, PIN_MIC_WS, -1, PIN_MIC_SD);
+  if (!i2s.begin(I2S_MODE_STD, MIC_RATE_HZ, I2S_DATA_BIT_WIDTH_32BIT, I2S_SLOT_MODE_MONO,
+                 I2S_STD_SLOT_LEFT)) {
+    Serial.println("MIC: I2S start failed. Check INMP441 wiring (L/R must go to GND).");
+    vTaskDelete(nullptr);
+  }
+  static int32_t buf[MIC_FRAME_SAMPLES];
+  const float dt = 1.0f / MIC_RATE_HZ;
+  const float hpA = 1.0f / (1.0f + 2 * PI * 300.0f * dt);          // 300 Hz high-pass
+  const float lpA = (2 * PI * 3400.0f * dt) / (1.0f + 2 * PI * 3400.0f * dt);   // 3400 Hz low-pass
+  float dcX = 0, dcY = 0, hpX = 0, hpY = 0, lpY = 0;
+
+  for (;;) {
+    size_t got = i2s.readBytes((char*)buf, sizeof(buf));
+    int n = got / sizeof(int32_t);
+    if (n == 0) continue;
+    double total = 0, band = 0;
+    for (int i = 0; i < n; i++) {
+      float x = (buf[i] >> 8) / 8388608.0f;      // 24-bit sample -> -1..1
+      float y = x - dcX + 0.995f * dcY;           // remove the DC offset
+      dcX = x; dcY = y;
+      float h = hpA * (hpY + y - hpX);            // speech band = high-pass then low-pass
+      hpX = y; hpY = h;
+      lpY = lpY + lpA * (h - lpY);
+      total += (double)y * y;
+      band += (double)lpY * lpY;
+    }
+    double meanEnergy = total / n;
+    float frameDb = 10.0f * log10f((float)meanEnergy + 1e-12f) + MIC_DBFS_TO_DB + MIC_CAL_DB;
+    bool voice = frameDb >= VOICE_MIN_DB && total > 0 && (band / total) >= VOICE_BAND_SHARE;
+
+    portENTER_CRITICAL(&micLock);
+    micEnergy += meanEnergy;
+    micFrames++;
+    if (voice) micVoiceFrames++;
+    micOk = true;
+    portEXIT_CRITICAL(&micLock);
+  }
+}
+
+// =============================================================================================
+// 3. MAIN LOOP helpers: fan, MQTT, publishing.
+// =============================================================================================
+uint32_t fanOffAtMs = 0;           // 0 = no timer
+
+// The single door to the fan. Refused while a gas alarm has it locked.
+bool setFan(bool on, const char* source) {
+  portENTER_CRITICAL(&stateLock);
+  bool ok = fan.request(on);
+  if (ok) digitalWrite(PIN_FAN, fan.on ? HIGH : LOW);
+  portEXIT_CRITICAL(&stateLock);
+  Serial.printf("fan %s from %s: %s\n", on ? "ON" : "OFF", source, ok ? "done" : "REFUSED (fan locked)");
+  return ok;
+}
+
+void isoTime(JsonDocument& doc) {
+  time_t t = time(nullptr);
+  if (t < 1700000000) return;      // clock not set yet (no internet for NTP): leave "ts" out
+  struct tm g;
+  gmtime_r(&t, &g);
+  char s[25];
+  strftime(s, sizeof(s), "%Y-%m-%dT%H:%M:%SZ", &g);
+  doc["ts"] = s;
+}
+
+void publishJson(const String& topic, JsonDocument& doc, bool retained) {
+  if (!mqtt.connected()) return;   // fire-and-forget: no network, no problem
+  char buf[1024];
+  size_t n = serializeJson(doc, buf, sizeof(buf));
+  mqtt.publish(topic.c_str(), (const uint8_t*)buf, n, retained);
+}
+
+void setNumberOrNull(JsonDocument& doc, const char* key, float v, int decimals) {
+  if (isnan(v)) doc[key] = nullptr;
+  else doc[key] = roundf(v * powf(10, decimals)) / powf(10, decimals);
+}
+
+void publishSafety() {
+  portENTER_CRITICAL(&stateLock);
+  bool alarm = rule.alarm, locked = fan.locked, on = fan.on;
+  float ratio = gasRatio, lat = latencyMs;
+  portEXIT_CRITICAL(&stateLock);
+
+  JsonDocument doc;
+  isoTime(doc);
+  doc["room"] = ROOM_ID;
+  doc["source"] = "esp32";
+  doc["alarm"] = alarm;
+  setNumberOrNull(doc, "gas_rs_r0", ratio, 3);
+  doc["fan_locked"] = locked;
+  doc["fan_on"] = on;
+  setNumberOrNull(doc, "latency_ms", lat, 1);
+  JsonArray steps = doc["steps"].to<JsonArray>();
+  if (alarm) for (const char* s : SAFETY_STEPS) steps.add(s);
+  doc["helpline"] = LPG_HELPLINE;
+  publishJson(topicBase + "/safety", doc, true);
+}
+
+void publishActuators() {
+  portENTER_CRITICAL(&stateLock);
+  bool b = buzzerOn, l = redOn, on = fan.on, locked = fan.locked;
+  portEXIT_CRITICAL(&stateLock);
+  JsonDocument doc;
+  isoTime(doc);
+  doc["room"] = ROOM_ID;
+  doc["buzzer"] = b;
+  doc["led"] = l;
+  doc["fan_on"] = on;
+  doc["fan_locked"] = locked;
+  publishJson(topicBase + "/actuators", doc, true);
+}
+
+void publishGas() {
+  portENTER_CRITICAL(&stateLock);
+  float ratio = gasRatio;
+  bool alarm = rule.alarm;
+  portEXIT_CRITICAL(&stateLock);
+  JsonDocument doc;
+  isoTime(doc);
+  doc["room"] = ROOM_ID;
+  setNumberOrNull(doc, "gas_rs_r0", ratio, 3);
+  doc["alarm"] = alarm;
+  publishJson(topicBase + "/gas", doc, false);
+}
+
+bool windowOpen() {
+  bool low = digitalRead(PIN_WINDOW) == LOW;
+  return WINDOW_OPEN_WHEN_LOW ? low : !low;
+}
+
+void publishTelemetry() {
+  float t = dht.readTemperature();
+  float h = dht.readHumidity();
+
+  portENTER_CRITICAL(&micLock);
+  double e = micEnergy; int frames = micFrames, voiced = micVoiceFrames; bool mOk = micOk;
+  micEnergy = 0; micFrames = 0; micVoiceFrames = 0;
+  portEXIT_CRITICAL(&micLock);
+  float noiseDb = (frames > 0) ? 10.0f * log10f((float)(e / frames) + 1e-12f) + MIC_DBFS_TO_DB + MIC_CAL_DB : NAN;
+  float voiceRatio = (frames > 0) ? (float)voiced / frames : NAN;
+
+  portENTER_CRITICAL(&stateLock);
+  float ratio = gasRatio, mv = gasMv;
+  portEXIT_CRITICAL(&stateLock);
+
+  JsonDocument doc;
+  isoTime(doc);
+  doc["room"] = ROOM_ID;
+  setNumberOrNull(doc, "temp_c", t, 1);
+  setNumberOrNull(doc, "rh_pct", h, 0);
+  setNumberOrNull(doc, "noise_db", noiseDb, 1);
+  setNumberOrNull(doc, "voice_ratio", voiceRatio, 2);
+  doc["window_open"] = windowOpen();
+  setNumberOrNull(doc, "gas_rs_r0", ratio, 3);
+  doc["gas_mv"] = (int)mv;
+  doc["gas_warming_up"] = warmingUp();
+  doc["gas_calibrated"] = gasV0Mv > 0;
+  doc["mic_ok"] = mOk;
+  doc["rssi"] = WiFi.RSSI();
+  doc["uptime_s"] = (uint32_t)(nowUs() / 1000000ULL);
+  publishJson(topicBase + "/esp32", doc, false);
+
+  Serial.printf("T %.1f C  RH %.0f%%  noise %.1f dB  voice %.2f  window %s  gas %.0f mV  Rs/R0 %.2f%s  %s\n",
+                t, h, noiseDb, voiceRatio, windowOpen() ? "open" : "shut", mv, ratio,
+                warmingUp() ? " (warming up)" : "", mqtt.connected() ? "MQTT ok" : "MQTT offline");
+}
+
+void onMqttMessage(char* topic, byte* payload, unsigned int length) {
+  if (String(topic) != topicBase + "/cmd/fan") return;
+  JsonDocument doc;
+  if (deserializeJson(doc, payload, length)) return;      // ignore anything that isn't JSON
+  if (!doc["on"].is<bool>()) return;
+  bool on = doc["on"];
+  bool ok = setFan(on, doc["source"] | "node-red");
+  float minutes = doc["duration_min"] | 0.0f;
+  if (ok && on && minutes > 0) fanOffAtMs = millis() + (uint32_t)(minutes * 60000);
+  if (ok && !on) fanOffAtMs = 0;
+  publishActuators();
+}
+
+uint32_t lastMqttTry = 0;
+void keepMqttConnected() {
+  if (WiFi.status() != WL_CONNECTED || mqtt.connected()) return;
+  if (millis() - lastMqttTry < 5000) return;             // try every 5 s, never spin
+  lastMqttTry = millis();
+  String id = String("vayumitra-esp32-") + ROOM_ID;
+  String will = String("{\"room\":\"") + ROOM_ID + "\",\"online\":false}";
+  bool ok = (strlen(MQTT_USER) > 0)
+                ? mqtt.connect(id.c_str(), MQTT_USER, MQTT_PASS, (topicBase + "/node").c_str(), 0, true, will.c_str())
+                : mqtt.connect(id.c_str(), (topicBase + "/node").c_str(), 0, true, will.c_str());
+  if (ok) {
+    Serial.println("MQTT connected");
+    mqtt.subscribe((topicBase + "/cmd/fan").c_str());
+    String hello = String("{\"room\":\"") + ROOM_ID + "\",\"online\":true}";
+    mqtt.publish((topicBase + "/node").c_str(), hello.c_str(), true);
+    publishSafety();                                       // refresh the retained state
+    publishActuators();
+  } else {
+    Serial.printf("MQTT not reachable at %s:%d (state %d). Safety still works.\n", MQTT_HOST, MQTT_PORT, mqtt.state());
+  }
+}
+
+// ---- Serial commands: status | cal | test ----
+void startCalibration() {
+  portENTER_CRITICAL(&stateLock);
+  calibrating = true; calDone = false; calSum = 0; calCount = 0;
+  portEXIT_CRITICAL(&stateLock);
+  Serial.println("GAS: calibrating in clean air for 10 s. Keep gas and lighters away.");
+}
+
+uint32_t nextAutoCalMs = 0;        // when to retry auto-calibration after a rejected attempt
+
+void finishCalibrationIfDone() {
+  portENTER_CRITICAL(&stateLock);
+  bool done = calibrating && calDone;
+  float v0 = done ? (float)(calSum / calCount) : 0;
+  bool valid = done && calibrationLooksValid(v0, GAS_SUPPLY_MV);
+  if (done) calibrating = false;
+  if (valid) gasV0Mv = v0;
+  portEXIT_CRITICAL(&stateLock);
+  if (!done) return;
+  if (valid) {
+    prefs.putFloat("v0_mv", v0);
+    Serial.printf("GAS: calibrated. Clean-air voltage %.0f mV saved (this now reads Rs/R0 = 9.8).\n", v0);
+  } else {
+    Serial.printf("GAS: calibration REJECTED: %.0f mV is not a clean-air reading. Is the MQ-2 connected "
+                  "(AO -> divider -> GPIO34)? Nothing saved; retrying in 60 s.\n", v0);
+    nextAutoCalMs = millis() + 60000;
+  }
+}
+
+void selfTest() {
+  portENTER_CRITICAL(&stateLock);
+  bool alarm = rule.alarm, locked = fan.locked;
+  portEXIT_CRITICAL(&stateLock);
+  if (alarm || locked) { Serial.println("TEST skipped: gas alarm active."); return; }
+  Serial.println("TEST: buzzer + red LED 0.3 s, then fan 2 s");
+  digitalWrite(PIN_BUZZER, HIGH); digitalWrite(PIN_LED_RED, HIGH);
+  delay(300);
+  portENTER_CRITICAL(&stateLock);
+  if (!rule.alarm) { digitalWrite(PIN_BUZZER, LOW); digitalWrite(PIN_LED_RED, LOW); }  // never silence a real alarm
+  portEXIT_CRITICAL(&stateLock);
+  bool wasOn = fan.on;
+  setFan(true, "self-test");
+  delay(2000);
+  setFan(wasOn, "self-test");
+}
+
+void handleSerial() {
+  if (!Serial.available()) return;
+  String cmd = Serial.readStringUntil('\n');
+  cmd.trim();
+  if (cmd == "cal") {
+    if (warmingUp()) Serial.println("GAS: still warming up, wait until 2 minutes after power-on.");
+    else startCalibration();
+  } else if (cmd == "uncal") {
+    portENTER_CRITICAL(&stateLock);
+    gasV0Mv = 0;
+    portEXIT_CRITICAL(&stateLock);
+    prefs.remove("v0_mv");
+    nextAutoCalMs = millis() + 60000;
+    Serial.println("GAS: calibration erased. Auto-calibration retries in 60 s (after warm-up).");
+  } else if (cmd == "led") {                 // wiring check: red LED only, no buzzer
+    Serial.println("LED: red LED blinks 5 times");
+    for (int i = 0; i < 5; i++) {
+      digitalWrite(PIN_LED_RED, HIGH); delay(500);
+      portENTER_CRITICAL(&stateLock);
+      if (!rule.alarm) digitalWrite(PIN_LED_RED, LOW);   // never switch off a real alarm
+      portEXIT_CRITICAL(&stateLock);
+      delay(500);
+    }
+  } else if (cmd == "test") {
+    selfTest();
+  } else if (cmd == "status") {
+    Serial.printf("Wi-Fi %s (%s)  MQTT %s  gas V0 %.0f mV  alarm %s  fan %s%s\n",
+                  WiFi.status() == WL_CONNECTED ? "ok" : "offline", WiFi.localIP().toString().c_str(),
+                  mqtt.connected() ? "ok" : "offline", gasV0Mv, rule.alarm ? "ON" : "off",
+                  fan.on ? "on" : "off", fan.locked ? " LOCKED" : "");
+  } else if (cmd.length()) {
+    Serial.println("Commands: status | cal | uncal | led | test");
+  }
+}
+
+// Green LED: steady = all good; blinking = needs attention (warming up, not calibrated,
+// sensor unplugged or MQTT offline; the serial monitor says which); off = gas alarm.
+void updateGreenLed() {
+  portENTER_CRITICAL(&stateLock);
+  bool alarm = rule.alarm;
+  bool gasOk = !isnan(gasRatio);
+  portEXIT_CRITICAL(&stateLock);
+  if (alarm) { digitalWrite(PIN_LED_GREEN, LOW); return; }
+  bool attention = !gasOk || !mqtt.connected();
+  digitalWrite(PIN_LED_GREEN, attention ? ((millis() / 250) % 2) : HIGH);
+}
+
+// =============================================================================================
+void setup() {
+  Serial.begin(115200);
+  delay(200);
+  Serial.println("\nVayuMitra ESP32 node, room " ROOM_ID);
+
+  pinMode(PIN_BUZZER, OUTPUT);    digitalWrite(PIN_BUZZER, LOW);
+  pinMode(PIN_LED_RED, OUTPUT);   digitalWrite(PIN_LED_RED, LOW);
+  pinMode(PIN_LED_GREEN, OUTPUT); digitalWrite(PIN_LED_GREEN, LOW);
+  pinMode(PIN_FAN, OUTPUT);       digitalWrite(PIN_FAN, LOW);
+  pinMode(PIN_WINDOW, INPUT_PULLUP);
+  analogReadResolution(12);
+
+  prefs.begin("vayumitra", false);
+  gasV0Mv = prefs.getFloat("v0_mv", 0);
+  Serial.printf("GAS: %s. Warming up for %d s; the alarm is armed after that.\n",
+                gasV0Mv > 0 ? "calibration loaded" : "NOT calibrated yet (auto-calibrates after warm-up)",
+                GAS_WARMUP_S);
+
+  dht.begin();
+
+  // Safety first: highest priority, on core 1. Mic on core 0 at low priority.
+  xTaskCreatePinnedToCore(safetyTask, "safety", 4096, nullptr, 5, nullptr, 1);
+  xTaskCreatePinnedToCore(micTask, "mic", 6144, nullptr, 1, nullptr, 0);
+
+  WiFi.mode(WIFI_STA);
+  WiFi.setAutoReconnect(true);
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  configTime(0, 0, "pool.ntp.org", "time.google.com");     // clock for the "ts" field
+
+  mqtt.setServer(MQTT_HOST, MQTT_PORT);
+  mqtt.setCallback(onMqttMessage);
+  mqtt.setBufferSize(1024);
+  mqtt.setSocketTimeout(3);
+}
+
+uint32_t lastGasPub = 0, lastTelemetry = 0;
+bool autoCalStarted = false;
+
+void loop() {
+  keepMqttConnected();
+  mqtt.loop();
+  handleSerial();
+
+  // First boot: calibrate automatically once the heater has warmed up (retried if rejected).
+  if (!autoCalStarted && gasV0Mv <= 0 && !warmingUp()) {
+    autoCalStarted = true;
+    startCalibration();
+  }
+  if (nextAutoCalMs && gasV0Mv <= 0 && (int32_t)(millis() - nextAutoCalMs) >= 0) {
+    nextAutoCalMs = 0;
+    startCalibration();
+  }
+  finishCalibrationIfDone();
+
+  // Safety state changed? Tell the network (the alarm itself already happened locally).
+  bool changed;
+  portENTER_CRITICAL(&stateLock);
+  changed = safetyChanged;
+  safetyChanged = false;
+  portEXIT_CRITICAL(&stateLock);
+  if (changed) {
+    if (rule.alarm) Serial.printf("*** GAS ALARM *** buzzer ON %.1f ms after the first sample past the threshold. Fan LOCKED.\n", latencyMs);
+    else Serial.println("Gas alarm cleared (air clean for 30 s). Fan unlocked.");
+    publishSafety();
+    publishActuators();
+  }
+
+  // Fan timer from a "fan on for N minutes" command (refused while locked: retried next loop)
+  if (fanOffAtMs && (int32_t)(millis() - fanOffAtMs) >= 0) {
+    if (setFan(false, "fan_timer")) { fanOffAtMs = 0; publishActuators(); }
+    else fanOffAtMs = millis() + 5000;
+  }
+
+  uint32_t now = millis();
+  if (now - lastGasPub >= GAS_PUBLISH_MS) { lastGasPub = now; publishGas(); }
+  if (now - lastTelemetry >= TELEMETRY_MS) { lastTelemetry = now; publishTelemetry(); publishActuators(); }
+
+  updateGreenLed();
+  delay(10);
+}
