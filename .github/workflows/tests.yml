@@ -19,7 +19,9 @@ jobs:
           python -m pytest -q
       - name: JavaScript tests
         run: node --test "tests/js/**/*.test.js"
-      - name: ESP32 gas rule tests (C++)
+      - name: ESP32 gas rule + mic health tests (C++)
         run: |
           g++ -std=c++17 -Wall -Wextra -I firmware/esp32/vayumitra_node tests/firmware/test_gas_rule.cpp -o test_gas_rule
           ./test_gas_rule
+          g++ -std=c++17 -Wall -Wextra -I firmware/esp32/vayumitra_node tests/firmware/test_mic_health.cpp -o test_mic_health
+          ./test_mic_health

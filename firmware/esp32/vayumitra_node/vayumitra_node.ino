@@ -18,7 +18,7 @@
 // Board: "ESP32 Dev Module" (esp32 by Espressif Systems, core 3.x).
 // Libraries: PubSubClient (Nick O'Leary), ArduinoJson 7 (Benoit Blanchon),
 //            DHT sensor library + Adafruit Unified Sensor (Adafruit).
-// Serial monitor at 115200 baud. Type: status | cal | uncal | led | test
+// Serial monitor at 115200 baud. Type: status | cal | uncal | mic | switch | fan | led | test
 #include <Arduino.h>
 #include <WiFi.h>
 #include <PubSubClient.h>
@@ -31,6 +31,7 @@
 
 #include "config.h"
 #include "gas_rule.h"
+#include "mic_health.h"
 
 #if __has_include("secrets.h")
 #include "secrets.h"
@@ -62,6 +63,19 @@ double micEnergy = 0;          // sum of frame energies since the last telemetry
 int micFrames = 0;
 int micVoiceFrames = 0;
 bool micOk = false;
+int micAliveFrames = 0;        // frames with a real signal since the last telemetry message
+float micBandDb = NAN;         // speech-band level of the last frame (dB)
+float micFloorDb = NAN;        // background level the voice detector has learned (dB)
+float micBandHist[512];        // speech-band level of recent frames, for the `mic` command
+int micBandCount = 0;          // frames stored since the last `mic` command (max 512)
+int micNonZero[2] = {0, 0};    // wiring check (`mic` command): non-zero samples per channel, last frame
+int32_t micPeak[2] = {0, 0};   // and the biggest raw value per channel
+int micChannel = -1;           // which channel carries the sound (0 = left, 1 = right)
+int micPeakIdx = 0;            // where in the frame the peak sample was
+int32_t micRaw[6] = {0};      // first raw samples of the last frame
+float micDiagMaxDb = -999;     // since the last `mic` command: loudest frame
+double micDiagShareSum = 0;    // ...and the average speech-band share of loud (>= 45 dB) frames
+int micDiagLoud = 0;
 
 DHT dht(PIN_DHT, DHT11);
 I2SClass i2s;
@@ -125,13 +139,15 @@ void safetyTask(void*) {
 // 2. MIC TASK: sound level + how much of the sound is in the speech band (300-3400 Hz).
 // =============================================================================================
 void micTask(void*) {
+  // Read BOTH channels (stereo) and use the one that carries sound. The INMP441 talks on one
+  // channel (L/R pin to GND = left), but the original ESP32 can report it on either side, so
+  // picking it automatically avoids a classic "mic reads only zeros" problem.
   i2s.setPins(PIN_MIC_SCK, PIN_MIC_WS, -1, PIN_MIC_SD);
-  if (!i2s.begin(I2S_MODE_STD, MIC_RATE_HZ, I2S_DATA_BIT_WIDTH_32BIT, I2S_SLOT_MODE_MONO,
-                 I2S_STD_SLOT_LEFT)) {
+  if (!i2s.begin(I2S_MODE_STD, MIC_RATE_HZ, I2S_DATA_BIT_WIDTH_32BIT, I2S_SLOT_MODE_STEREO)) {
     Serial.println("MIC: I2S start failed. Check INMP441 wiring (L/R must go to GND).");
     vTaskDelete(nullptr);
   }
-  static int32_t buf[MIC_FRAME_SAMPLES];
+  static int32_t buf[MIC_FRAME_SAMPLES * 2];   // left, right, left, right, ...
   const float dt = 1.0f / MIC_RATE_HZ;
   const float hpA = 1.0f / (1.0f + 2 * PI * 300.0f * dt);          // 300 Hz high-pass
   const float lpA = (2 * PI * 3400.0f * dt) / (1.0f + 2 * PI * 3400.0f * dt);   // 3400 Hz low-pass
@@ -139,11 +155,39 @@ void micTask(void*) {
 
   for (;;) {
     size_t got = i2s.readBytes((char*)buf, sizeof(buf));
-    int n = got / sizeof(int32_t);
+    int n = got / (2 * sizeof(int32_t));        // stereo pairs
     if (n == 0) continue;
+
+    // Which channel has the signal? (the silent one is all zeros or a constant)
+    int nonZero[2] = {0, 0};
+    int32_t peak[2] = {0, 0};
+    int peakIdx[2] = {0, 0};
+    double mean[2] = {0, 0}, var[2] = {0, 0};
+    for (int i = 0; i < n; i++)
+      for (int c = 0; c < 2; c++) {
+        int32_t s = buf[2 * i + c] >> 8;
+        if (s != 0) nonZero[c]++;
+        if (abs(s) > peak[c]) { peak[c] = abs(s); if (c == 0) peakIdx[0] = i; else peakIdx[1] = i; }
+        mean[c] += s;
+      }
+    for (int c = 0; c < 2; c++) mean[c] /= n;
+    for (int i = 0; i < n; i++)
+      for (int c = 0; c < 2; c++) {
+        double d = (buf[2 * i + c] >> 8) - mean[c];
+        var[c] += d * d;
+      }
+    int ch = var[1] > var[0] ? 1 : 0;
+    static int32_t chan[MIC_FRAME_SAMPLES];      // the mic's channel on its own, for the health check
+    for (int i = 0; i < n; i++) chan[i] = buf[2 * i + ch] >> 8;
+    bool alive = micSamplesAlive(chan, n);
+
+    static int startupFrames = 0;
+    bool settling = startupFrames < MIC_RATE_HZ / MIC_FRAME_SAMPLES;   // first ~1 s: filters settle
+    if (settling) startupFrames++;
+
     double total = 0, band = 0;
     for (int i = 0; i < n; i++) {
-      float x = (buf[i] >> 8) / 8388608.0f;      // 24-bit sample -> -1..1
+      float x = (buf[2 * i + ch] >> 8) / 8388608.0f;   // 24-bit sample -> -1..1
       float y = x - dcX + 0.995f * dcY;           // remove the DC offset
       dcX = x; dcY = y;
       float h = hpA * (hpY + y - hpX);            // speech band = high-pass then low-pass
@@ -154,13 +198,30 @@ void micTask(void*) {
     }
     double meanEnergy = total / n;
     float frameDb = 10.0f * log10f((float)meanEnergy + 1e-12f) + MIC_DBFS_TO_DB + MIC_CAL_DB;
-    bool voice = frameDb >= VOICE_MIN_DB && total > 0 && (band / total) >= VOICE_BAND_SHARE;
+    // Speech = the speech band clearly above the room's own background (learned by VoiceDetector)
+    float bandDb = 10.0f * log10f((float)(band / n) + 1e-12f) + MIC_DBFS_TO_DB + MIC_CAL_DB;
+    static VoiceDetector detector;
+    bool voice = (!settling && alive) ? detector.update(bandDb) : false;
 
     portENTER_CRITICAL(&micLock);
-    micEnergy += meanEnergy;
-    micFrames++;
-    if (voice) micVoiceFrames++;
+    if (!settling) {                            // ignore the start-up blip
+      micEnergy += meanEnergy;
+      micFrames++;
+      if (voice) micVoiceFrames++;
+      if (alive) micAliveFrames++;
+    }
     micOk = true;
+    for (int c = 0; c < 2; c++) { micNonZero[c] = nonZero[c]; micPeak[c] = peak[c]; }
+    micChannel = ch;
+    micBandDb = bandDb;
+    if (!settling && alive) micBandHist[(micBandCount++) % 512] = bandDb;
+    micFloorDb = detector.floorDb;
+    micPeakIdx = peakIdx[ch];
+    for (int k = 0; k < 6; k++) micRaw[k] = buf[2 * k + ch] >> 8;
+    if (!settling) {
+      if (frameDb > micDiagMaxDb) micDiagMaxDb = frameDb;
+      if (frameDb >= 45.0f && total > 0) { micDiagShareSum += band / total; micDiagLoud++; }
+    }
     portEXIT_CRITICAL(&micLock);
   }
 }
@@ -260,11 +321,14 @@ void publishTelemetry() {
   float h = dht.readHumidity();
 
   portENTER_CRITICAL(&micLock);
-  double e = micEnergy; int frames = micFrames, voiced = micVoiceFrames; bool mOk = micOk;
-  micEnergy = 0; micFrames = 0; micVoiceFrames = 0;
+  double e = micEnergy; int frames = micFrames, voiced = micVoiceFrames, aliveFrames = micAliveFrames;
+  micEnergy = 0; micFrames = 0; micVoiceFrames = 0; micAliveFrames = 0;
   portEXIT_CRITICAL(&micLock);
-  float noiseDb = (frames > 0) ? 10.0f * log10f((float)(e / frames) + 1e-12f) + MIC_DBFS_TO_DB + MIC_CAL_DB : NAN;
-  float voiceRatio = (frames > 0) ? (float)voiced / frames : NAN;
+  // mic_ok = the mic is sending real sound (not just zeros and glitches) in most frames.
+  // If not, we send no noise numbers at all rather than numbers made from glitches.
+  bool mOk = frames > 0 && aliveFrames * 2 >= frames;
+  float noiseDb = mOk ? 10.0f * log10f((float)(e / frames) + 1e-12f) + MIC_DBFS_TO_DB + MIC_CAL_DB : NAN;
+  float voiceRatio = mOk ? (float)voiced / frames : NAN;
 
   portENTER_CRITICAL(&stateLock);
   float ratio = gasRatio, mv = gasMv;
@@ -287,8 +351,9 @@ void publishTelemetry() {
   doc["uptime_s"] = (uint32_t)(nowUs() / 1000000ULL);
   publishJson(topicBase + "/esp32", doc, false);
 
-  Serial.printf("T %.1f C  RH %.0f%%  noise %.1f dB  voice %.2f  window %s  gas %.0f mV  Rs/R0 %.2f%s  %s\n",
-                t, h, noiseDb, voiceRatio, windowOpen() ? "open" : "shut", mv, ratio,
+  Serial.printf("T %.1f C  RH %.0f%%  noise %.1f dB  voice %.2f%s  window %s  gas %.0f mV  Rs/R0 %.2f%s  %s\n",
+                t, h, noiseDb, voiceRatio, (frames > 0 && !mOk) ? " (MIC FAULT: no sound signal)" : "",
+                windowOpen() ? "open" : "shut", mv, ratio,
                 warmingUp() ? " (warming up)" : "", mqtt.connected() ? "MQTT ok" : "MQTT offline");
 }
 
@@ -387,6 +452,60 @@ void handleSerial() {
     prefs.remove("v0_mv");
     nextAutoCalMs = millis() + 60000;
     Serial.println("GAS: calibration erased. Auto-calibration retries in 60 s (after warm-up).");
+  } else if (cmd == "mic") {                 // wiring check: raw microphone signal
+    portENTER_CRITICAL(&micLock);
+    int nzL = micNonZero[0], nzR = micNonZero[1], ch = micChannel;
+    int32_t pL = micPeak[0], pR = micPeak[1];
+    portEXIT_CRITICAL(&micLock);
+    Serial.printf("MIC: left %d/%d non-zero (peak %ld), right %d/%d non-zero (peak %ld), using %s\n",
+                  nzL, MIC_FRAME_SAMPLES, (long)pL, nzR, MIC_FRAME_SAMPLES, (long)pR,
+                  ch < 0 ? "nothing yet" : (ch == 0 ? "left" : "right"));
+    if (nzL == 0 && nzR == 0) Serial.println("MIC: only zeros. Check SD -> GPIO33, SCK -> 26, WS -> 25, VDD -> 3.3 V, soldered pins.");
+    portENTER_CRITICAL(&micLock);
+    int pIdx = micPeakIdx; int32_t r[6]; for (int k = 0; k < 6; k++) r[k] = micRaw[k];
+    float maxDb = micDiagMaxDb; int loud = micDiagLoud; double share = loud ? micDiagShareSum / loud : 0;
+    micDiagMaxDb = -999; micDiagShareSum = 0; micDiagLoud = 0;
+    portEXIT_CRITICAL(&micLock);
+    Serial.printf("MIC: peak at sample %d; first samples %ld %ld %ld %ld %ld %ld\n", pIdx,
+                  (long)r[0], (long)r[1], (long)r[2], (long)r[3], (long)r[4], (long)r[5]);
+    Serial.printf("MIC: since last check: loudest frame %.1f dB, %d loud frames, avg speech-band share %.2f\n",
+                  maxDb, loud, share);
+    portENTER_CRITICAL(&micLock);
+    float bDb = micBandDb, fDb = micFloorDb;
+    portEXIT_CRITICAL(&micLock);
+    Serial.printf("MIC: speech band now %.1f dB, learned background %.1f dB\n", bDb, fDb);
+    static float sorted[512];
+    portENTER_CRITICAL(&micLock);
+    int cnt = micBandCount < 512 ? micBandCount : 512;
+    for (int k = 0; k < cnt; k++) sorted[k] = micBandHist[k];
+    micBandCount = 0;
+    portEXIT_CRITICAL(&micLock);
+    if (cnt > 10) {
+      std::sort(sorted, sorted + cnt);
+      Serial.printf("MIC: speech band over %d frames: p10 %.1f  p25 %.1f  p50 %.1f  p75 %.1f  p90 %.1f dB\n", cnt,
+                    sorted[cnt / 10], sorted[cnt / 4], sorted[cnt / 2], sorted[cnt * 3 / 4], sorted[cnt * 9 / 10]);
+    }
+  } else if (cmd == "switch") {              // wiring check: print every window-switch change for 15 s
+    bool last = windowOpen();
+    int changes = 0;
+    Serial.printf("SWITCH: watching for 15 s, now %s. Slide it back and forth.\n", last ? "OPEN" : "SHUT");
+    uint32_t until = millis() + 15000;
+    while ((int32_t)(millis() - until) < 0) {
+      bool now = windowOpen();
+      if (now != last) {
+        last = now;
+        changes++;
+        Serial.printf("SWITCH: -> %s\n", now ? "OPEN" : "SHUT");
+      }
+      delay(20);                             // also ignores contact bounce
+    }
+    Serial.printf("SWITCH: done, %d change(s) seen.\n", changes);
+  } else if (cmd == "fan") {                 // wiring check: fan only, 5 s (refused while a gas alarm locks it)
+    bool wasOn = fan.on;
+    if (setFan(true, "serial")) {
+      delay(5000);
+      setFan(wasOn, "serial");
+    }
   } else if (cmd == "led") {                 // wiring check: red LED only, no buzzer
     Serial.println("LED: red LED blinks 5 times");
     for (int i = 0; i < 5; i++) {
@@ -404,7 +523,7 @@ void handleSerial() {
                   mqtt.connected() ? "ok" : "offline", gasV0Mv, rule.alarm ? "ON" : "off",
                   fan.on ? "on" : "off", fan.locked ? " LOCKED" : "");
   } else if (cmd.length()) {
-    Serial.println("Commands: status | cal | uncal | led | test");
+    Serial.println("Commands: status | cal | uncal | mic | switch | fan | led | test");
   }
 }
 

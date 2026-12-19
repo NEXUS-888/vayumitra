@@ -118,19 +118,22 @@ switches the buzzer.
 
 ✅ **Check:** type **`test`** in the Serial Monitor. Short **beep** and the red LED flashes.
 
-### Step 4: Fan (through a PN2222A transistor and a 1N4007 diode)
+### Step 4: Fan (through a 2N2222A / PN2222A transistor and a 1N4007 diode)
 
 | Item | From | To |
 |---|---|---|
-| **PN2222A** | flat face towards you: E in row 22, B in row 23, C in row 24 (left half) | |
+| **2N2222A / PN2222A** | flat face towards you: E in row 22, B in row 23, C in row 24 (left half) | |
 | F-M wire | ESP32 `GPIO23` | row 21 left |
-| 1 kΩ | row 21 left | row 23 left (base) |
+| **330 Ω** | row 21 left | row 23 left (base) |
 | M-M wire | row 22 left (emitter) | left − rail (GND) |
 | Fan **red** wire | | left + rail (**5 V**) |
 | Fan **black** wire | | row 24 left (collector) |
 | **1N4007 diode** | **striped end → left + rail (5 V)** | plain end → row 24 left |
 
-If your transistor is printed just "2N2222" (not PN2222A), check its pinout first. The diode
+Use **330 Ω** here, not 1 kΩ: a motor needs a big current surge to start, and with 1 kΩ the
+transistor could not deliver it (tested: the fan did not start with 1 kΩ, did with 330 Ω).
+If it is printed "P2N2222A", the outer legs are swapped (C - B - E); if the fan doesn't spin,
+flip the transistor (harmless). The diode
 protects the transistor when the fan motor stops. **The stripe must face 5 V**, otherwise it
 short-circuits the supply. Fan wires are thin: twist the strands tight, or solder them to a
 M-M jumper.

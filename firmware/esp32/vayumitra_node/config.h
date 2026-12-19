@@ -14,7 +14,7 @@
 #define PIN_BUZZER    27             // BC547 base (through 1k): active buzzer
 #define PIN_LED_RED   18             // alarm LED (through 330 ohm)
 #define PIN_LED_GREEN 19             // status LED (through 330 ohm)
-#define PIN_FAN       23             // 2N2222 base (through 1k): 5 V mini fan
+#define PIN_FAN       23             // 2N2222A base (through 330 ohm; 1k was too weak to start the motor)
 #define PIN_WINDOW    13             // slide switch middle leg; outer leg to GND
 #define WINDOW_OPEN_WHEN_LOW true    // switch closed (pin pulled to GND) = window open
 
@@ -35,8 +35,7 @@
 #define MIC_FRAME_SAMPLES  512            // 32 ms frames
 #define MIC_DBFS_TO_DB     120.0f         // INMP441: -26 dBFS at 94 dB SPL
 #define MIC_CAL_DB         0.0f           // add/subtract after comparing with a phone sound-meter app
-#define VOICE_MIN_DB       50.0f          // a frame this loud...
-#define VOICE_BAND_SHARE   0.55f          // ...with this share of energy in 300-3400 Hz counts as speech
+// Speech detection learns the room's background by itself: see VoiceDetector in mic_health.h
 
 // ---- Safety messages (same text as edge/config.py) ----
 #define LPG_HELPLINE "1906"

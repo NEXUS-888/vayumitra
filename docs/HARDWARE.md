@@ -61,7 +61,7 @@ RAM does it have (decides whether the Docker stack runs on the Pi or a laptop)?
 | INMP441 SCK / WS / SD | **GPIO26 / GPIO25 / GPIO33** | VDD 3.3 V, L/R → GND |
 | Buzzer | **GPIO27** → 1 kΩ → BC547 base | buzzer between 5 V and the collector, emitter to GND |
 | Red LED / green LED | **GPIO18 / GPIO19** | each through 330 Ω to GND |
-| Fan | **GPIO23** → 1 kΩ → 2N2222 base | fan between 5 V and the collector; 1N4007 across the fan (stripe to 5 V) |
+| Fan | **GPIO23** → 330 Ω → 2N2222A base | fan between 5 V and the collector; 1N4007 across the fan (stripe to 5 V) |
 | "Window" switch | **GPIO13** ↔ GND | internal pull-up; LOW = window open |
 
 Power the ESP32 from a phone charger (1 A or more), not a laptop port: the MQ-2 heater, fan and Wi-Fi
