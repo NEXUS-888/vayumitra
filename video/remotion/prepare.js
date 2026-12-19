@@ -59,8 +59,10 @@ if (fs.existsSync(HW)) {
     if (!fs.existsSync(out) || fs.statSync(out).mtimeMs < fs.statSync(src).mtimeMs) {
       console.log(`converting hardware clip ${f} -> mp4`);
       // Codec change only (Remotion's ffmpeg has few filters); the video fits it to the frame.
+      // Sound is kept so the real buzzer can be heard (a shot unmutes it with `volume`).
       remotion('ffmpeg', ['-y', '-v', 'error', '-i', src,
-        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', '30', '-an', out]);
+        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', '30',
+        '-c:a', 'aac', '-b:a', '128k', out]);
     }
     clips[`hw_${m[1].toLowerCase()}`] = seconds(out);
   }

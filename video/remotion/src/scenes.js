@@ -18,6 +18,10 @@ const R = {
   aiAlarm: [535, 366, 778, 322],       // AI answer during the gas alarm
 };
 
+// The portrait phone clip sits as a 608 px wide strip in the middle of the 1920x1080 frame. This view
+// enlarges its middle band: the breadboard's red alarm LED (top) down to the MQ-2 and the lighter.
+const GAS_TEST_VIEW = [656, 356, 608, 594];
+
 export const SCENES = [
   {
     id: 'scene01', title: 'Cold open: a gas leak',
@@ -102,13 +106,16 @@ export const SCENES = [
       { say: 'For the finale we\'re moving to real hardware: an ESP32 in the room with the gas alarm on the board, and a Raspberry Pi 4 running everything else.' },
     ],
     // Used instead when real ESP32 footage is in video/hardware/ (board.mp4 and gas_test.mp4).
-    // The from/to seconds are set after watching the footage.
+    // Times read off the footage (2026-12-19): board.mp4 2.5-6.5 s = ESP32 held up, green LED on.
+    // gas_test.mp4 is portrait: lighter at the MQ-2 from 0 s, buzzer (2.34 kHz) + red LED from 2.3 s,
+    // alarm clears by itself at 37.9 s. Shot 2 plays slowed (0.4x) so it ends just before the alarm;
+    // shot 3 starts at the alarm, at normal speed, with the real buzzer quietly under the voice.
     withFootage: {
       title: 'Our ESP32 node',
       shots: [
-        { say: 'And this is our ESP32 sensor node, already built.', clip: 'hw_board', from: 0, to: 6 },
-        { say: 'We switch the Wi-Fi off and release a little gas from an unlit lighter near the sensor.', clip: 'hw_gas_test', from: 0, to: 6 },
-        { say: 'The buzzer and the red light go off on the board itself, and the fan is locked.', clip: 'hw_gas_test', from: 6, to: 12 },
+        { say: 'And this is our ESP32 sensor node, already built.', clip: 'hw_board', from: 2.5, to: 6.45 },
+        { say: 'We switch the Wi-Fi off and release a little gas from an unlit lighter near the sensor.', clip: 'hw_gas_test', from: 0, to: 2.25, zoom: GAS_TEST_VIEW },
+        { say: 'The buzzer and the red light go off on the board itself, and the fan is locked.', clip: 'hw_gas_test', from: 2.25, to: 7.3, zoom: GAS_TEST_VIEW, volume: 0.2 },
         { say: 'For the finale, a Raspberry Pi 4 will run everything else.', card: 'hardware' },
       ],
     },

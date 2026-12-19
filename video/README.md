@@ -13,7 +13,8 @@ Make it:
 
 ```
 python video/capture.py --scenario crowded_meeting --speed 20      # also lpg_leak, clogged_fan (stack running)
-# record video/voice/scene01.m4a ... scene10.m4a from NARRATION.md
+# record video/voice/scene01.m4a ... scene11.m4a from NARRATION.md
+# (optional) phone clips video/hardware/board.mp4 + gas_test.mp4 switch scene 10 to real footage
 cd video/remotion && npm install && npm run render                  # -> out/VayuMitra_demo.mp4
 ```
 

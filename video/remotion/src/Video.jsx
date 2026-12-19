@@ -82,7 +82,7 @@ function ClipShot({ shot, prevRect, len }) {
   return (
     <Zoomed fromRect={prevRect} toRect={shot.zoom}>
       <OffthreadVideo src={staticFile(`clips/${shot.clip}.mp4`)} trimBefore={Math.round(shot.from * FPS)}
-        playbackRate={rate} muted style={{ width: W, height: H, objectFit: 'contain', background: C.ink }} />
+        playbackRate={rate} muted={!shot.volume} volume={shot.volume || 0} style={{ width: W, height: H, objectFit: 'contain', background: C.ink }} />
     </Zoomed>
   );
 }
