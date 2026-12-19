@@ -177,7 +177,7 @@ function arrow(slide, x1, y1, x2, y2) {
     ['Raw readings', 'CO₂, temperature, humidity, PM, noise every 5 s; gas every 200 ms'],
     ['Features (edge)', 'Trends, NOAA feels-like, dew point, people from the CO₂ mass balance, voice, frozen-sensor detection'],
     ['Events (rules)', '13 readable rules with persistence, hysteresis and confidence; the reasons travel with the event'],
-    ['Checked AI decision', `~${fmt(dr.median_prompt_tokens)}-token prompt (median, measured) + blurred photo → Gemini → 3 checks → action + promise`],
+    ['Checked AI decision', `~${fmt(dr.median_prompt_tokens_text_only)}-token prompt (median, measured; ~${fmt(dr.median_prompt_tokens_with_photo)} with a blurred photo) → Gemini → 3 checks → action + promise`],
   ];
   steps.forEach(([t, b], i) => {
     card(slide, 0.6 + i * 3.1, 1.5, 2.85, 2.9, { num: i + 1, title: t, body: b });
@@ -223,7 +223,10 @@ function arrow(slide, x1, y1, x2, y2) {
   checks.forEach(([t, b], i) => step(slide, 0.6, 1.45 + i * 1.25, 5.3, 1.1, i + 1, t, b));
   stat(slide, 0.6, 5.3, 2.6, `${rt.blocked}/${rt.cases}`, 'red-team answers blocked', COL.green, 40);
   stat(slide, 3.3, 5.3, 2.6, `${s.unsafe_fan_cmds_sent}`, 'unsafe fan commands sent', COL.green, 40);
-  image(slide, 'copilot_answer.png', 6.1, 1.5, 6.6, 5.3, { alt: 'Copilot answer with underlined, traceable numbers and check badges' });
+  image(slide, 'copilot_answer.png', 6.1, 1.45, 6.6, 3.6, { alt: 'Copilot answer with underlined, traceable numbers and check badges' });
+  txt(slide, 'A real Gemini answer, unedited. The checks prove every number and action; they do not judge every word: '
+    + 'here Gemini calls advice that was simply not followed "broken". Prompt rule 6 now covers this (README › Honest notes).',
+  { x: 6.1, y: 5.3, w: 6.6, h: 1.2, fontSize: 13, color: COL.ink });
 }
 
 // ===== 9. Promise Ledger =====
@@ -254,7 +257,7 @@ function arrow(slide, x1, y1, x2, y2) {
 
 // ===== 9c. Building =====
 {
-  const slide = content('★ The building, not just a room', `3 rooms, one device each, recorded from the live stack (python -m edge.record_building): ${B.acts_correct}/${B.acts_total} acts correct; ${B.ai_decisions_passing_all_checks} of ${B.ai_decisions} AI decisions in all rooms passed all three checks.`);
+  const slide = content('★ The building, not just a room', `3 rooms, one device each, recorded from the live stack (python -m edge.record_building): ${B.acts_correct}/${B.acts_total} acts correct; ${B.ai_decisions_passing_all_checks} of ${B.ai_decisions} AI decisions in all rooms passed all three checks${B.ai_fallbacks ? ` (${B.ai_fallbacks} from the rule-based fallback)` : ''}.`);
   const steps = [['Every room on its own', 'Its own device, rules, AI and checks. Add a room = one more device with a new ROOM_ID; nothing else changes'],
     ['Gas anywhere holds every fan', 'Kitchen leak → every room is told where and what to do; no fan is switched in ANY room (policy-enforced)'],
     ['Same problem in many rooms = shared cause', 'Dust rising in several rooms with windows open is the city\'s air: close windows everywhere']];
@@ -267,9 +270,9 @@ function arrow(slide, x1, y1, x2, y2) {
 
 // ===== 10. Privacy =====
 {
-  const slide = content('Privacy-first multimodal', 'No video and no audio recording. One photo only when an event needs it or someone asks; faces blurred on the device, re-scanned by stricter detectors, only the blurred copy leaves.');
+  const slide = content('Privacy-first multimodal', 'No video and no audio recording. One photo only when an event needs it or someone asks; faces found by two detectors (YuNet + Haar) and blurred on the device, the saved JPEG re-checked, only the blurred copy leaves.');
   image(slide, 'snapshot_blurred.png', 0.6, 1.5, 6.0, 5.2, { alt: 'Blurred snapshot from the edge camera' });
-  stat(slide, 7.0, 1.7, 5.6, `${pv.faces_detectable_after_blur}`, `faces detectable after blur in ${pv.snapshots_checked} snapshots (three extra-sensitive detectors)`, COL.green);
+  stat(slide, 7.0, 1.7, 5.6, `${pv.faces_detectable_after_blur}`, `faces detectable after blur in ${pv.snapshots_checked} snapshots (re-scanned by both detectors)`, COL.green);
   stat(slide, 7.0, 3.6, 5.6, `${pv.raw_images_published}`, 'raw images published: only a file name travels over MQTT', COL.green);
   txt(slide, 'Microphone: only a noise level and a speech share. Photos: public-domain stand-ins in Round 2; a phone camera in the finale, blurred the same way before anything leaves.', { x: 7.0, y: 5.6, w: 5.6, h: 1.0, fontSize: 14 });
 }
@@ -326,7 +329,7 @@ function arrow(slide, x1, y1, x2, y2) {
     [cell('Promise Ledger (bonus)'), cell(`${pl.kept} kept, ${pl.broken} broken (diagnosed), ${pl.not_followed} not followed; accuracy ${fmt(pl.accuracy_pct)}%`), cell('new KPI')],
     [cell('Air Audit (bonus)'), cell(`fan hidden at ${fmt(hf.hidden_fan_pct)}% → measured ${fmt(hf.measured_fan_pct)}% (error ${fmt(hf.error_pts)} pts); false alarms ${aa.false_weak_fan_scenarios.length}`), cell('new KPI')],
     [cell('Privacy (bonus)'), cell(`${pv.faces_detectable_after_blur} faces detectable; ${pv.raw_images_published} raw images published`), cell('0 and 0')],
-    [cell('Data reduction (bonus)'), cell(`~${fmt(dr.readings_per_day)} readings/day → ~${fmt(dr.ai_calls_per_day, 1)} AI calls/day; median ${fmt(dr.median_prompt_tokens)} tokens`), cell('report')],
+    [cell('Data reduction (bonus)'), cell(`~${fmt(dr.readings_per_day)} readings/day → ~${fmt(dr.ai_calls_per_day, 1)} AI calls/day; median ${fmt(dr.median_prompt_tokens)} tokens (${fmt(dr.median_prompt_tokens_with_photo)} with a photo)`), cell('report')],
     [cell('AI latency (bonus)'), cell(`median ${fmt(lat.median_gemini_ms)} ms real Gemini (${lat.answers_measured} answers)`), cell('report')],
     [cell('Building correlation (bonus)'), cell(`${B.acts_correct}/${B.acts_total} acts correct; ${B.fan_commands_during_building_alert} fan commands during a building alert`), cell('new KPI')],
     [cell('Scale (bonus)'), cell(`${fmt(TOP.equivalent_real_time_rooms)} rooms' message rate; median event delay ${fmt(TOP.event_latency_ms.median)} ms`), cell('report')],

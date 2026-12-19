@@ -62,14 +62,14 @@ Plus full transparency: every prompt sent to Gemini and every answer is saved in
 |---|---|
 | Event correlation accuracy | 11/11 scenarios fully correct; recall 100.0%, precision 100.0%; gas alarm correct in 11/11 |
 | **Promise Ledger** (forecast accuracy) | 9 promises resolved: 2 kept, 1 broken (diagnosed), 6 advice not followed; accuracy 66.7%, mean error 79 ppm |
-| Privacy | 0 faces detectable in 19 blurred snapshots (strict re-detection); raw images published: 0 |
-| Data reduction | ~587,520 raw readings/day → ~79.2 event-driven AI calls/day; median prompt 1,108 tokens |
+| Privacy | 0 faces detectable in 19 blurred snapshots (re-scanned with YuNet + Haar detectors); raw images published: 0 |
+| Data reduction | ~587,520 raw readings/day → ~79.2 event-driven AI calls/day; median prompt 1,108 tokens (1,084 text-only, 2,197 with a photo) |
 | AI latency (real Gemini, recorded) | median 1,890 ms, max 12,703 ms over 31 answers |
 | **Air Audit** (hidden fault found from CO2 decay alone) | clogged_fan: fan secretly at **35%**, measured **33%** (error 2 points) at sim minute 23.8; weak_fan event: minute 23.8; false weak-fan alarms in other scenarios: 0 |
 | Closed loop | fan_not_helping detected in crowded_meeting: yes |
-| **Building correlation** (3 rooms, `python -m edge.record_building`) | **5/5** acts: right building alerts and shared causes, nothing extra; fan commands sent during a building gas alert: **0**; building alert 5 ms after the edge alarm; AI decisions in all rooms passing all 3 checks: 40/40 |
+| **Building correlation** (3 rooms, `python -m edge.record_building`) | **5/5** acts: right building alerts and shared causes, nothing extra; fan commands sent during a building gas alert: **0**; building alert 5 ms after the edge alarm; AI decisions in all rooms passing all 3 checks: 40/40 (1 of them from the rule-based fallback) |
 | **Scale** (load test, `tools/load_test.py`) | 250 rooms at 20x = the message rate of **5,000 real rooms** on one Node-RED: event delay median 84.7 ms, p95 138.3 ms; Node-RED CPU avg 30.7% (`results/LOAD_TEST.md`) |
-| Unit tests | Python: 89 passed in 9.32s; JavaScript: 145 passed, 0 failed |
+| Unit tests | Python: 97 passed in 28.97s; JavaScript: 146 passed, 0 failed |
 
 <!-- KPI:END -->
 
@@ -115,8 +115,8 @@ message into InfluxDB for Grafana (one dashboard, pick the room). The Copilot pa
    mass balance**, voice activity, unusual-value scores, frozen/jumping sensor detection.
 3. **Events** in Node-RED: 13 readable rules with persistence, hysteresis and confidence. Each rule
    lists its conditions in plain English, and those reasons travel with the event.
-4. **AI decision**: ~350 tokens of context + a blurred photo → Gemini → three checks → action +
-   **promise** (physics forecast) → checked 10 minutes later.
+4. **AI decision**: a small JSON context (~350 tokens) + fixed rules + a blurred photo → Gemini →
+   three checks → action + **promise** (physics forecast) → checked 10 minutes later.
 5. **Building**: events from every room → building alerts (gas anywhere holds every fan) and shared
    causes (the same problem in 2+ rooms points outside the room).
 
@@ -134,9 +134,12 @@ can silence the alarm or unlock the fan; the edge itself refuses fan commands wh
 ## Privacy
 
 No video stream and no audio recording. A photo is taken only when an event that benefits from it
-starts, or when someone asks a question. Faces are blurred on the edge, then re-scanned with a more
-sensitive detector and blurred again if anything is still found. Only the blurred 640 px copy is saved,
-and Gemini receives only that copy. The microphone reports only a noise level and a "speech share".
+starts, or when someone asks a question. Faces are found on the edge by two detectors (YuNet, a
+230 KB neural net that also catches small and turned-away faces, plus OpenCV's Haar detectors) and
+blurred. The edge then re-checks the exact JPEG it is about to save and blurs anything that still looks
+like a face; if it cannot get a clean result, it blurs the whole photo. Only the blurred 640 px copy is
+saved, and Gemini receives only that copy. The privacy KPI re-scans every published snapshot with both
+detectors. The microphone reports only a noise level and a "speech share".
 
 ## Built to deploy, built to scale
 
@@ -221,6 +224,21 @@ for them cost ₹1,500+ each and our parts budget is ₹500. Parts and pin map:
 Because the room model and the forecaster share physics, Promise Ledger accuracy here is an upper
 bound; with real sensors the gaps (and diagnoses) will be larger. One scenario (`clogged_fan`) breaks
 that symmetry on purpose: it hides a weak fan inside the physics, and VayuMitra has to discover it.
+
+### Honest notes
+
+- **The checks verify numbers and actions, not every word.** Two real recorded answers (`recorded/clogged_fan.json`)
+  show the limit. Gemini wrote "Last promise was broken" when the ledger said the advice was *not followed*
+  (the window stayed shut). It also wrote "opening the window will bring CO2 down to 1090 ppm" when CO2 was
+  1086 ppm: 1,090 is the real forecast (the rise slows from 1,370 to 1,090), but "down" is wrong. Every number
+  was grounded, so both answers passed. Prompt rules 2 and 6 now cover these cases; the recorded answers stay
+  exactly as Gemini wrote them, because we never edit recorded AI output.
+- **Prompt size:** Round 1 estimated ~300 tokens, which was the context alone. Real calls also carry the fixed
+  rules and the answer format: a median 1,108 input tokens (1,084 text-only, 2,197 with a photo), measured.
+- **Building recording:** 1 of its 40 AI decisions came from the rule-based fallback, because the replay had no
+  recorded Gemini answer for that moment (a noise event in the clogged-fan room). It still passed all three checks.
+- **Snapshots:** the web-demo photos were re-blurred on 2026-12-19 with the improved two-detector blur. Face
+  counts inside the recorded messages (for example "5 faces blurred") come from the earlier detector.
 
 ## Repository map
 
