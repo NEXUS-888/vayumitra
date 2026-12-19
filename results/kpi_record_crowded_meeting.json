@@ -171,7 +171,7 @@
             "where": "explanation",
             "text": "30",
             "value": 30,
-            "source": "room > volume m3"
+            "source": "action: fan_on duration (min)"
           },
           {
             "where": "explanation",

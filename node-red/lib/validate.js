@@ -76,11 +76,29 @@ const NUMBER = /\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g;
 
 function extractNumbers(text) {
   const cleaned = String(text || '').replace(NAME_PATTERNS, ' ');
-  return (cleaned.match(NUMBER) || []).map((t) => {
-    const plain = t.replace(/,/g, '');
+  const out = [];
+  for (const m of cleaned.matchAll(NUMBER)) {
+    const plain = m[0].replace(/,/g, '');
     const decimals = plain.includes('.') ? plain.split('.')[1].length : 0;
-    return { text: t, value: Number(plain), decimals };
-  });
+    // The word right after the number ("30 min", "1086 ppm", "62%") tells which fact it is
+    const after = cleaned.slice(m.index + m[0].length).match(/^\s*(%|°?\s?C\b|[a-z]+)/i);
+    out.push({ text: m[0], value: Number(plain), decimals, unit: after ? after[1].replace(/[°\s]/g, '').toLowerCase() : '' });
+  }
+  return out;
+}
+
+// Which fact sources fit the unit written after a number
+const UNIT_HINTS = [
+  [/^(min|mins|minute|minutes)$/, /\bmin\b|minutes/i],
+  [/^ppm$/, /ppm/i],
+  [/^%$|^percent$/, /%/],
+  [/^c$/, /\(C\b|\bC\)/],
+  [/^dba$/, /dBA/i],
+  [/^(people|persons|person|occupants)$/, /people/i],
+];
+function fitsUnit(source, unit) {
+  const hint = UNIT_HINTS.find(([u]) => u.test(unit));
+  return Boolean(hint && hint[1].test(source));
 }
 
 // Same number, or the same number rounded the way the AI wrote it. Signs are ignored
@@ -92,22 +110,27 @@ function sameNumber(v, decimals, fact) {
 }
 
 function checkGrounding(d, facts) {
-  const allowed = [...facts];
-  const p = d.photo_observations || {};
-  if (Number.isInteger(p.people_count)) allowed.push({ value: p.people_count, source: 'photo: people counted' });
+  // The AI's own action settings come first: "fan for 30 min" is the fan duration, not a policy limit
+  const allowed = [];
   for (const a of Array.isArray(d.actions) ? d.actions : []) {
     if (typeof a.duration_min === 'number') allowed.push({ value: a.duration_min, source: `action: ${a.type} duration (min)` });
     if (typeof a.setpoint_c === 'number') allowed.push({ value: a.setpoint_c, source: `action: ${a.type} setpoint (C)` });
   }
+  allowed.push(...facts);
+  const p = d.photo_observations || {};
+  if (Number.isInteger(p.people_count)) allowed.push({ value: p.people_count, source: 'photo: people counted' });
   const texts = [['headline', d.headline], ['explanation', d.explanation],
     ...(Array.isArray(d.actions) ? d.actions.map((a, i) => [`action ${i + 1} reason`, a && a.reason]) : [])];
   const errors = [];
   const map = [];
   for (const [where, text] of texts) {
     for (const n of extractNumbers(text)) {
-      // Prefer an exact match (10 -> 'forecast horizon 10') over a rounded one (10 -> 'gas 9.9')
-      const hit = allowed.find((f) => typeof f.value === 'number' && Math.abs(f.value) === n.value)
-        || allowed.find((f) => typeof f.value === 'number' && sameNumber(n.value, n.decimals, f.value));
+      // Prefer an exact match (10 -> 'forecast horizon 10') over a rounded one (10 -> 'gas 9.9'),
+      // and among equal values the one whose unit fits ("30 min" -> fan duration, not 30 m3 room)
+      const exact = allowed.filter((f) => typeof f.value === 'number' && Math.abs(f.value) === n.value);
+      const close = allowed.filter((f) => typeof f.value === 'number' && sameNumber(n.value, n.decimals, f.value));
+      const hit = exact.find((f) => fitsUnit(f.source, n.unit)) || exact[0]
+        || close.find((f) => fitsUnit(f.source, n.unit)) || close[0];
       if (hit) map.push({ where, text: n.text, value: n.value, source: hit.source });
       else errors.push(`${where}: the number ${n.text} is not in the context (do not invent or calculate numbers)`);
     }

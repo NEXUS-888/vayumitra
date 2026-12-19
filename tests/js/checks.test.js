@@ -24,6 +24,19 @@ test('number extraction handles commas, decimals, %, units and ignores names lik
   assert.deepEqual(nums, [1380, 45, 26.4, 62]);
 });
 
+test('when two facts share a value, the unit written after the number picks the source', () => {
+  // Real case from kpi.json: room volume is 30 m3 and the fan duration is 30 min
+  const facts = [{ value: 30, source: 'room > volume m3' }, { value: 30, source: 'policy > fan on minutes > 1' },
+    { value: 10, source: 'people (CO2 estimate)' }, { value: 10, source: 'forecast horizon (min)' },
+    { value: 1086, source: 'CO2 now (ppm)' }];
+  const d = goodDecision({ headline: 'Stale air', explanation: 'CO2 is 1086 ppm. Turning on the fan for 30 min will help in 10 min.',
+    actions: [{ type: 'fan_on', duration_min: 30, reason: 'Run the fan for 30 minutes' }] });
+  const g = checkGrounding(d, facts);
+  assert.ok(g.ok, g.errors.join('; '));
+  for (const m of g.map.filter((x) => x.value === 30)) assert.equal(m.source, 'action: fan_on duration (min)', m.where);
+  assert.equal(g.map.find((x) => x.value === 10).source, 'forecast horizon (min)');
+});
+
 test('grounding returns a map from each number to its source (for the hover UI)', () => {
   const g = checkGrounding(goodDecision({ explanation: 'CO2 is 1,380 ppm; run the fan for 15 minutes.' }), FACTS);
   const co2 = g.map.find((m) => m.value === 1380);

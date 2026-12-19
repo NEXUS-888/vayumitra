@@ -1,4 +1,5 @@
-// Builds what the AI sees (~300-500 tokens) and the FACT SHEET used by the grounding check.
+// Builds what the AI sees (~300-500 tokens of context; with the fixed rules a real call measures
+// a median ~1,100 input tokens, ~2,200 with a photo) and the FACT SHEET used by the grounding check.
 //
 // The context is a small JSON object: current readings, trends, last hour, active events with
 // their evidence, the physics forecast for each option, the last promise result, what the

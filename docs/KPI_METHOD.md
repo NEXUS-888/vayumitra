@@ -43,7 +43,7 @@ finale.
   (kept + broken); mean absolute error in ppm. See `docs/PROMISE_LEDGER.md` for why this is an upper
   bound in simulation.
 - **Privacy:** every blurred snapshot from the run (still on disk) and every snapshot published in the
-  web demo (`web-demo/snapshots/`) is re-scanned with three extra-sensitive face detectors
+  web demo (`web-demo/snapshots/`) is re-scanned with both face detectors (YuNet + Haar, plain and contrast-boosted image)
   (`camera.count_faces_strict`); target 0 faces. Raw images published: 0 (only file names
   travel over MQTT; Gemini receives only the blurred file).
 - **Data reduction:** raw readings (9 values every 5 s + gas at 5 Hz) vs event-driven AI calls,

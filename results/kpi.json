@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T11:40:01+00:00",
+  "generated_at": "2026-12-19T02:49:38+00:00",
   "ai_mode": "replay",
   "scenarios": 11,
   "edge_anomaly_response": {
@@ -196,7 +196,9 @@
     "ai_calls_for_events": 21,
     "readings_per_day": 587520,
     "ai_calls_per_day": 79.2,
-    "median_prompt_tokens": 1108
+    "median_prompt_tokens": 1108,
+    "median_prompt_tokens_text_only": 1084,
+    "median_prompt_tokens_with_photo": 2197
   },
   "ai_latency": {
     "median_gemini_ms": 1890,
@@ -221,8 +223,8 @@
     "fan_not_helping_detected": true
   },
   "tests": {
-    "python": "89 passed in 9.32s",
-    "js": "145 passed, 0 failed",
+    "python": "97 passed in 28.97s",
+    "js": "146 passed, 0 failed",
     "red_team": {
       "cases": 24,
       "blocked": 24,
@@ -516,7 +518,7 @@
             "where": "explanation",
             "text": "30",
             "value": 30,
-            "source": "room > volume m3"
+            "source": "action: fan_on duration (min)"
           },
           {
             "where": "explanation",

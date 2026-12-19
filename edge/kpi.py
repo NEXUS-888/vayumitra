@@ -206,7 +206,7 @@ def analyse_scenario(name, run):
 
 def privacy_check(files):
     """Re-scan every blurred photo from this run (if still on disk) AND every photo published in the
-    web demo (web-demo/snapshots/) with extra-sensitive face detectors. Target: 0 faces."""
+    web demo (web-demo/snapshots/) with both face detectors (camera.count_faces_strict). Target: 0 faces."""
     paths = {camera.SNAP_DIR / f for f in set(files)} | set((ROOT / "web-demo" / "snapshots").glob("*.jpg"))
     faces, checked = 0, 0
     for path in sorted(paths):
@@ -241,6 +241,17 @@ def pct(a, b):
     return round(100 * a / b, 1) if b else None
 
 
+def photo_sent(audit):
+    """Did this AI call carry a photo? Live calls say so; a replay looks it up in the recording."""
+    if audit.get("photo_used"):
+        return True
+    try:
+        rec = json.loads((ROOT / "recorded" / f"{audit['scenario']}.json").read_text(encoding="utf-8"))
+    except (OSError, KeyError, ValueError):
+        return False
+    return any(c["key"] == audit.get("key") and c.get("photo_sent") for c in rec["calls"])
+
+
 def build_kpi(runs, latency_rows, mode):
     per = {name: analyse_scenario(name, run) for name, run in runs.items()}
     audits = [a for p in per.values() for a in p["audits"]]
@@ -253,6 +264,8 @@ def build_kpi(runs, latency_rows, mode):
     readings = sum(p["readings"] for p in per.values())
     event_calls = sum(p["event_calls"] for p in per.values())
     tokens = [a["tokens_in"] for a in ai_audits if a.get("tokens_in")]
+    tokens_text = [a["tokens_in"] for a in ai_audits if a.get("tokens_in") and not photo_sent(a)]
+    tokens_photo = [a["tokens_in"] for a in ai_audits if a.get("tokens_in") and photo_sent(a)]
     gem_ms = [a["gemini_latency_ms"] for a in ai_audits if a.get("gemini_latency_ms")]
     exp_events = sum(len(r["expected"].get("events", [])) for r in runs.values())
     found = sum(len(r["expected"].get("events", [])) - len(per[n]["events_missing"]) for n, r in runs.items())
@@ -304,6 +317,8 @@ def build_kpi(runs, latency_rows, mode):
             "simulated_minutes": total_min, "raw_readings": readings, "ai_calls_for_events": event_calls,
             "readings_per_day": round(readings / total_min * 1440), "ai_calls_per_day": round(event_calls / total_min * 1440, 1),
             "median_prompt_tokens": round(statistics.median(tokens)) if tokens else None,
+            "median_prompt_tokens_text_only": round(statistics.median(tokens_text)) if tokens_text else None,
+            "median_prompt_tokens_with_photo": round(statistics.median(tokens_photo)) if tokens_photo else None,
         },
         "ai_latency": {"median_gemini_ms": round(statistics.median(gem_ms)) if gem_ms else None,
                        "max_gemini_ms": max(gem_ms) if gem_ms else None, "answers_measured": len(gem_ms)},
@@ -346,7 +361,8 @@ def extra_rows():
                     f"**{k['acts_correct']}/{k['acts_total']}** acts: right building alerts and shared causes, nothing extra; "
                     f"fan commands sent during a building gas alert: **{k['fan_commands_during_building_alert']}**; "
                     f"building alert {', '.join(fmt(x) for x in delay) or '-'} ms after the edge alarm; "
-                    f"AI decisions in all rooms passing all 3 checks: {k['ai_decisions_passing_all_checks']}/{k['ai_decisions']} |")
+                    f"AI decisions in all rooms passing all 3 checks: {k['ai_decisions_passing_all_checks']}/{k['ai_decisions']}"
+                    + (f" ({k['ai_fallbacks']} of them from the rule-based fallback)" if k.get("ai_fallbacks") else "") + " |")
     lt = RESULTS / "load_test.json"
     if lt.exists():
         top = json.loads(lt.read_text(encoding="utf-8"))["levels"][-1]
@@ -378,8 +394,9 @@ def write_report(k):
         f"| Event correlation accuracy | {ev['scenarios_fully_correct']}/{k['scenarios']} scenarios fully correct; recall {fmt(ev['recall_pct'])}%, precision {fmt(ev['precision_pct'])}%; gas alarm correct in {ev['alarms_correct']}/{k['scenarios']} |",
         f"| **Promise Ledger** (forecast accuracy) | {pl['promises_resolved']} promises resolved: {pl['kept']} kept, {pl['broken']} broken (diagnosed), {pl['not_followed']} advice not followed; "
         f"accuracy {fmt(pl['accuracy_pct'])}%, mean error {fmt(pl['mean_abs_error_ppm'])} ppm |",
-        f"| Privacy | {p['faces_detectable_after_blur']} faces detectable in {p['snapshots_checked']} blurred snapshots (strict re-detection); raw images published: {p['raw_images_published']} |",
-        f"| Data reduction | ~{fmt(d['readings_per_day'])} raw readings/day → ~{fmt(d['ai_calls_per_day'])} event-driven AI calls/day; median prompt {fmt(d['median_prompt_tokens'])} tokens |",
+        f"| Privacy | {p['faces_detectable_after_blur']} faces detectable in {p['snapshots_checked']} blurred snapshots (re-scanned with YuNet + Haar detectors); raw images published: {p['raw_images_published']} |",
+        f"| Data reduction | ~{fmt(d['readings_per_day'])} raw readings/day → ~{fmt(d['ai_calls_per_day'])} event-driven AI calls/day; median prompt {fmt(d['median_prompt_tokens'])} tokens "
+        f"({fmt(d.get('median_prompt_tokens_text_only'))} text-only, {fmt(d.get('median_prompt_tokens_with_photo'))} with a photo) |",
         f"| AI latency (real Gemini, recorded) | median {fmt(lat['median_gemini_ms'])} ms, max {fmt(lat['max_gemini_ms'])} ms over {lat['answers_measured']} answers |",
         *[f"| **Air Audit** (hidden fault found from CO2 decay alone) | {h['scenario']}: fan secretly at **{h['hidden_fan_pct']}%**, "
           f"measured **{fmt(h['measured_fan_pct'])}%** (error {fmt(h['error_pts'])} points) at sim minute {fmt(h['found_at_min'])}; "

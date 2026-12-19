@@ -4,7 +4,8 @@
 event change / question
    │  trigger.js: hazards now; others grouped for 10 s, max 1 call per 60 s
    ▼
-context.js  ── ~350 tokens of JSON + a FACT SHEET (every number with its source)
+context.js  ── ~350 tokens of JSON + a FACT SHEET (every number with its source); with the fixed
+   │           rules a call measures a median 1,108 input tokens (about 2,200 with a photo)
    │           readings, trends, last hour, events + evidence, physics forecast per option,
    │           last promise result, camera count, policy limits, allowed / forbidden actions
    ▼
