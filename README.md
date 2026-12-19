@@ -217,8 +217,18 @@ Building KPI + web-demo recording: `python -m edge.record_building` (rooms runni
 The code reads sensors through a `SensorSource` interface. For the finale, an **ESP32** sensor node
 reads real sensors (DHT11, INMP441 microphone, MQ-2 gas, window switch) and runs the gas alarm and
 fan lock on the board itself; a **Raspberry Pi 4** hub runs the same MING stack and AI over Wi-Fi MQTT,
-with the same topics. The ESP32 firmware is already in [`firmware/esp32/`](firmware/esp32/) (it compiles,
-and its gas rule is unit-tested in CI). CO₂ and PM2.5 stay simulated and labelled, because real sensors
+with the same topics.
+
+**The ESP32 node is already built and gas-tested** (19 December 2026). Butane from an unlit lighter at the
+MQ-2 switched on the buzzer and red LED 200 ms after the reading crossed the threshold (from the board's serial
+log), and the alarm cleared itself after 30 s of clean air. The demo video shows the test.
+Firmware: [`firmware/esp32/`](firmware/esp32/); its gas rule and voice detector are unit-tested in CI.
+
+| Our node (green LED = alarm armed) | Gas test: red alarm LED on |
+|---|---|
+| ![Our hand-wired ESP32 node](results/screenshots/hardware_board.png) | ![Gas test with an unlit lighter](results/screenshots/hardware_gas_alarm.png) |
+
+CO₂ and PM2.5 stay simulated and labelled, because real sensors
 for them cost ₹1,500+ each and our parts budget is ₹500. Parts and pin map:
 [docs/HARDWARE.md](docs/HARDWARE.md) · wiring and flashing: [docs/WIRING.md](docs/WIRING.md).
 Because the room model and the forecaster share physics, Promise Ledger accuracy here is an upper
@@ -252,14 +262,14 @@ buildings/     demo.yaml: which room plays which story, act by act
 recorded/      every real Gemini prompt and answer
 results/       KPI_REPORT.md, kpi.json, building_kpi.json, LOAD_TEST.md, screenshots
 tests/         python/ (pytest), js/ (node --test, incl. red team, building and scenario fixtures),
-               firmware/ (C++ test of the ESP32 gas rule)
+               firmware/ (C++ tests of the ESP32 gas rule and voice detector)
 firmware/      esp32/: finale sensor node (Arduino): sensors, local gas alarm + fan lock, MQTT
 docs/          INTELLIGENCE, SAFETY, AI_PIPELINE, PROMISE_LEDGER, AIR_AUDIT, DEPLOYMENT, SCALING, HARDWARE,
                WIRING, KPI_METHOD
 web-demo/      the no-install demo: recording + player (GitHub Pages builds it with tools/build_web_demo.py)
 tools/         load test, MQTT access-rule check, web-demo build
 grafana/ telegraf/ mosquitto/   stack configuration (mosquitto/production/: logins, access rules, TLS)
-video/         storyboard and assets for the demo video
+video/         the demo video, built in code (Remotion): script, scenes, screen recordings
 ```
 
 ## Roadmap to the finale (January 2027)

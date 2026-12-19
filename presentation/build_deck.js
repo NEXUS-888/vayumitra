@@ -180,13 +180,23 @@ function arrow(slide, x1, y1, x2, y2) {
     ['Checked AI decision', `~${fmt(dr.median_prompt_tokens_text_only)}-token prompt (median, measured; ~${fmt(dr.median_prompt_tokens_with_photo)} with a blurred photo) → Gemini → 3 checks → action + promise`],
   ];
   steps.forEach(([t, b], i) => {
-    card(slide, 0.6 + i * 3.1, 1.5, 2.85, 2.9, { num: i + 1, title: t, body: b });
-    if (i < 3) arrow(slide, 0.6 + i * 3.1 + 2.85, 2.95, 0.6 + (i + 1) * 3.1, 2.95);
+    card(slide, 0.6 + i * 3.1, 1.5, 2.85, 3.3, { num: i + 1, title: t, body: b, bodySize: 15 });
+    if (i < 3) arrow(slide, 0.6 + i * 3.1 + 2.85, 3.15, 0.6 + (i + 1) * 3.1, 3.15);
   });
   if (ex) {
-    slide.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.6, y: 4.7, w: 12.1, h: 2.1, fill: { color: 'F6F8F8' }, line: { color: COL.line }, rectRadius: 0.1 });
-    txt(slide, `Real Gemini answer, crowded meeting (${ex.source}):`, { x: 0.9, y: 4.85, w: 11.5, h: 0.4, fontSize: 13, bold: true, color: COL.teal });
-    txt(slide, `“${ex.headline}”  ${ex.explanation}`, { x: 0.9, y: 5.25, w: 11.5, h: 1.45, fontSize: 14, italic: true });
+    slide.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.6, y: 5.1, w: 12.1, h: 1.6, fill: { color: 'F6F8F8' }, line: { color: COL.line }, rectRadius: 0.1 });
+    txt(slide, `Real Gemini answer, crowded meeting (${ex.source}):`, { x: 0.9, y: 5.25, w: 11.5, h: 0.4, fontSize: 13, bold: true, color: COL.teal });
+    txt(slide, `“${ex.headline}”  ${ex.explanation}`, { x: 0.9, y: 5.6, w: 11.5, h: 0.7, fontSize: 15, italic: true });
+    // Why "bring CO2 to 1060" while it is at 890: with 6 people CO2 keeps rising; the fan only slows it.
+    // Numbers come from the recorded call's physics forecast and from the Promise Ledger result.
+    const call = JSON.parse(fs.readFileSync(path.join(ROOT, 'recorded', 'crowded_meeting.json'), 'utf8')).calls
+      .find((c) => c.key.startsWith('crowding'));
+    const fc = call && (JSON.stringify(call).match(/"no_change": ?(\d+), ?"fan_on": ?(\d+)/) || []);
+    const kept = (K.per_scenario.crowded_meeting.ledger || []).find((p) => p.action === 'fan_on' && p.status === 'kept');
+    if (fc[1] && kept) {
+      txt(slide, `With six people CO₂ keeps rising: physics forecast ${fmt(+fc[1])} ppm in 10 min with no change, ${fmt(+fc[2])} with the fan. Ten minutes later it measured ${fmt(kept.actual_ppm)}: promise kept.`,
+        { x: 0.9, y: 6.3, w: 11.5, h: 0.35, fontSize: 12, color: COL.grey });
+    }
   }
 }
 
@@ -291,19 +301,22 @@ function arrow(slide, x1, y1, x2, y2) {
 
 // ===== 10c. Hardware (finale) =====
 {
-  const slide = content('Hardware has started: ESP32 node + Raspberry Pi 4 hub', 'Round 2 runs on simulated sensors. For the finale, a real ESP32 node reads the room and a Raspberry Pi 4 runs the same stack. The ESP32 speaks the same MQTT topics, so nothing above the sensor layer changes.');
+  const slide = content('Real hardware: our ESP32 node, built and gas-tested', 'This is our own ESP32 node, wired on 19 December 2026. We released butane from an unlit lighter at the MQ-2: the buzzer and red LED came on 200 ms after the reading crossed the threshold (from the board\'s serial log), and the alarm cleared itself after 30 s of clean air. For the finale a Raspberry Pi 4 runs the rest of the stack; the ESP32 speaks the same MQTT topics, so nothing above the sensor layer changes.');
+  // Photos are frames from our own phone footage (video/hardware/), not stock images.
+  image(slide, 'hardware_board.png', 0.6, 1.45, 5.6, 3.2, { alt: 'Our hand-wired ESP32 node: ESP32, MQ-2, DHT11, INMP441 mic, buzzer, LEDs, fan' });
+  image(slide, 'hardware_gas_alarm.png', 6.45, 1.45, 2.9, 3.37, { alt: 'Gas test: lighter at the MQ-2, red alarm LED on' });
+  txt(slide, 'Hand-wired node: ESP32, MQ-2 gas, DHT11, INMP441 mic, window switch, buzzer, LEDs, 5 V fan. Green LED = alarm armed.', { x: 0.6, y: 4.75, w: 5.6, h: 0.5, fontSize: 11, color: COL.grey });
+  txt(slide, 'Butane from an unlit lighter at the MQ-2: red alarm LED on (top left).', { x: 6.45, y: 4.9, w: 2.9, h: 0.5, fontSize: 11, color: COL.grey });
+  stat(slide, 9.7, 1.5, 3.0, '200 ms', 'from the gas reading crossing the threshold to buzzer + red LED, measured on the board', COL.red, 44);
+  stat(slide, 9.7, 3.2, 3.0, '30 s', 'of clean air before the alarm clears itself. There is no silence button, by design.', COL.teal, 44);
   const box = (x, y, w, h, title, body, fill) => {
     slide.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, fill: { color: fill }, line: { color: fill }, rectRadius: 0.1 });
-    txt(slide, title, { x: x + 0.2, y: y + 0.15, w: w - 0.4, h: 0.45, fontSize: 16, bold: true });
-    txt(slide, body, { x: x + 0.2, y: y + 0.65, w: w - 0.4, h: h - 0.8, fontSize: 13, color: COL.ink });
+    txt(slide, title, { x: x + 0.2, y: y + 0.12, w: w - 0.4, h: 0.4, fontSize: 15, bold: true });
+    txt(slide, body, { x: x + 0.2, y: y + 0.55, w: w - 0.4, h: h - 0.62, fontSize: 12, color: COL.ink });
   };
-  box(0.6, 1.5, 5.4, 2.6, 'ESP32 sensor node (in the room)', 'Reads: DHT11 (temp, humidity), INMP441 mic (noise, speech share, no audio kept), MQ-2 gas every 200 ms, window switch\n\nDrives: buzzer, LEDs, exhaust fan\n\nRuns the gas alarm + fan lock itself', COL.paleRed);
-  box(7.3, 1.5, 5.4, 2.6, 'Raspberry Pi 4 hub', 'Mosquitto, Node-RED, InfluxDB, Grafana, features, Gemini, Promise Ledger\n\nPhone camera: faces blurred before anything leaves\n\nCO₂ and PM2.5 stay simulated, labelled on screen', COL.tealPale);
-  arrow(slide, 6.0, 2.8, 7.3, 2.8);
-  txt(slide, 'Wi-Fi · MQTT\nsame topics', { x: 6.0, y: 2.9, w: 1.3, h: 0.6, fontSize: 10, color: COL.grey, align: 'center' });
-  card(slide, 0.6, 4.35, 3.9, 2.35, { title: 'Safety stays local', body: 'Gas sensor, buzzer and fan sit on one board: the alarm fires with Wi-Fi, the Pi or the AI down, and the ESP32 refuses fan commands while locked.', bodySize: 14, fill: COL.paleRed });
-  card(slide, 4.72, 4.35, 3.9, 2.35, { title: 'Done already', body: 'ESP32 firmware written and compiling; its gas rule is unit-tested in CI (C++); pin map and wiring guide in docs/WIRING.md.', bodySize: 14 });
-  card(slide, 8.84, 4.35, 3.9, 2.35, { title: 'Honest about cost', body: '₹500 parts budget. Real CO₂ and PM2.5 sensors cost ₹1,500+ each, so those two stay simulated and are marked as such.', bodySize: 14, fill: COL.paleAmber });
+  box(0.6, 5.45, 3.9, 1.4, 'Safety stays local', 'The alarm and fan lock run on the ESP32, so they work with Wi-Fi, the Pi or the AI down.', COL.paleRed);
+  box(4.72, 5.45, 3.9, 1.4, 'Next: Raspberry Pi 4 hub', 'Runs the same MING stack and Gemini. The ESP32 speaks the same MQTT topics.', COL.tealPale);
+  box(8.84, 5.45, 3.9, 1.4, 'Honest about cost', '₹500 parts budget. Real CO₂ and PM2.5 sensors cost ₹1,500+ each, so those stay simulated and labelled.', COL.paleAmber);
 }
 
 // ===== 11. Prototype =====
