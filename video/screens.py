@@ -112,7 +112,7 @@ def main():
     link.stop()
 
     # 5. A blurred snapshot exactly as the edge saved it (only blurred copies ever exist)
-    snaps = sorted((ROOT / "shared" / "snapshots").glob("clogged_fan_*.jpg"), key=lambda f: f.stat().st_mtime)
+    snaps = sorted((ROOT / "shared" / "snapshots").glob("*clogged_fan_*.jpg"), key=lambda f: f.stat().st_mtime)
     if snaps:
         cv2.imwrite(str(OUT / "snapshot_blurred.png"), cv2.imread(str(snaps[-1])))
         print("snapshot_blurred.png")
