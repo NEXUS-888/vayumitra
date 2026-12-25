@@ -17,8 +17,9 @@ Copilot) · Team **Node Ninjas**: Ankitha Jade, Sindhu G V, Vishal Gowda B
 real stack playing through the real pages · **Run it yourself:** one command ([Quick start](#quick-start)), or hand
 [SETUP_WITH_AI.md](SETUP_WITH_AI.md) to your AI coding agent
 
-**Demo video:** *(link added after rendering)* · **Screenshots:** [results/screenshots/](results/screenshots/) ·
-**KPI report:** [results/KPI_REPORT.md](results/KPI_REPORT.md) · **Every real AI prompt and answer:** [recorded/](recorded/)
+**Live web demo:** [**nexus-888.github.io/vayumitra**](https://nexus-888.github.io/vayumitra/) · **Screenshots:** [results/screenshots/](results/screenshots/) ·
+**KPI report:** [results/KPI_REPORT.md](results/KPI_REPORT.md) · **Every real AI prompt and answer:** [recorded/](recorded/) ·
+**Demo video source (Remotion):** [video/](video/)
 
 ![Building overview: three rooms, worst first, with a building-wide alert](results/screenshots/building_gas_alert.png)
 
@@ -227,6 +228,11 @@ Firmware: [`firmware/esp32/`](firmware/esp32/); its gas rule and voice detector 
 | Our node (green LED = alarm armed) | Gas test: red alarm LED on |
 |---|---|
 | ![Our hand-wired ESP32 node](results/screenshots/hardware_board.png) | ![Gas test with an unlit lighter](results/screenshots/hardware_gas_alarm.png) |
+
+<p align="center">
+  <img src="results/screenshots/hw_gas_test.gif" width="280" alt="Real ESP32 node reacting to butane from an unlit lighter at the MQ-2 sensor — red alarm LED turns on locally in 200 ms"><br>
+  <em>Unlit-lighter butane test on the real ESP32 node: local MQ-2 gas alarm latches in ~200 ms (no cloud, no AI in the loop).</em>
+</p>
 
 CO₂ and PM2.5 stay simulated and labelled, because real sensors
 for them cost ₹1,500+ each and our parts budget is ₹500. Parts and pin map:
