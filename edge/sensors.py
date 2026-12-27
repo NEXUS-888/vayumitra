@@ -2,10 +2,11 @@
 
 - `SimulatedSensors` (Round 2): reads the room physics model, then adds the noise and
   rounding a real sensor has (datasheet values) and any scripted faults.
-- `RealSensors` (finale): same interface, real drivers on the Raspberry Pi.
-  Swapping one for the other is a one-line change in run.py.
+- `RealSensors` (finale): same interface, fed by the real ESP32 node over MQTT (edge/run_esp32.py).
 """
+import math
 import random
+import time
 from abc import ABC, abstractmethod
 
 
@@ -77,18 +78,75 @@ class SimulatedSensors(SensorSource):
                 del self._frozen[key]
 
 
-class RealSensors(SensorSource):
-    """Finale (Jan 2027): real hardware on a Raspberry Pi. Wiring in docs/HARDWARE.md.
+# DHT11 display steps: it shows whole-degree style steps, so a steady value is normal (not a frozen
+# sensor) and a change of one step inside 5 minutes is not a trend. Used by edge/features.py.
+DHT11_STEPS = {"temp_c": 1.0, "rh_pct": 2.0}
 
-    - SCD40 on I2C (address 0x62): CO2, temperature, humidity
-    - PMS5003 on UART (/dev/serial0, 9600 baud): PM2.5, PM10
-    - MQ-2 -> ADS1115 on I2C (0x48), channel A0: Rs from the voltage divider, / R0 (clean-air calibration)
-    - INMP441 on I2S: 1 s Leq in dBA, speech-band (300-3400 Hz) energy share
-    - Reed switch on a GPIO pin: window open/closed
+
+class RealSensors(SensorSource):
+    """Finale: real readings from the ESP32 node (firmware/esp32), received over MQTT.
+
+    Real:      temperature + humidity (DHT11), sound level + speech share (INMP441),
+               gas (MQ-2), window switch.
+    Simulated: CO2, PM2.5, PM10 (no sensor in our budget). They come from the room model and are
+               listed in the "simulated" field, so every screen can label them.
+
+    The gas ALARM is not here: it runs on the ESP32 itself.
     """
+    SIMULATED = ["co2_ppm", "pm25", "pm10"]
+    SHORT = {"temp_c": "temp", "rh_pct": "rh", "noise_db": "noise", "voice_ratio": "noise", "gas_rs_r0": "gas"}
+    OFFLINE_S = 15.0        # no message for 3 periods: the ESP32 is offline
+    MISSING_S = 30.0        # one failed DHT11 read is normal; 30 s without a value is a fault
+
+    def __init__(self, model, seed=1, clock=time.monotonic):
+        self.sim = SimulatedSensors(model, seed=seed)
+        self.clock = clock
+        self.window_open = False
+        self.warming_up = True
+        self.last_msg = None                 # when the ESP32 last spoke
+        self.good = {}                       # field -> last good value
+        self.good_at = {}                    # field -> when it was read
+
+    @property
+    def drivers(self):
+        return self.sim.drivers
+
+    @drivers.setter
+    def drivers(self, d):
+        self.sim.drivers = d
+
+    def on_message(self, msg):
+        """One raw message from vayumitra/<room>/esp32 (every 5 s)."""
+        now = self.clock()
+        if self.last_msg is None:
+            self.good_at = {field: now for field in self.SHORT}    # give every sensor 30 s to show up
+        self.last_msg = now
+        self.window_open = msg.get("window_open") is True
+        self.warming_up = msg.get("gas_warming_up") is True
+        for field in self.SHORT:
+            value = msg.get(field)
+            if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value):
+                self.good[field] = float(value)
+                self.good_at[field] = now
+        if self.warming_up:
+            self.good_at["gas_rs_r0"] = now  # no gas value for the first 2 minutes: normal
+
+    def online(self):
+        return self.last_msg is not None and self.clock() - self.last_msg <= self.OFFLINE_S
+
+    def missing(self):
+        """Sensors that stopped answering, e.g. ["temp"]. The rules then ignore them."""
+        now = self.clock()
+        return sorted({short for field, short in self.SHORT.items()
+                       if now - self.good_at.get(field, now) > self.MISSING_S})
 
     def read_gas(self):
-        raise NotImplementedError("Real sensor drivers are added for the finale (see docs/HARDWARE.md)")
+        return self.good.get("gas_rs_r0", 9.8)       # 9.8 = clean air, only until the MQ-2 is warm
 
     def read_telemetry(self):
-        raise NotImplementedError("Real sensor drivers are added for the finale (see docs/HARDWARE.md)")
+        reading = self.sim.read_telemetry()          # CO2 + PM from the model...
+        for field in ("temp_c", "rh_pct", "noise_db", "voice_ratio"):
+            reading[field] = self.good.get(field, reading[field])     # ...everything else is real
+        reading["window_open"] = self.window_open
+        reading["simulated"] = self.SIMULATED
+        return reading

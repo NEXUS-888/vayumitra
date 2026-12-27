@@ -1,0 +1,30 @@
+# The finale setup: room1 is the REAL ESP32 node; Kitchen and Office stay simulated and calm, so the
+# only gas alarm in the building is the real one.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.esp32.yml up -d --build
+#
+# Use your own phone hotspot: MQTT (1883) is open to every device on that network, without a login.
+# All web pages stay on this computer (127.0.0.1).
+services:
+  mosquitto:
+    ports: !override
+      - "1883:1883"
+      - "127.0.0.1:9001:9001"
+
+  # Real readings from the ESP32 + simulated CO2 / PM2.5 (edge/run_esp32.py)
+  edge:
+    command: ["python", "-m", "edge.run_esp32"]
+    environment:
+      ROOM_NAME: Classroom (real ESP32)
+
+  edge-kitchen:
+    environment: &calm
+      BUILDING: ""
+      SCENARIO: normal_day
+  edge-office:
+    environment: *calm
+
+  # With AI_MODE=live only the real room calls Gemini; the simulated rooms keep replaying.
+  node-red:
+    environment:
+      AI_LIVE_ROOMS: room1

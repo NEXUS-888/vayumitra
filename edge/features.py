@@ -148,7 +148,10 @@ SHORT = {"co2_ppm": "co2", "temp_c": "temp", "rh_pct": "rh", "pm25": "pm25", "no
 class FeatureEngine:
     """Feed it one telemetry message every 5 s; it returns the feature message."""
 
-    def __init__(self, volume_m3=config.ROOM_VOLUME_M3, co2_out=config.OUTDOOR_CO2_PPM):
+    def __init__(self, volume_m3=config.ROOM_VOLUME_M3, co2_out=config.OUTDOOR_CO2_PPM, coarse_steps=None):
+        """coarse_steps: {"temp_c": 1.0} for sensors that only show big steps (the real DHT11).
+        For those, a steady value is not a "frozen" sensor and a one-step change is not a trend."""
+        self.coarse_steps = coarse_steps or {}
         self.volume_m3 = volume_m3
         self.co2_out = co2_out
         size = config.WINDOW_5MIN
@@ -169,7 +172,10 @@ class FeatureEngine:
             return sum(recent) / len(recent)
 
         def slope(key, n=config.WINDOW_5MIN):
-            return slope_per_min(list(self.buf[key])[-n:], config.TELEMETRY_PERIOD_S)
+            recent = list(self.buf[key])[-n:]
+            if key in self.coarse_steps and max(recent) - min(recent) <= self.coarse_steps[key]:
+                return 0.0
+            return slope_per_min(recent, config.TELEMETRY_PERIOD_S)
 
         n1, n5 = config.WINDOW_1MIN, config.WINDOW_5MIN
         window_open = bool(telemetry.get("window_open", False))
@@ -216,7 +222,7 @@ class FeatureEngine:
         }
 
         out["fault_flatline"] = [SHORT[k] for k in SHORT
-                                 if is_flatline(self.buf[k], config.NOISE_FLOOR[k])]
+                                 if k not in self.coarse_steps and is_flatline(self.buf[k], config.NOISE_FLOOR[k])]
         out["fault_jump"] = [SHORT[k] for k in config.MAX_STEP_5S
                              if is_jump(self.prev.get(k), telemetry[k], config.MAX_STEP_5S[k])]
         for key, short in SHORT.items():

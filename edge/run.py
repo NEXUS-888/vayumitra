@@ -63,7 +63,7 @@ def run_scenario(scenario, link, speed=20.0, seed=1, print_every_s=30.0, log=pri
                      temp_c=init.get("temp_c", first.outdoor_temp_c),
                      rh_pct=init.get("rh_pct", first.outdoor_rh_pct),
                      pm25=init.get("pm25", 20.0))
-    sensors = SimulatedSensors(room, seed=seed)    # finale: RealSensors()
+    sensors = SimulatedSensors(room, seed=seed)    # finale: RealSensors, see edge/run_esp32.py
     act = Actuators()
     engine = FeatureEngine(co2_out=first.outdoor_co2_ppm)
     origin = datetime.now(timezone.utc)
