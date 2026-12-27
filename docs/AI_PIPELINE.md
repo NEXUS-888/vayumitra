@@ -30,7 +30,7 @@ module is easier to verify and read.)
   with the team's free-tier key on 2026-12-12.
 - `POST …/models/{model}:generateContent`, key in the `x-goog-api-key` header (never in the URL,
   never logged).
-- `responseMimeType: application/json` + `responseSchema`, `temperature 0.2`, `maxOutputTokens 1024`,
+- `responseMimeType: application/json` + `responseSchema`, `temperature 0.2`, `maxOutputTokens 4096`,
   `thinkingConfig.thinkingLevel: "low"` (without it, thinking used up the output budget).
 - Image: one 640 px JPEG with faces already blurred on the edge, as `inline_data`.
 - 15 s timeout; 429 handling below.

@@ -223,6 +223,8 @@ with the same topics.
 **The ESP32 node is already built and gas-tested** (19 December 2026). Butane from an unlit lighter at the
 MQ-2 switched on the buzzer and red LED 200 ms after the reading crossed the threshold (from the board's serial
 log), and the alarm cleared itself after 30 s of clean air. The demo video shows the test.
+Since 27 December the board also feeds the full stack over Wi-Fi: its real readings go through the same rules, and
+the fan command that comes back switches the real fan (`edge/run_esp32.py`, `docker-compose.esp32.yml`).
 Firmware: [`firmware/esp32/`](firmware/esp32/); its gas rule and voice detector are unit-tested in CI.
 
 | Our node (green LED = alarm armed) | Gas test: red alarm LED on |

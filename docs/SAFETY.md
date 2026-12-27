@@ -23,6 +23,10 @@ MQ-2 sample every 200 ms ─► below alarm level 2 samples in a row?
   Node-RED's policy check refuses them too. Defence in depth.
 - **Camera work runs in a separate thread**, so blurring a photo never delays a gas sample.
 - **Malformed MQTT messages are dropped** before they reach the main loop.
+- **A late AI answer can't undo an alarm.** Gemini can take seconds. If a gas alarm starts in any room
+  meanwhile, that answer is thrown away and the rules answer instead (`pipeline.js`, tested).
+- **Real hardware:** on the ESP32 the same rule runs in its own highest-priority task
+  (`firmware/esp32/vayumitra_node/gas_rule.h`), separate from Wi-Fi and everything else.
 
 ## Why the fan is locked, not switched on
 

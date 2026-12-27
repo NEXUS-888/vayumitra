@@ -67,6 +67,10 @@ RAM does it have (decides whether the Docker stack runs on the Pi or a laptop)?
 Power the ESP32 from a phone charger (1 A or more), not a laptop port: the MQ-2 heater, fan and Wi-Fi
 together draw about 0.6 A.
 
+**Heat:** the firmware runs the chip at 80 MHz, lets the Wi-Fi radio nap between messages and switches
+the setup network off once connected (`status` shows the chip temperature). The MQ-2 has a heater
+inside, so it is always hot to the touch. That is normal.
+
 **MQ-2 reading:** Rs is computed from the divider voltage and the module's load resistor; R0 is
 measured once in clean air after burn-in (datasheet: Rs/R0 ≈ 9.8 in clean air). Same thresholds,
 persistence and hysteresis as `edge/safety.py`.
@@ -77,11 +81,12 @@ persistence and hysteresis as `edge/safety.py`.
   MQ-2 (every 200 ms); runs the gas rule and fan lock locally (`gas_rule.h`, tested on a PC by
   `tests/firmware/test_gas_rule.cpp`); publishes `gas`, `safety`, `actuators` and raw `esp32`
   readings; obeys `cmd/fan` only when not locked. Wiring and flashing: `docs/WIRING.md`.
-- **To do:** Pi side: a `RealSensors` source that reads the ESP32's `esp32` messages and adds
-  simulated CO₂ and PM2.5 (flagged `simulated`), with the Python safety monitor switched off for
-  that room (the ESP32 owns it). Mosquitto must also listen on the hotspot network, not only
-  `127.0.0.1`. Everything above the sensor layer is unchanged.
-- `camera.py`: grabs a frame from the phone's IP Webcam URL instead of a stock photo; same
+- **Done:** hub side (`edge/run_esp32.py`): takes the ESP32's readings, adds simulated CO₂ and PM2.5
+  (listed in a `simulated` field and labelled on screen) and publishes the normal telemetry and
+  features. The simulated CO₂ reacts to the real window switch and the real fan. The gas alarm stays
+  on the ESP32. Start it with `docker-compose.esp32.yml`, which also opens MQTT to the hotspot
+  network. Tested end to end with a laptop as the hub (27 December 2026); not yet run on a Pi 4.
+- **To do:** `camera.py`: grabs a frame from the phone's IP Webcam URL instead of a stock photo; same
   detect → blur → re-check → save path.
 
 ## Safety notes for the demo

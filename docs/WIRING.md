@@ -125,10 +125,14 @@ switches the buzzer.
 | **2N2222A / PN2222A** | flat face towards you: E in row 22, B in row 23, C in row 24 (left half) | |
 | F-M wire | ESP32 `GPIO23` | row 21 left |
 | **330 Ω** | row 21 left | row 23 left (base) |
-| M-M wire | row 22 left (emitter) | left − rail (GND) |
+| **F-M wire** | row 22 left (emitter) | a **second GND pin on the ESP32**, not the − rail (see below) |
 | Fan **red** wire | | left + rail (**5 V**) |
 | Fan **black** wire | | row 24 left (collector) |
 | **1N4007 diode** | **striped end → left + rail (5 V)** | plain end → row 24 left |
+
+**Why the fan needs its own GND wire:** measured on our board, with the fan and the MQ-2 sharing one GND
+wire, the gas reading jumps from about 8.3 to 4.7 the moment the fan starts (the fan's current lifts the
+shared ground by about 0.24 V). It is not gas, but the screen would say "Vapours". After moving the wire, type `cal`.
 
 Use **330 Ω** here, not 1 kΩ: a motor needs a big current surge to start, and with 1 kΩ the
 transistor could not deliver it (tested: the fan did not start with 1 kΩ, did with 330 Ω).
@@ -247,13 +251,17 @@ The alarm runs entirely on the ESP32: it works with Wi-Fi, the Pi or the AI down
 
 ## Part C: Connect to the Raspberry Pi
 
-1. Turn on your **phone hotspot**; connect the Pi and the laptop to it.
-2. Find the Pi's IP address (on the Pi: `hostname -I`) and put it in `secrets.h` as `MQTT_HOST`.
-   Upload again.
-3. `status` in the Serial Monitor should say `Wi-Fi ok  MQTT ok`, and the green LED goes **steady**.
+The hub can be the Raspberry Pi or a laptop.
 
-The Pi side (broker open to the hotspot network, and turning the ESP32's readings plus simulated
-CO₂/PM2.5 into the normal telemetry) is set up separately; see `docs/HARDWARE.md`.
+1. Turn on your **phone hotspot** (2.4 GHz); connect the hub to it.
+2. On the hub: `docker compose -f docker-compose.yml -f docker-compose.esp32.yml up -d --build`
+3. Find the hub's IP address (Pi: `hostname -I`, Windows: `ipconfig`).
+4. Tell the ESP32, no upload needed:
+   - **Phone:** if the ESP32 has no Wi-Fi, it opens its own network `VayuMitra-Setup-room1` (password in
+     `config.h`). Join it, open http://192.168.4.1, pick your hotspot and enter the hub's IP. It switches
+     itself off once connected.
+   - **Serial Monitor:** `mqtt <IP>` changes only the hub address; `portal` opens the setup page by hand.
+5. `status` should say `Wi-Fi ok  MQTT ok`, and the green LED goes **steady**.
 
 ## Troubleshooting
 
@@ -267,4 +275,5 @@ CO₂/PM2.5 into the normal telemetry) is set up separately; see `docs/HARDWARE.
 | `T nan` | DHT11 data not on GPIO4, or bare sensor without the 10 kΩ pull-up |
 | Gas `0 mV` / green keeps blinking after warm-up | AO wire or divider loose; row 28 must go to GPIO34 |
 | Readings jump around randomly | a loose female connector on the ESP32 pins: press each one on firmly |
-| `MQTT not reachable` | Wrong Pi IP in `secrets.h`, Pi not on the same hotspot, or broker not open to the network |
+| `MQTT not reachable` | The hub's IP changed (type `mqtt <new IP>`), hub not on the same hotspot, or started without `docker-compose.esp32.yml` |
+| Gas tile says "Vapours" whenever the fan runs | The fan shares the MQ-2's GND wire: give the fan its own (Step 4) |
