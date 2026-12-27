@@ -35,7 +35,7 @@ real stack playing through the real pages · **Run it yourself:** one command ([
 | ★ | **Air Audit** | When the room empties, the CO₂ people left behind fades at the rate fresh air comes in: a free airflow meter (tracer-gas decay, ASTM E741). It measured a fan secretly set to 35% at 33%, said "service the fan", and recalibrated its own forecasts | [docs/AIR_AUDIT.md](docs/AIR_AUDIT.md), `edge/air_audit.py`, `scenarios/clogged_fan.yaml`, KPI report |
 | ★ | **The building, not just a room** | Every room has its own device, rules and AI; a building layer looks *across* rooms. A gas leak in the kitchen warns every room and holds **every** fan in the building; dust rising in several rooms at once is recognised as city smog ("close windows everywhere"). Add a room = start one more device with a new `ROOM_ID` | `node-red/lib/building.js`, `tests/js/building.test.js`, building KPI, [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
 | 1 | **A safety path the AI can never touch** | The gas alarm fires on the edge in ~200 ms, works with the network down, and **locks the fan** (switching electrics in an LPG leak can spark) | `tests/python/test_safety.py`, 20 timed trials in the KPI report |
-| 2 | **Physics room simulator** | Scenarios script *what happens* (people enter, gas leaks); a physics model produces the readings. We never type sensor values | `edge/room_model.py`, `scenarios/*.yaml` |
+| 2 | **Physics room simulator** | Scenarios script *what happens* (people enter, gas leaks); a physics model produces the readings. No scenario or KPI uses typed-in sensor values | `edge/room_model.py`, `scenarios/*.yaml` |
 | 3 | **Correlation, not single thresholds** | Smoke vs LPG vs cooking from one gas sensor + particles + heat + humidity; stale air vs outdoor smog need *opposite* window advice | `node-red/lib/rules.js`, `tests/js/scenarios.test.js` |
 | 4 | **People from three sources** | CO₂ mass balance, voice activity, camera | `edge/features.py`, rule `occupancy_mismatch` |
 | 5 | **Closed loop** | After switching the fan on it checks CO₂ really falls; if not, it escalates | rule `fan_not_helping`, Promise Ledger |
@@ -192,6 +192,23 @@ Three edge containers (Classroom, Kitchen, Office) play [`buildings/demo.yaml`](
 and a quiet evening when the classroom fan gets audited. All 11 scenarios appear. **Replay mode** (default)
 answers with the real Gemini responses recorded in `recorded/`, so no API key is needed.
 
+**Test Lab (inject anything, no hardware):**
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.lab.yml up -d --build
+```
+
+Open http://localhost:1880/copilot/lab.html. Play any of 21 situations with one click (the 11 scenarios, 5 extra
+ones such as a sensor glitch, 5 for the whole building), or set values yourself: people, window, fire, gas leak,
+outside weather, broken sensors, or a forced reading. The page lists what *should* happen and ticks it when it does.
+Only the input is yours; the rules, the AI checks and the gas alarm are the normal ones, and no order can switch the
+alarm off. Values set by hand are labelled on screen and are not used for any KPI.
+
+With the ESP32 connected, its room can be chosen too: simulated readings go in, and the **real fan, buzzer, LED and fan
+lock react**. A reading you don't force stays real, and every simulated one is marked. Simulated gas is sent to the board,
+whose own rule raises the alarm. It can only add gas, so it can never hide a real leak ([docs/SAFETY.md](docs/SAFETY.md)).
+The production broker blocks all lab topics.
+
 **One scenario, natively (developer mode):**
 
 ```bash
@@ -262,9 +279,9 @@ that symmetry on purpose: it hides a weak fan inside the physics, and VayuMitra 
 
 ```
 edge/          room model, sensors, safety rule, features, Air Audit, camera blur, run loop,
-               building mode, KPI runner, building recorder
+               building mode, Test Lab room, KPI runner, building recorder
 node-red/      flows.json + lib/ (rules, correlate, rooms, building, trigger, context, forecast, ledger,
-               prompt, gemini, quota, validate, policy, fallback, replay, pipeline) + public/ (building + room pages)
+               prompt, gemini, quota, validate, policy, fallback, replay, pipeline) + public/ (building, room + Test Lab pages)
 scenarios/     11 scenario stories (YAML), one with a hidden fault
 buildings/     demo.yaml: which room plays which story, act by act
 recorded/      every real Gemini prompt and answer

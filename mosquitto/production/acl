@@ -1,4 +1,4 @@
-# VayuMitra access rules (Mosquitto ACL). Checked by tools/check_mqtt_acl.sh.
+# VayuMitra access rules (Mosquitto ACL). Checked by tools/check_mqtt_acl.py.
 #
 # EDGE DEVICES log in with their room id as the username (e.g. "room2"). %u = that username, so
 # one rule covers every room: a device may only write its own room's data and read its own commands.
