@@ -1,5 +1,5 @@
-# The finale setup: room1 is the REAL ESP32 node; Kitchen and Office stay simulated and calm, so the
-# only gas alarm in the building is the real one.
+# The finale setup: room1 is the REAL ESP32 node. Kitchen and Office are simulated: they stay calm until
+# you inject something from the Test Lab page (http://localhost:1880/copilot/lab.html).
 #
 #   docker compose -f docker-compose.yml -f docker-compose.esp32.yml up -d --build
 #
@@ -17,12 +17,9 @@ services:
     environment:
       ROOM_NAME: Classroom (real ESP32)
 
-  edge-kitchen:
-    environment: &calm
-      BUILDING: ""
-      SCENARIO: normal_day
-  edge-office:
-    environment: *calm
+  edge-kitchen: &lab
+    command: ["python", "-m", "edge.run_lab"]
+  edge-office: *lab
 
   # With AI_MODE=live only the real room calls Gemini; the simulated rooms keep replaying.
   node-red:

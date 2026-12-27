@@ -9,6 +9,7 @@ What runs where:
   - This program listens to the ESP32, adds the two signals we have no sensor for (CO2, PM2.5,
     labelled "simulated"), and publishes telemetry + features. Rules, AI and UI stay unchanged.
   - The simulated CO2 reacts to the REAL window switch and the REAL fan.
+  - The Test Lab page can simulate the other readings too, on request (board_lab.py).
 """
 import argparse
 import os
@@ -17,14 +18,13 @@ import time
 from datetime import datetime, timezone
 
 from edge import config
+from edge.board_lab import BoardControl
 from edge.features import FeatureEngine
 from edge.mqtt_link import MqttLink
 from edge.room_model import RoomModel
 from edge.run import _snapshot, iso
 from edge.scenario import load_scenario
-from edge.sensors import DHT11_STEPS, RealSensors
-
-ESP32_TOPIC = f"vayumitra/{config.ROOM_ID}/esp32"
+from edge.sensors import DHT11_MAX_STEP, DHT11_STEPS, RealSensors
 
 
 class LiveRoom:
@@ -39,7 +39,8 @@ class LiveRoom:
         first = scenario.drivers_at(0)
         self.model = RoomModel(**{"co2_ppm": first.outdoor_co2_ppm, **scenario.initial})
         self.sensors = RealSensors(self.model, clock=clock)
-        self.engine = FeatureEngine(co2_out=first.outdoor_co2_ppm, coarse_steps=DHT11_STEPS)
+        self.engine = FeatureEngine(co2_out=first.outdoor_co2_ppm, coarse_steps=DHT11_STEPS,
+                                    max_step=DHT11_MAX_STEP)
         self.fan_on = False
 
     def elapsed_s(self):
@@ -68,6 +69,15 @@ class LiveRoom:
         return telemetry, features
 
 
+def back_to_real(scenario, before, lab):
+    """The real sensors again, with the CO2 story from its start."""
+    room = LiveRoom(scenario)
+    room.sensors.continue_from(before.sensors)
+    room.fan_on = lab.act.fan_on
+    lab.attach(room)
+    return room
+
+
 def main():
     p = argparse.ArgumentParser(description="VayuMitra room with the real ESP32 node")
     p.add_argument("--scenario", default="live/esp32_live", help="story for the simulated CO2 / PM2.5")
@@ -77,11 +87,14 @@ def main():
 
     scenario = load_scenario(args.scenario)
     room = LiveRoom(scenario)
-    topics = {ESP32_TOPIC: "esp32", config.TOPICS["actuators"]: "actuators", config.TOPICS["camera_request"]: "camera"}
+    topics = {config.TOPICS["esp32"]: "esp32", config.TOPICS["actuators"]: "actuators",
+              config.TOPICS["camera_request"]: "camera", config.TOPICS["lab_cmd"]: "lab", config.TOPICS["cmd_fan"]: None}
     link = MqttLink(args.host, args.port, subscribe=list(topics), client_id=f"vayumitra-esp32-bridge-{config.ROOM_ID}")
     link.start()
-    log = lambda text: print(text, flush=True)
-    log(f"Waiting for the ESP32 on {ESP32_TOPIC} (broker {args.host}:{args.port})")
+    log = lambda text, **_: print(text, flush=True)
+    log(f"Waiting for the ESP32 on {config.TOPICS['esp32']} (broker {args.host}:{args.port})")
+    lab = BoardControl(link)
+    lab.attach(room)
 
     announced, was_online, next_tick = False, None, time.monotonic()
     try:
@@ -91,8 +104,14 @@ def main():
                 kind = topics.get(topic)
                 if kind == "camera" and scenario.photo:
                     threading.Thread(target=_snapshot, args=(link, scenario, room.origin, room.elapsed_s(), log), daemon=True).start()
+                elif kind == "lab":
+                    if lab.first_order(msg):                # simulate on the real board until the page says stop
+                        lab.run(log)
+                        room = back_to_real(scenario, room, lab)
+                        announced, was_online, next_tick = False, None, time.monotonic()
                 elif kind:
                     room.on_message(kind, msg)
+            lab.publish_if_due()
             if time.monotonic() >= next_tick:
                 next_tick += config.TELEMETRY_PERIOD_S
                 if not link.online:

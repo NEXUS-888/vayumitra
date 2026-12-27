@@ -10,7 +10,8 @@ import re
 # the 3 demo rooms). The id goes into every MQTT topic, so it must be a short plain name.
 ROOM_ID = os.environ.get("ROOM_ID", "room1")
 ROOM_NAME = os.environ.get("ROOM_NAME", "Classroom")   # room1 is the classroom in the demo building
-if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,31}", ROOM_ID) or ROOM_ID == "building":
+ROOM_ID_PATTERN = r"[A-Za-z0-9][A-Za-z0-9_-]{0,31}"
+if not re.fullmatch(ROOM_ID_PATTERN, ROOM_ID) or ROOM_ID == "building":
     raise SystemExit(f"ROOM_ID must be a short plain name like 'kitchen' (letters, digits, - or _), got {ROOM_ID!r}")
 ROOM_VOLUME_M3 = 30.0          # a typical 4 m x 3 m x 2.5 m room
 PREFERRED_TEMP_C = 24.0
@@ -76,6 +77,7 @@ def topics_for(room):
     return {
         "telemetry": f"{base}/telemetry",
         "gas": f"{base}/gas",
+        "esp32": f"{base}/esp32",              # raw readings from the real board
         "features": f"{base}/features",
         "safety": f"{base}/safety",
         "actuators": f"{base}/actuators",
@@ -88,6 +90,11 @@ def topics_for(room):
         "ask": f"{base}/ask",
         "scenario": f"{base}/scenario",
         "ledger": f"{base}/ledger",
+        # Test Lab only (run_lab.py, board_lab.py). The production broker blocks these.
+        "lab_cmd": f"{base}/lab/cmd",
+        "cmd_sim": f"{base}/cmd/sim",          # simulated gas for the real board (board_lab.py)
+        "lab_state": f"{base}/lab/state",
+        "lab_info": f"{base}/lab/info",
     }
 
 
@@ -95,4 +102,5 @@ TOPICS = topics_for(ROOM_ID)
 BUILDING_EVENTS_TOPIC = "vayumitra/building/events"
 # State topics are RETAINED on the broker: a page opened at any moment immediately gets the
 # current alarm state, scenario and fan state (instead of waiting for the next change).
-RETAINED_TOPICS = {TOPICS["safety"], TOPICS["scenario"], TOPICS["actuators"]}
+RETAINED_TOPICS = {TOPICS["safety"], TOPICS["scenario"], TOPICS["actuators"],
+                   TOPICS["lab_state"], TOPICS["lab_info"]}

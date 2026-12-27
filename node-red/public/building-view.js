@@ -2,6 +2,7 @@
 // look ACROSS rooms (node-red/lib/building.js). Rooms appear as soon as their device reports.
 // Plain JavaScript, no build step. Click a card to open that room's copilot.
 const HOST = location.hostname || 'localhost';
+if (new URLSearchParams(location.search).has('embed')) document.body.classList.add('embed');   // shown inside the Test Lab page
 const BROKER = `ws://${HOST}:9001`;
 const ROOM_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$/;
 const $ = (id) => document.getElementById(id);
@@ -55,7 +56,7 @@ function card(r) {
     + `<div><dt>Noise</dt><dd>${num(t.noise_db)}<small> dBA</small></dd></div>`
     + '</dl>'
     + `<p class="b-events">${evs.length ? evs.map((e) => `<span class="b-ev ${esc(e.severity)}">${esc(e.label)}</span>`).join('') : '<span class="muted">No active events</span>'}</p>`
-    + `<p class="b-foot"><span>${esc(fan)}${held}</span><span>${t.source === 'esp32' ? 'real ESP32 · CO₂ + PM2.5 simulated' : `${esc((r.scenario || '').replace(/_/g, ' '))} (simulated)`}</span></p>`
+    + `<p class="b-foot"><span>${esc(fan)}${held}</span><span>${t.source === 'esp32' ? (t.lab ? 'real ESP32 · Test Lab, simulated readings' : 'real ESP32 · CO₂ + PM2.5 simulated') : `${esc((r.scenario || '').replace(/_/g, ' '))} (simulated)`}</span></p>`
     + '</a>';
 }
 
@@ -121,7 +122,7 @@ client.on('connect', () => {
   $('conn').textContent = 'live';
   $('conn').className = 'chip ok';
   client.subscribe(['vayumitra/+/scenario', 'vayumitra/+/telemetry', 'vayumitra/+/safety', 'vayumitra/+/actuators',
-    'vayumitra/+/ai/decision', 'vayumitra/+/ai/audit', 'vayumitra/+/events', 'vayumitra/+/active', 'vayumitra/building/#']);
+    'vayumitra/+/ai/decision', 'vayumitra/+/ai/audit', 'vayumitra/+/events', 'vayumitra/+/active', 'vayumitra/building/#', 'vayumitra/+/lab/info']);
 });
 client.on('close', () => { $('conn').textContent = 'offline'; $('conn').className = 'chip bad'; });
 
@@ -138,6 +139,7 @@ client.on('message', (topic, buf) => {
     dirty = true;
     return;
   }
+  if (kind === 'lab/info') { $('lab-link').hidden = false; return; }   // a test room is running
   if (!ROOM_RE.test(id) || !handlers[kind]) return;
   try { handlers[kind](room(id), m); dirty = true; } catch (err) { /* ignore a bad message */ }
 });

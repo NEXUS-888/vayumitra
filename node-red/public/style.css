@@ -231,6 +231,9 @@ h1 { font-size: 1.5rem; letter-spacing: -.01em; }
 :is(.room-tab, .b-pill, .b-card)[data-status="UNCOMFORTABLE"] { --c: var(--uncomf); }
 :is(.room-tab, .b-pill, .b-card)[data-status="HAZARD"] { --c: var(--hazard); }
 :is(.room-tab, .b-pill, .b-card)[data-status="SENSOR_FAULT"] { --c: var(--fault); }
+/* inside the Test Lab page: its own header is enough */
+.embed .top, .embed .rooms, .embed .b-explain { display: none; }
+.embed .status { margin-top: 18px; }
 code { font: .85em var(--mono); background: color-mix(in srgb, var(--muted) 12%, var(--card)); padding: 1px 5px; border-radius: 4px; }
 
 /* ---------- small screens ---------- */

@@ -128,3 +128,27 @@ def test_real_window_and_real_fan_change_the_simulated_co2():
     assert f_shut["co2_slope"] > 0 and f_shut["co2_avg1"] >= 1000     # stale air builds up
     assert f_open["co2_slope"] < 0 and t_open["co2_ppm"] < t_shut["co2_ppm"] - 100
     assert f_open["fan_on"] is True and f_open["window_open"] is True
+
+
+# Recorded from the real DHT11 on 27 December 2026 when it was warmed and breathed on: one value every 5 s.
+BREATH_RH = [47, 72, 76, 79, 81, 83, 85, 83, 78, 72, 67, 61, 57, 54, 52, 50, 48, 47]
+BREATH_T = [28.6, 29.1, 29.6, 30.1, 30.5, 30.9, 31.2, 31.4, 31.6, 31.6, 31.7, 31.6, 31.6, 31.6, 31.6, 31.5, 31.5, 31.4]
+
+
+def jumps(readings):
+    clock = Clock()
+    room = LiveRoom(load_scenario("live/esp32_live"), clock=clock)
+    found = []
+    for t, rh in readings:
+        clock.t += 5
+        room.on_message("esp32", esp32_msg(temp_c=t, rh_pct=rh))
+        found += room.tick()[1]["fault_jump"]
+    return found
+
+
+def test_breathing_on_the_dht11_is_not_a_sensor_fault():
+    assert jumps(zip(BREATH_T, BREATH_RH)) == []
+
+
+def test_a_broken_dht11_reading_is_still_a_fault():
+    assert jumps([(28.6, 47), (0.0, 47), (28.6, 47)]) == ["temp", "temp"]

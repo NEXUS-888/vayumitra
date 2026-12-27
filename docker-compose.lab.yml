@@ -1,0 +1,16 @@
+# The Test Lab without any hardware: all three rooms are simulated and controlled from one page.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.lab.yml up -d --build
+#   then open http://localhost:1880/copilot/lab.html
+#
+# With the real ESP32, use docker-compose.esp32.yml instead: Kitchen and Office are test rooms there too.
+services:
+  edge: &lab
+    command: ["python", "-m", "edge.run_lab"]
+  edge-kitchen: *lab
+  edge-office: *lab
+
+  # Test rooms never call Gemini, so playing around can't use up the free daily quota
+  node-red:
+    environment:
+      AI_LIVE_ROOMS: none

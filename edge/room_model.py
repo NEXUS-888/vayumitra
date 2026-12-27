@@ -1,8 +1,9 @@
 """Room physics model (the "digital twin").
 
 Scenarios only say WHAT HAPPENS in the room (people walk in, a window opens, gas leaks).
-This model turns that into sensor readings with simple, well-known physics. We never type
-sensor values by hand, so the patterns the correlation engine finds are not rigged.
+This model turns that into sensor readings with simple, well-known physics. No story types sensor
+values by hand, so the patterns the correlation engine finds are not rigged. (Only the Test Lab page
+can force a value, for trying things out; it is labelled on screen and no KPI uses it.)
 
 Every equation is first order ("a source fills the room, ventilation empties it").
 Units: time in minutes inside the equations, room volume V in m3.

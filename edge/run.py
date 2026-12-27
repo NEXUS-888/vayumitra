@@ -48,7 +48,7 @@ def _snapshot(link, scenario, origin, sim_s, log):
 
 
 def run_scenario(scenario, link, speed=20.0, seed=1, print_every_s=30.0, log=print, on_telemetry=None,
-                 duration_min=None, wall_start=None, act_info=None):
+                 duration_min=None, wall_start=None, act_info=None, control=None):
     """Play one scenario. Returns a small summary (used by the KPI runner later).
 
     `log` prints progress; pass `lambda *a, **k: None` to run silently.
@@ -56,6 +56,7 @@ def run_scenario(scenario, link, speed=20.0, seed=1, print_every_s=30.0, log=pri
     Building mode: `duration_min` stretches the story to the act's length (the last phase holds),
     `wall_start` (a time.perf_counter() value) paces every room from the same moment, and
     `act_info` ({'act': 2, 'act_label': '...'}) tells the UI which act of the building story is playing.
+    Test Lab: `control` (run_lab.py) changes the room while it runs. It never touches the safety rule.
     """
     first = scenario.drivers_at(0)
     init = scenario.initial
@@ -84,7 +85,9 @@ def run_scenario(scenario, link, speed=20.0, seed=1, print_every_s=30.0, log=pri
     latencies = []
     air_audits = []                # every finished Air Audit (for the KPI report)
     features = {}
-    wall_start = time.perf_counter() if wall_start is None else wall_start
+    next_step = time.perf_counter() if wall_start is None else wall_start
+    if control:
+        control.begin(room, origin, act)
 
     # New story: clear any alarm state left on the broker by a previous run (retained topic)
     link.publish(config.TOPICS["safety"], {"ts": iso(origin, 0), "room": config.ROOM_ID, "alarm": False,
@@ -95,6 +98,8 @@ def run_scenario(scenario, link, speed=20.0, seed=1, print_every_s=30.0, log=pri
     log(f"    {scenario.description}", flush=True)
 
     for tick in range(total_ticks):
+        if control and control.stop():
+            break                      # the Test Lab ordered another story
         sim_s = tick * dt
         t_min = sim_s / 60
         drivers = scenario.drivers_at(t_min)
@@ -112,6 +117,8 @@ def run_scenario(scenario, link, speed=20.0, seed=1, print_every_s=30.0, log=pri
 
         # 1) Physics
         room.step(drivers, fan_on=act.fan_on, dt_s=dt)
+        if control:
+            control.after_physics(dt, sim_s)
 
         # 2) SAFETY FIRST: every 200 ms gas sample goes straight to the local rule
         gas = sensors.read_gas()
@@ -133,7 +140,9 @@ def run_scenario(scenario, link, speed=20.0, seed=1, print_every_s=30.0, log=pri
         # 3) Commands from Node-RED (the edge still refuses fan commands while locked)
         while not link.inbox.empty():
             topic, msg = link.inbox.get()
-            if topic == config.TOPICS["cmd_fan"] and isinstance(msg.get("on"), bool):
+            if control and control.wants(topic):
+                control.on_message(topic, msg)
+            elif topic == config.TOPICS["cmd_fan"] and isinstance(msg.get("on"), bool):
                 accepted = act.set_fan(msg["on"], source=str(msg.get("source", "node-red")))
                 duration = msg.get("duration_min")
                 if accepted and msg["on"] and isinstance(duration, (int, float)) and duration > 0:
@@ -155,12 +164,17 @@ def run_scenario(scenario, link, speed=20.0, seed=1, print_every_s=30.0, log=pri
 
         # 4) Telemetry + features every 5 s
         offline_s = 0.0 if link.online else offline_s + dt
-        if tick % GAS_TICKS_PER_TELEMETRY == 0:
+        # (not after an order for another story: this reading would mix the old and the new one)
+        if tick % GAS_TICKS_PER_TELEMETRY == 0 and not (control and control.stop()):
             telemetry = {"ts": iso(origin, sim_s), "room": config.ROOM_ID, "scenario": scenario.name,
                          **sensors.read_telemetry(), "gas_rs_r0": gas}
+            if control:
+                control.adjust(telemetry, engine)
             features = engine.update(telemetry, fan_on=act.fan_on)
             features["scenario"] = scenario.name
             features["run_id"] = run_id     # same scenario played again = a new story for Node-RED
+            if control:
+                features.update(control.extra_features())
             if features["audit_new"]:
                 air_audits.append({**engine.audit.last, "sim_min": round(t_min, 1)})
                 fan = features["audit_fan_pct"]
@@ -190,9 +204,12 @@ def run_scenario(scenario, link, speed=20.0, seed=1, print_every_s=30.0, log=pri
             link.publish(config.TOPICS["actuators"], {"ts": iso(origin, sim_s), "room": config.ROOM_ID, **snap})
 
         # 6) Keep pace with the requested speed (speed 0 = as fast as possible)
+        speed = control.speed if control else speed
         if speed > 0:
-            target = wall_start + (tick + 1) * dt / speed
-            delay = target - time.perf_counter()
+            next_step += dt / speed
+            if control:                # the page can change the speed: never race to catch up
+                next_step = max(next_step, time.perf_counter() - 1)
+            delay = next_step - time.perf_counter()
             if delay > 0:
                 time.sleep(delay)
 

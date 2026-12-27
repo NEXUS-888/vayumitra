@@ -24,7 +24,7 @@ def main():
     if SITE.exists():
         shutil.rmtree(SITE)
     copilot = SITE / "copilot"
-    shutil.copytree(SRC, copilot, ignore=shutil.ignore_patterns("sw.js", "vendor"))
+    shutil.copytree(SRC, copilot, ignore=shutil.ignore_patterns("sw.js", "vendor", "lab*"))
     for page in ("index.html", "room.html"):
         html = (copilot / page).read_text(encoding="utf-8")
         if MQTT_TAG not in html:

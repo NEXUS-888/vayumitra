@@ -6,6 +6,7 @@ const ROOM_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$/;          // same rule as nod
 const asked = new URLSearchParams(location.search).get('room') || '';
 const ROOM_ID = ROOM_RE.test(asked) && asked !== 'building' ? asked : 'room1';
 const ROOM = `vayumitra/${ROOM_ID}`;
+if (new URLSearchParams(location.search).has('embed')) document.body.classList.add('embed');   // shown inside the Test Lab page
 const HOST = location.hostname || 'localhost';
 const BROKER = `ws://${HOST}:9001`;
 const $ = (id) => document.getElementById(id);
@@ -40,7 +41,7 @@ const ACTION_TEXT = {
   no_action: () => 'No action needed',
 };
 
-const state = { simNowS: 0, scenario: null, tel: {}, feat: {}, gas: null, alarm: false, promises: new Map(), events: [] };
+const state = { simNowS: 0, scenario: null, tel: {}, feat: {}, gas: null, gasSimulated: false, alarm: false, promises: new Map(), events: [] };
 
 // ---------------- tiles ----------------
 const arrow = (slope, flat) => (slope > flat ? '↑' : slope < -flat ? '↓' : '→');
@@ -52,12 +53,12 @@ const TILES = [
     word: (v) => band(v, [[800, 'Fresh', ''], [1000, 'OK', ''], [1500, 'Stuffy', 'warn'], [Infinity, 'Very stuffy', 'bad']]),
     sub: () => (state.feat.occ_co2 !== undefined ? `about ${state.feat.occ_co2} ${state.feat.occ_co2 === 1 ? 'person' : 'people'} breathing here` : ''),
     trend: () => state.feat.co2_slope, flat: 2 },
-  { id: 'temp', label: 'Temperature', unit: '°C', v: () => state.tel.temp_c, d: 1,
+  { id: 'temp', field: 'temp_c', label: 'Temperature', unit: '°C', v: () => state.tel.temp_c, d: 1,
     // judged by "feels like" (heat index), which is what the body notices
     word: () => band(state.feat.heat_index_c ?? 0, [[20, 'Cool', ''], [27, 'Comfortable', ''], [30, 'Warm', ''], [32, 'Hot', 'warn'], [Infinity, 'Very hot', 'bad']]),
     sub: () => (state.feat.heat_index_c !== undefined ? `feels like ${num(state.feat.heat_index_c, 1)} °C` : ''),
     trend: () => state.feat.temp_slope, flat: 0.3 },
-  { id: 'rh', label: 'Humidity', unit: '%', v: () => state.tel.rh_pct, d: 0,
+  { id: 'rh', field: 'rh_pct', label: 'Humidity', unit: '%', v: () => state.tel.rh_pct, d: 0,
     word: (v) => (state.feat.dew_point_c >= 20 ? [0, 'Muggy', 'warn'] : v < 30 ? [0, 'Dry', ''] : [0, 'Comfortable', '']),
     sub: () => (state.feat.dew_point_c >= 20 ? 'damp air: a fan will not help' : 'not damp'),
     trend: () => state.feat.rh_slope, flat: 0.5 },
@@ -65,11 +66,11 @@ const TILES = [
     // India's CPCB air quality bands for PM2.5 (24-h): 30 / 60 / 90 / 120 / 250
     word: (v) => band(v, [[31, 'Good', ''], [61, 'Satisfactory', ''], [91, 'Moderate', 'warn'], [121, 'Poor', 'warn'], [251, 'Very poor', 'bad'], [Infinity, 'Severe', 'bad']]),
     sub: () => 'India limit 60', trend: () => state.feat.pm25_slope, flat: 1 },
-  { id: 'noise', label: 'Noise', unit: 'dBA', v: () => state.tel.noise_db, d: 0,
+  { id: 'noise', field: 'noise_db', label: 'Noise', unit: 'dBA', v: () => state.tel.noise_db, d: 0,
     word: () => band(state.feat.noise_avg5 ?? state.tel.noise_db ?? 0, [[45, 'Quiet', ''], [55, 'Normal', ''], [65, 'Noisy', 'warn'], [Infinity, 'Very noisy', 'bad']]),
     sub: () => ({ present: 'people talking', likely_present: 'some voices', empty: 'no voices' })[state.feat.occ_voice] || '',
     trend: () => 0, flat: 1 },
-  { id: 'gas', label: 'Gas (LPG / smoke)', unit: 'sensor', v: () => state.gas, d: 2,
+  { id: 'gas', simulated: () => state.gasSimulated, label: 'Gas (LPG / smoke)', unit: 'sensor', v: () => state.gas, d: 2,
     word: (v) => (state.alarm || v < 0.8 ? [0, 'LEAK', 'bad'] : v < 8.5 ? [0, 'Vapours', 'warn'] : [0, 'Safe', '']),
     sub: () => 'alarm below 0.80 (lower = more gas)', trend: () => -(state.feat.gas_slope || 0), flat: 0.1 },
 ];
@@ -79,7 +80,8 @@ function renderTiles() {
     const has = typeof v === 'number';
     const [, word, level] = has ? t.word(v) : [null, '–', ''];
     const tr = t.trend();
-    const sim = (state.tel.simulated || []).includes(t.field) ? ' <small>simulated</small>' : '';   // ESP32 room only
+    // ESP32 room only. The gas value comes straight from the board, which says itself if it is simulated
+    const sim = (t.simulated ? t.simulated() : (state.tel.simulated || []).includes(t.field)) ? ' <small>simulated</small>' : '';
     return `<div class="tile ${level}"><div class="label"><span>${t.label}${sim}</span>`
       + `<span class="trend" title="trend">${has && typeof tr === 'number' ? arrow(tr, t.flat) : ''}</span></div>`
       + `<div class="word">${word}</div>`
@@ -221,6 +223,9 @@ function showHazard() {
   $('headline').textContent = 'Gas detected: leave the room now';
 }
 
+const sensorKind = (source, scenario, lab) => (source === 'esp32' ? (lab ? 'real ESP32 board, simulated readings are marked' : 'real ESP32 sensors')
+  : scenario === 'custom' ? 'simulated, set by hand in the Test Lab' : 'simulated sensors');
+
 function resetForScenario(name, label) {
   state.scenario = name;
   state.promises.clear();
@@ -247,7 +252,7 @@ client.on('connect', () => {
   $('conn').className = 'chip ok';
   // everything about this room, plus just enough about the others for the tabs and alerts
   client.subscribe([`${ROOM}/#`, 'vayumitra/+/scenario', 'vayumitra/+/ai/decision', 'vayumitra/+/safety',
-    'vayumitra/building/active']);
+    'vayumitra/building/active', 'vayumitra/+/lab/info']);
 });
 client.on('close', () => { $('conn').textContent = 'offline'; $('conn').className = 'chip bad'; });
 
@@ -255,17 +260,18 @@ const handlers = {
   scenario: (m) => {
     if (m.name !== state.scenario) {
       state.run = null;                 // a new story: its first features message is not a restart
-      resetForScenario(m.name, m.label);
+      resetForScenario(m.name, m.source === 'esp32' && state.tel.source !== 'esp32' ? 'Waiting for the ESP32 board to connect' : m.label);
       // A retained AI answer may have arrived first: show it if it belongs to this scenario
       if (state.lastDecision && state.lastDecision.scenario === m.name) renderDecision(state.lastDecision);
       if (state.alarm) showHazard();
     }
-    $('scenario').textContent = m.source === 'esp32' ? `${roomName()} · ${m.label}`
+    $('sensor-kind').textContent = sensorKind(m.source, m.name, m.lab);
+    $('scenario').textContent = m.source === 'esp32' ? `${roomName()} · ${m.label}${m.lab ? ' (simulated)' : ''}`
       : `${roomName()} · scenario: ${m.name.replace(/_/g, ' ')} · ${m.label} (simulated)`;
   },
   telemetry: (m) => {
     state.tel = m;
-    $('sensor-kind').textContent = m.source === 'esp32' ? 'real ESP32 sensors' : 'simulated sensors';
+    $('sensor-kind').textContent = sensorKind(m.source, m.scenario, m.lab);
     renderTiles();
   },
   features: (m) => {
@@ -280,13 +286,14 @@ const handlers = {
     state.feat = m; state.simNowS = Date.parse(m.ts) / 1000; renderTiles(); renderLedger(); renderAudit(); calmCheck();
   },
   gas: (m) => {
-    state.gas = m.gas_rs_r0; state.alarm = m.alarm; renderTiles();
+    state.gas = m.gas_rs_r0; state.gasSimulated = Boolean(m.simulated); state.alarm = m.alarm; renderTiles();
     if (m.alarm && $('status').dataset.status !== 'HAZARD') showHazard();
   },
   safety: (m) => {
     state.alarm = Boolean(m.alarm);
     if (state.alarm) showHazard();     // the alarm never waits for the AI
     $('alarm').hidden = !m.alarm;
+    $('alarm-sim').hidden = !m.simulated;
     $('alarm-latency').textContent = num(m.latency_ms, 1);
     $('alarm-steps').innerHTML = (m.steps || []).map((s) => `<li>${esc(s)}</li>`).join('');
   },
@@ -329,6 +336,7 @@ client.on('message', (topic, buf) => {
   try { m = JSON.parse(buf.toString()); } catch (err) { return; }   // ignore malformed messages
   if (!m || typeof m !== 'object') return;
   if (room === 'building') { if (kind === 'active') renderBuilding(m.active); return; }
+  if (kind === 'lab/info') { $('lab-link').hidden = false; return; }   // a test room is running
   noteRoom(room, kind, m);
   if (room !== ROOM_ID || !handlers[kind]) return;
   try { handlers[kind](m); } catch (err) { /* a bad message must not break the page */ }

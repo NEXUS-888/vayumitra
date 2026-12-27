@@ -72,6 +72,7 @@ class SimulatedSensors(SensorSource):
             elif kind == "spike" and sensor not in self._spiked:
                 self._spiked.add(sensor)
                 reading[key] = round(reading[key] + SPIKE_SIZE[sensor], 2)
+        self._spiked &= set(faults)         # a spike that ended may happen again later
         # A fault that ends (removed from the scenario) un-freezes the sensor
         for key in list(self._frozen):
             if not any(FIELD[s] == key and k == "freeze" for s, k in faults.items()):
@@ -81,6 +82,10 @@ class SimulatedSensors(SensorSource):
 # DHT11 display steps: it shows whole-degree style steps, so a steady value is normal (not a frozen
 # sensor) and a change of one step inside 5 minutes is not a trend. Used by edge/features.py.
 DHT11_STEPS = {"temp_c": 1.0, "rh_pct": 2.0}
+
+# Breathing on the sensor or holding it is a real change, and a big one (humidity +25 % in 5 s, measured).
+# Only bigger steps than these mean a broken reading, for example a sudden 0.
+DHT11_MAX_STEP = {"temp_c": 10.0, "rh_pct": 60.0}
 
 
 class RealSensors(SensorSource):
@@ -130,6 +135,11 @@ class RealSensors(SensorSource):
                 self.good_at[field] = now
         if self.warming_up:
             self.good_at["gas_rs_r0"] = now  # no gas value for the first 2 minutes: normal
+
+    def continue_from(self, other):
+        """Take over what the board said so far (after a Test Lab simulation)."""
+        for name in ("window_open", "warming_up", "last_msg", "good", "good_at"):
+            setattr(self, name, getattr(other, name))
 
     def online(self):
         return self.last_msg is not None and self.clock() - self.last_msg <= self.OFFLINE_S

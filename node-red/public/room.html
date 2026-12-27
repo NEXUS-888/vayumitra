@@ -23,6 +23,7 @@
       <div>
         <p class="alarm-title">GAS ALARM</p>
         <p class="alarm-sub">Raised on the device in <b id="alarm-latency">–</b> ms · fan <b>LOCKED</b> (no switching: sparks)</p>
+        <p class="alarm-sub" id="alarm-sim" hidden>Test: the gas is simulated. The alarm on the board is real.</p>
       </div>
       <ol id="alarm-steps" class="alarm-steps"></ol>
     </div>
@@ -41,6 +42,7 @@
       <span class="chip" id="mode">AI: –</span>
       <span class="chip" id="budget" title="Gemini free-tier requests used today (50% safety margin)">AI budget: –</span>
       <button type="button" class="chip install" id="install" hidden>Install app</button>
+      <a class="chip link" id="lab-link" href="lab.html" target="_top" hidden>Test Lab</a>
       <a class="chip link" id="grafana-link" href="#" target="_blank" rel="noopener">Grafana ↗</a>
       <a class="chip link" id="nodered-link" href="/" target="_blank" rel="noopener">Node-RED ↗</a>
     </div>

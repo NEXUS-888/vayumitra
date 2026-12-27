@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VayuMitra Test Lab</title>
+  <meta name="description" content="Inject any situation or value into a simulated room or the real ESP32 room and watch the real rules, AI checks and gas alarm react.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="lab.css">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <script src="vendor/mqtt.min.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"></span>
+      <div>
+        <h1>VayuMitra <span class="h1-sub">· test lab</span></h1>
+        <p class="tag">You control what the room senses. The rules, the AI checks and the gas alarm are the real ones.</p>
+      </div>
+    </div>
+    <div class="meta">
+      <span class="chip" id="conn">connecting…</span>
+      <a class="chip link" href="./">Building page</a>
+    </div>
+  </header>
+
+  <main class="lab">
+    <section class="lab-left" aria-label="Controls">
+      <div class="card lab-setup">
+        <div class="lab-row"><h2>Room</h2><div class="lab-choice" id="rooms" role="group" aria-label="Room"></div></div>
+        <div class="lab-row"><h2>Speed</h2><div class="lab-choice" id="speeds" role="group" aria-label="Speed"></div></div>
+        <div class="lab-options" id="options">
+          <label><input type="checkbox" id="copy-fan" checked>The real fan copies this room</label>
+          <label><input type="checkbox" id="beep" checked>Beep when this room’s buzzer rings</label>
+        </div>
+        <p class="muted small" id="notice">Looking for test rooms…</p>
+        <button type="button" class="lab-live" id="live" hidden>Back to the real sensors</button>
+      </div>
+
+      <div class="card lab-now" id="now" data-verdict="idle" aria-live="polite">
+        <h2 id="now-title">Pick a situation</h2>
+        <p class="muted small" id="now-label">What should happen, and what did, shows here.</p>
+        <div class="bar" id="now-bar" hidden><i></i></div>
+        <ul class="lab-checks" id="now-checks"></ul>
+        <p class="muted small" id="now-wait"></p>
+        <p class="lab-verdict" id="now-verdict"></p>
+        <dl class="lab-fans" id="fans" hidden>
+          <div id="fan-sim-row"><dt>Fan in this room</dt><dd id="fan-sim"></dd></div>
+          <div id="fan-real-row"><dt>Real fan on your desk</dt><dd id="fan-real"></dd></div>
+        </dl>
+      </div>
+
+      <div class="lab-tabs" role="tablist">
+        <button type="button" role="tab" id="t-play" aria-controls="p-play" aria-selected="true">Situations</button>
+        <button type="button" role="tab" id="t-values" aria-controls="p-values" aria-selected="false">Set values yourself</button>
+      </div>
+
+      <div id="p-play" role="tabpanel" aria-labelledby="t-play">
+        <button type="button" class="lab-next" id="next">Play the next one</button>
+        <h3>Stories</h3><div class="lab-list" id="stories"></div>
+        <h3>More situations</h3><div class="lab-list" id="extras"></div>
+        <h3>Whole building</h3><div class="lab-list" id="building"></div>
+      </div>
+
+      <div id="p-values" role="tabpanel" aria-labelledby="t-values" hidden>
+        <div class="card">
+          <h2>Force a reading</h2>
+          <p class="muted small">Tick a box: the room moves to that value and stays there. Untick it and it goes back.</p>
+          <div id="hold"></div>
+        </div>
+        <div class="card">
+          <h2>Change what is happening</h2>
+          <p class="muted small">You change the cause. The physics model works out the readings.</p>
+          <div class="lab-switches" id="switches"></div>
+          <div id="set"></div>
+          <div class="lab-faults" id="faults"></div>
+          <div class="lab-row"><label for="camera">Camera counts</label>
+            <span><input type="number" id="camera" min="0" max="30" value="1"> people <button type="button" id="camera-send">Send photo</button></span></div>
+        </div>
+        <div class="card">
+          <h2>Try to switch the fan</h2>
+          <p class="muted small">During a gas alarm the device refuses, whoever asks.</p>
+          <div class="lab-choice"><button type="button" id="fan-on">Fan on</button><button type="button" id="fan-off">Fan off</button></div>
+          <p class="small" id="fan-result" aria-live="polite"></p>
+        </div>
+      </div>
+      <button type="button" class="lab-reset" id="reset">Back to normal in every room</button>
+    </section>
+
+    <section class="lab-right" aria-label="The real page">
+      <iframe id="view" title="The room as VayuMitra shows it" src="about:blank"></iframe>
+    </section>
+  </main>
+  <script src="lab-logic.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

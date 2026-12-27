@@ -1,0 +1,83 @@
+/* Test Lab page only. Colours, cards and chips come from style.css. */
+.lab { color-scheme: light dark; display: grid; grid-template-columns: minmax(360px, 430px) 1fr; gap: 18px; padding: 6px 28px 28px; align-items: start; }
+.lab-left { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.lab-right { position: sticky; top: 12px; }
+.lab-right iframe { width: 100%; height: calc(100vh - 24px); border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); display: block; }
+.lab h3 { margin: 16px 2px 8px; }
+.small { font-size: .85rem; }
+.lab button { font: inherit; cursor: pointer; }
+.lab button:focus-visible, .lab input:focus-visible, .lab select:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+.lab-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.lab-setup p { margin: 0; }
+.lab-choice { display: flex; gap: 6px; flex-wrap: wrap; }
+.lab-choice button, .lab-row button { border: 1px solid var(--line); background: var(--paper); color: var(--ink-2); border-radius: 999px; padding: 5px 14px; font-size: .88rem; }
+.lab-choice button[aria-pressed="true"] { background: var(--teal-fill); border-color: var(--teal-fill); color: #fff; font-weight: 600; }
+.lab-choice button:disabled { cursor: not-allowed; border-style: dashed; color: var(--muted); }
+
+/* What should happen, and what did */
+.lab-now { --c: var(--line); border-left: 6px solid var(--c); position: sticky; top: 12px; z-index: 2; box-shadow: 0 0 0 12px var(--paper); }
+.lab-now[data-verdict="running"] { --c: var(--teal); }
+.lab-now[data-verdict="pass"] { --c: var(--good); }
+.lab-now[data-verdict="fail"] { --c: var(--hazard); }
+.lab-now p { margin: 4px 0 0; }
+.lab-checks { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; }
+.lab-checks li { display: flex; gap: 8px; color: var(--ink-2); }
+.lab-checks li::before { content: "○"; color: var(--muted); width: 1em; }
+.lab-checks li.done { color: var(--ink); font-weight: 600; }
+.lab-checks li.done::before { content: "✓"; color: var(--good); }
+.lab-verdict { font-weight: 600; color: color-mix(in srgb, var(--c) 85%, var(--ink)); }
+.lab-now[data-verdict="idle"] .lab-verdict { color: var(--ink); }
+.lab-verdict:empty { display: none; }
+
+.lab-now #now-wait:empty { display: none; }
+.lab-fans { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line); display: grid; gap: 4px; font-size: .9rem; }
+.lab-fans div { display: flex; justify-content: space-between; gap: 12px; }
+.lab-fans div[hidden] { display: none; }
+.lab-fans dt { color: var(--ink-2); }
+.lab-fans dd { margin: 0; font-weight: 600; text-align: right; }
+.lab-fans dd.on { color: var(--good); }
+.lab-options { display: grid; gap: 6px; margin-bottom: 10px; font-size: .9rem; }
+
+.lab-tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); }
+.lab-tabs button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 6px; color: var(--ink-2); font-weight: 600; }
+.lab-tabs button[aria-selected="true"] { color: var(--ink); border-color: var(--teal); }
+#p-values { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+#p-values[hidden] { display: none; }
+
+.lab-next { width: 100%; background: var(--teal-fill); color: #fff; border: 0; border-radius: 10px; padding: 11px; font-weight: 600; }
+.lab-live { width: 100%; margin-top: 10px; background: var(--card); color: var(--teal); border: 1px solid var(--teal); border-radius: 10px; padding: 9px; font-weight: 600; }
+.lab-reset { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-weight: 600; }
+.lab-list { display: grid; gap: 6px; }
+.lab-item { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; text-align: left; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+.lab-item:hover { border-color: var(--teal); }
+.lab-item[aria-current="true"] { border-color: var(--teal); box-shadow: inset 4px 0 0 var(--teal); }
+.lab-item:disabled { opacity: .55; cursor: not-allowed; }
+.lab-item b { font-weight: 600; }
+.lab-item span { grid-column: 1 / -1; font-size: .83rem; color: var(--ink-2); line-height: 1.4; }
+/* Long stories: two lines until you play them */
+.lab-item:not([aria-current="true"]) span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lab-item i { font-style: normal; font-size: .8rem; font-weight: 600; color: var(--muted); }
+.lab-item i.pass { color: var(--good); }
+.lab-item i.fail { color: var(--hazard); }
+
+.lab-field { padding: 9px 0; border-top: 1px solid var(--line); }
+.lab-field:first-child { border-top: 0; }
+.lab-field .head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.lab-field label { font-size: .92rem; }
+.lab-field .val { font-size: .85rem; color: var(--ink-2); white-space: nowrap; }
+.lab-field .val input { width: 5.6em; text-align: right; }
+.lab-field input[type="range"] { width: 100%; min-width: 0; box-sizing: border-box; accent-color: var(--teal-fill); margin: 6px 0 0; }
+.lab-field .hint { margin: 2px 0 0; font-size: .78rem; color: var(--muted); }
+.lab input[type="number"], .lab select { font: 500 .88rem var(--mono); padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); }
+.lab input[type="checkbox"] { accent-color: var(--teal-fill); width: 16px; height: 16px; vertical-align: -2px; margin-right: 6px; }
+.lab-switches { display: flex; gap: 18px; flex-wrap: wrap; padding: 10px 0; }
+.lab-faults { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px 14px; padding: 12px 0; border-top: 1px solid var(--line); font-size: .85rem; }
+.lab-faults label { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+
+@media (max-width: 1000px) {
+  .lab { grid-template-columns: minmax(0, 1fr); padding: 6px 16px 20px; }
+  .lab-right { position: static; }
+  .lab-right iframe { height: 80vh; }
+  .lab-now { position: static; box-shadow: none; }
+}
