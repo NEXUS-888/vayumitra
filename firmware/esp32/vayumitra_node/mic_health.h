@@ -33,6 +33,32 @@ struct VoiceDetector {
   }
 };
 
+// A-weighting: makes the sound level match what ears hear (and what "dBA" limits are written for).
+// Without it, low rumble (fans, traffic, desk vibration) reads 10-20 dB too loud.
+// The standard curve (IEC 61672) is four simple high-pass filters in a row, +2 dB so 1 kHz stays 0 dB.
+struct AWeighting {
+  float b[4], a[4], x1[4] = {0}, y1[4] = {0};
+
+  explicit AWeighting(float rateHz) {
+    const float cornerHz[4] = {20.6f, 20.6f, 107.7f, 737.9f};
+    for (int i = 0; i < 4; i++) {
+      float k = std::tan(3.14159265f * cornerHz[i] / rateHz);
+      b[i] = 1.0f / (1.0f + k);
+      a[i] = (1.0f - k) / (1.0f + k);
+    }
+  }
+
+  float step(float x) {
+    for (int i = 0; i < 4; i++) {
+      float y = b[i] * (x - x1[i]) + a[i] * y1[i];
+      x1[i] = x;
+      y1[i] = y;
+      x = y;
+    }
+    return x * 1.2589f;           // +2.0 dB
+  }
+};
+
 inline bool micSamplesAlive(const int32_t* samples, int n) {
   if (samples == nullptr || n <= 0) return false;
   std::vector<int32_t> sorted(samples, samples + n);

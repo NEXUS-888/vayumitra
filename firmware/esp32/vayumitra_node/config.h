@@ -24,16 +24,32 @@
 #define GAS_SUPPLY_MV          5000.0f    // MQ-2 module powered from 5 V
 #define GAS_WARMUP_S           120        // heater warm-up after power-on: alarm not armed yet
 #define GAS_CAL_SAMPLES        50         // clean-air calibration: 50 x 200 ms = 10 s
+#define GAS_ADC_READS          32         // ADC reads averaged per sample (the ESP32 ADC is noisy)
 #define GAS_PERIOD_MS          200        // the safety rule sees every sample (5 per second)
 
 // ---- Timing ----
 #define GAS_PUBLISH_MS         1000       // 1 gas message per second to MQTT
 #define TELEMETRY_MS           5000       // DHT11 + mic summary + window every 5 s
 
+// ---- Heat and power ----
+// Most of the ESP32's heat is the Wi-Fi radio, then the CPU clock. 80 MHz is the lowest speed Wi-Fi
+// allows and is plenty here; between messages the radio naps (modem sleep). `status` shows the chip
+// temperature. The MQ-2 is a heater by design: it is always hot to the touch, that is normal.
+#define CPU_MHZ                80
+#define WIFI_RETRY_MS          15000           // hotspot away: look for it every 15 s, not non-stop
+
+// ---- Wi-Fi setup portal (SoftAP when Wi-Fi is not connected) ----
+#define SETUP_AP_SSID          "VayuMitra-Setup-" ROOM_ID
+#define SETUP_AP_PASS          "vayumitra1"    // WPA2 password (min 8 chars); shown in Serial Monitor
+#define SETUP_AP_AFTER_MS      15000           // start setup AP after 15 s without Wi-Fi
+#define WIFI_VERIFY_TIMEOUT_MS 15000           // how long to wait while testing submitted credentials
+#define SETUP_AP_STOP_DELAY_MS 8000            // keep AP up briefly after success so phone sees confirmation
+#define SETUP_AP_MANUAL_MS     300000          // opened with the `portal` command while online: closes after 5 min
+
 // ---- INMP441 microphone ----
 #define MIC_RATE_HZ        16000
 #define MIC_FRAME_SAMPLES  512            // 32 ms frames
-#define MIC_DBFS_TO_DB     120.0f         // INMP441: -26 dBFS at 94 dB SPL
+#define MIC_DBFS_TO_DB     123.0f         // INMP441: 94 dB SPL = -26 dBFS (full-scale SINE = 0 dBFS, +3 dB for RMS)
 #define MIC_CAL_DB         0.0f           // add/subtract after comparing with a phone sound-meter app
 // Speech detection learns the room's background by itself: see VoiceDetector in mic_health.h
 

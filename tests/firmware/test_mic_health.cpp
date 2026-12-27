@@ -90,7 +90,29 @@ void test_very_quiet_room_is_not_voice() {
   CHECK(voiced == 0);
 }
 
+// Gain of the A-weighting filter for a pure tone, in dB
+static float aWeightDb(float hz) {
+  AWeighting a(16000);
+  double in = 0, out = 0;
+  for (int i = 0; i < 32000; i++) {
+    float x = std::sin(2 * 3.14159265f * hz * i / 16000), y = a.step(x);
+    if (i >= 16000) { in += x * x; out += y * y; }      // skip the first second (filter settles)
+  }
+  return 10 * std::log10(out / in);
+}
+
+void test_a_weighting_matches_the_standard_curve() {
+  // IEC 61672 A-weighting table: rumble counts far less than speech, as the ear hears it
+  CHECK(std::fabs(aWeightDb(1000) - 0.0f) < 0.3f);
+  CHECK(std::fabs(aWeightDb(500) - -3.2f) < 0.5f);
+  CHECK(std::fabs(aWeightDb(200) - -10.9f) < 0.5f);
+  CHECK(std::fabs(aWeightDb(100) - -19.1f) < 0.5f);
+  CHECK(std::fabs(aWeightDb(50) - -30.2f) < 0.7f);
+  CHECK(std::fabs(aWeightDb(4000) - 1.0f) < 1.3f);
+}
+
 int main() {
+  test_a_weighting_matches_the_standard_curve();
   test_steady_background_is_not_voice();
   test_speech_above_background_is_voice();
   test_floor_adapts_when_a_fan_turns_on();

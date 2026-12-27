@@ -18,7 +18,7 @@
 // Board: "ESP32 Dev Module" (esp32 by Espressif Systems, core 3.x).
 // Libraries: PubSubClient (Nick O'Leary), ArduinoJson 7 (Benoit Blanchon),
 //            DHT sensor library + Adafruit Unified Sensor (Adafruit).
-// Serial monitor at 115200 baud. Type: status | cal | uncal | mic | switch | fan | led | test
+// Serial monitor at 115200 baud. Type: status | portal | wifi | wifi_drop | wifi_reset | mqtt <ip> | cal | uncal | mic | switch | fan | led | test
 #include <Arduino.h>
 #include <WiFi.h>
 #include <PubSubClient.h>
@@ -32,6 +32,7 @@
 #include "config.h"
 #include "gas_rule.h"
 #include "mic_health.h"
+#include "wifi_portal.h"
 
 #if __has_include("secrets.h")
 #include "secrets.h"
@@ -76,6 +77,7 @@ int32_t micRaw[6] = {0};      // first raw samples of the last frame
 float micDiagMaxDb = -999;     // since the last `mic` command: loudest frame
 double micDiagShareSum = 0;    // ...and the average speech-band share of loud (>= 45 dB) frames
 int micDiagLoud = 0;
+uint32_t micBusyUs = 0;         // CPU time the mic task used since the last telemetry message
 
 DHT dht(PIN_DHT, DHT11);
 I2SClass i2s;
@@ -92,8 +94,8 @@ bool warmingUp() { return nowUs() < (uint64_t)GAS_WARMUP_S * 1000000ULL; }
 // =============================================================================================
 float readGasMv() {
   uint32_t sum = 0;
-  for (int i = 0; i < 8; i++) sum += analogReadMilliVolts(PIN_GAS_ADC);   // average 8 reads
-  float pinMv = sum / 8.0f;
+  for (int i = 0; i < GAS_ADC_READS; i++) sum += analogReadMilliVolts(PIN_GAS_ADC);
+  float pinMv = (float)sum / GAS_ADC_READS;
   return pinMv * (GAS_DIVIDER_TOP_OHM + GAS_DIVIDER_BOTTOM_OHM) / GAS_DIVIDER_BOTTOM_OHM;
 }
 
@@ -157,6 +159,7 @@ void micTask(void*) {
     size_t got = i2s.readBytes((char*)buf, sizeof(buf));
     int n = got / (2 * sizeof(int32_t));        // stereo pairs
     if (n == 0) continue;
+    uint64_t busyFrom = nowUs();
 
     // Which channel has the signal? (the silent one is all zeros or a constant)
     int nonZero[2] = {0, 0};
@@ -185,7 +188,8 @@ void micTask(void*) {
     bool settling = startupFrames < MIC_RATE_HZ / MIC_FRAME_SAMPLES;   // first ~1 s: filters settle
     if (settling) startupFrames++;
 
-    double total = 0, band = 0;
+    static AWeighting weigh(MIC_RATE_HZ);
+    float total = 0, band = 0, heard = 0;       // heard = A-weighted energy, for the dBA number
     for (int i = 0; i < n; i++) {
       float x = (buf[2 * i + ch] >> 8) / 8388608.0f;   // 24-bit sample -> -1..1
       float y = x - dcX + 0.995f * dcY;           // remove the DC offset
@@ -193,10 +197,12 @@ void micTask(void*) {
       float h = hpA * (hpY + y - hpX);            // speech band = high-pass then low-pass
       hpX = y; hpY = h;
       lpY = lpY + lpA * (h - lpY);
-      total += (double)y * y;
-      band += (double)lpY * lpY;
+      total += y * y;
+      band += lpY * lpY;
+      float w = weigh.step(x);
+      heard += w * w;
     }
-    double meanEnergy = total / n;
+    double meanEnergy = heard / n;
     float frameDb = 10.0f * log10f((float)meanEnergy + 1e-12f) + MIC_DBFS_TO_DB + MIC_CAL_DB;
     // Speech = the speech band clearly above the room's own background (learned by VoiceDetector)
     float bandDb = 10.0f * log10f((float)(band / n) + 1e-12f) + MIC_DBFS_TO_DB + MIC_CAL_DB;
@@ -218,6 +224,7 @@ void micTask(void*) {
     micFloorDb = detector.floorDb;
     micPeakIdx = peakIdx[ch];
     for (int k = 0; k < 6; k++) micRaw[k] = buf[2 * k + ch] >> 8;
+    micBusyUs += (uint32_t)(nowUs() - busyFrom);
     if (!settling) {
       if (frameDb > micDiagMaxDb) micDiagMaxDb = frameDb;
       if (frameDb >= 45.0f && total > 0) { micDiagShareSum += band / total; micDiagLoud++; }
@@ -316,6 +323,8 @@ bool windowOpen() {
   return WINDOW_OPEN_WHEN_LOW ? low : !low;
 }
 
+float micLoadPct = 0;              // share of one CPU core the microphone maths needs
+
 void publishTelemetry() {
   float t = dht.readTemperature();
   float h = dht.readHumidity();
@@ -323,6 +332,7 @@ void publishTelemetry() {
   portENTER_CRITICAL(&micLock);
   double e = micEnergy; int frames = micFrames, voiced = micVoiceFrames, aliveFrames = micAliveFrames;
   micEnergy = 0; micFrames = 0; micVoiceFrames = 0; micAliveFrames = 0;
+  uint32_t busyUs = micBusyUs; micBusyUs = 0;
   portEXIT_CRITICAL(&micLock);
   // mic_ok = the mic is sending real sound (not just zeros and glitches) in most frames.
   // If not, we send no noise numbers at all rather than numbers made from glitches.
@@ -348,10 +358,16 @@ void publishTelemetry() {
   doc["gas_calibrated"] = gasV0Mv > 0;
   doc["mic_ok"] = mOk;
   doc["rssi"] = WiFi.RSSI();
+  doc["chip_c"] = (int)temperatureRead();     // the ESP32's own temperature: good for trends, +-10 C absolute
   doc["uptime_s"] = (uint32_t)(nowUs() / 1000000ULL);
   publishJson(topicBase + "/esp32", doc, false);
 
-  Serial.printf("T %.1f C  RH %.0f%%  noise %.1f dB  voice %.2f%s  window %s  gas %.0f mV  Rs/R0 %.2f%s  %s\n",
+  static uint64_t lastUs = 0;
+  uint64_t us = nowUs();
+  micLoadPct = lastUs ? 100.0f * busyUs / (float)(us - lastUs) : 0;
+  lastUs = us;
+
+  Serial.printf("T %.1f C  RH %.0f%%  noise %.1f dBA  voice %.2f%s  window %s  gas %.0f mV  Rs/R0 %.2f%s  %s\n",
                 t, h, noiseDb, voiceRatio, (frames > 0 && !mOk) ? " (MIC FAULT: no sound signal)" : "",
                 windowOpen() ? "open" : "shut", mv, ratio,
                 warmingUp() ? " (warming up)" : "", mqtt.connected() ? "MQTT ok" : "MQTT offline");
@@ -377,8 +393,9 @@ void keepMqttConnected() {
   lastMqttTry = millis();
   String id = String("vayumitra-esp32-") + ROOM_ID;
   String will = String("{\"room\":\"") + ROOM_ID + "\",\"online\":false}";
-  bool ok = (strlen(MQTT_USER) > 0)
-                ? mqtt.connect(id.c_str(), MQTT_USER, MQTT_PASS, (topicBase + "/node").c_str(), 0, true, will.c_str())
+  bool ok = (WifiPortal::active.mqttUser.length() > 0)
+                ? mqtt.connect(id.c_str(), WifiPortal::active.mqttUser.c_str(), WifiPortal::active.mqttPass.c_str(),
+                               (topicBase + "/node").c_str(), 0, true, will.c_str())
                 : mqtt.connect(id.c_str(), (topicBase + "/node").c_str(), 0, true, will.c_str());
   if (ok) {
     Serial.println("MQTT connected");
@@ -388,7 +405,8 @@ void keepMqttConnected() {
     publishSafety();                                       // refresh the retained state
     publishActuators();
   } else {
-    Serial.printf("MQTT not reachable at %s:%d (state %d). Safety still works.\n", MQTT_HOST, MQTT_PORT, mqtt.state());
+    Serial.printf("MQTT not reachable at %s:%u (state %d). Safety still works.\n",
+                  WifiPortal::mqttHostBuf, WifiPortal::active.mqttPort, mqtt.state());
   }
 }
 
@@ -517,13 +535,34 @@ void handleSerial() {
     }
   } else if (cmd == "test") {
     selfTest();
+  } else if (cmd == "portal") {
+    WifiPortal::startPortal("serial command", true);
+  } else if (cmd == "wifi") {
+    WifiPortal::printStatus();
+  } else if (cmd == "wifi_drop") {           // test: lose the Wi-Fi on purpose, then watch it come back
+    Serial.println("WIFI: dropped on purpose. The gas alarm keeps working; reconnecting by itself.");
+    WifiPortal::lastTryMs = millis();
+    WiFi.disconnect(false, false);
+  } else if (cmd == "wifi_reset") {
+    WifiPortal::resetConfig();
+    mqtt.disconnect();
+    WifiPortal::startPortal("wifi reset");
+  } else if (cmd.startsWith("mqtt ")) {
+    String arg = cmd.substring(5); arg.trim();
+    int sp = arg.indexOf(' ');
+    if (sp > 0) WifiPortal::setMqtt(arg.substring(0, sp), (uint16_t)arg.substring(sp + 1).toInt());
+    else WifiPortal::setMqtt(arg, WifiPortal::active.mqttPort);
   } else if (cmd == "status") {
     Serial.printf("Wi-Fi %s (%s)  MQTT %s  gas V0 %.0f mV  alarm %s  fan %s%s\n",
                   WiFi.status() == WL_CONNECTED ? "ok" : "offline", WiFi.localIP().toString().c_str(),
                   mqtt.connected() ? "ok" : "offline", gasV0Mv, rule.alarm ? "ON" : "off",
                   fan.on ? "on" : "off", fan.locked ? " LOCKED" : "");
+    Serial.printf("Chip %.0f C  CPU %lu MHz  mic maths %.0f%% of one core  radio %s  Wi-Fi drops %u\n", temperatureRead(),
+                  (unsigned long)getCpuFrequencyMhz(), micLoadPct, WifiPortal::apActive ? "setup network ON (warmer)" : "naps between messages",
+                  (unsigned)WifiPortal::discCount);
+    WifiPortal::printStatus();
   } else if (cmd.length()) {
-    Serial.println("Commands: status | cal | uncal | mic | switch | fan | led | test");
+    Serial.println("Commands: status | portal | wifi | wifi_drop | wifi_reset | mqtt <ip> [port] | cal | uncal | mic | switch | fan | led | test");
   }
 }
 
@@ -541,6 +580,7 @@ void updateGreenLed() {
 
 // =============================================================================================
 void setup() {
+  setCpuFrequencyMhz(CPU_MHZ);     // less heat; before Serial, Wi-Fi and I2S set up their clocks
   Serial.begin(115200);
   delay(200);
   Serial.println("\nVayuMitra ESP32 node, room " ROOM_ID);
@@ -564,12 +604,16 @@ void setup() {
   xTaskCreatePinnedToCore(safetyTask, "safety", 4096, nullptr, 5, nullptr, 1);
   xTaskCreatePinnedToCore(micTask, "mic", 6144, nullptr, 1, nullptr, 0);
 
-  WiFi.mode(WIFI_STA);
-  WiFi.setAutoReconnect(true);
-  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  WifiPortal::begin(WIFI_SSID, WIFI_PASSWORD, MQTT_HOST, MQTT_PORT, MQTT_USER, MQTT_PASS, []() {
+    portENTER_CRITICAL(&stateLock);
+    bool a = rule.alarm;
+    portEXIT_CRITICAL(&stateLock);
+    return a;
+  });
   configTime(0, 0, "pool.ntp.org", "time.google.com");     // clock for the "ts" field
 
-  mqtt.setServer(MQTT_HOST, MQTT_PORT);
+  wifiClient.setConnectionTimeout(1000);                   // broker away: wait 1 s, not 3 s, per try
+  mqtt.setServer(WifiPortal::mqttHostBuf, WifiPortal::active.mqttPort);
   mqtt.setCallback(onMqttMessage);
   mqtt.setBufferSize(1024);
   mqtt.setSocketTimeout(3);
@@ -579,6 +623,12 @@ uint32_t lastGasPub = 0, lastTelemetry = 0;
 bool autoCalStarted = false;
 
 void loop() {
+  WifiPortal::tick();
+  if (WifiPortal::consumeMqttChanged()) {
+    mqtt.disconnect();
+    mqtt.setServer(WifiPortal::mqttHostBuf, WifiPortal::active.mqttPort);
+    lastMqttTry = 0;
+  }
   keepMqttConnected();
   mqtt.loop();
   handleSerial();
