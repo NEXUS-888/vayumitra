@@ -56,7 +56,9 @@ function fallbackDecision({ batch = {}, events = [], reason = 'failed_checks', w
   if (batch.kind === 'question') {
     const why = reason === 'quota' ? `The AI is resting to stay within its free quota; try again in about ${waitS || 60} seconds.`
       : reason === 'no_recording' ? 'Replay mode answers only with recorded real AI runs; this question was not recorded.'
-        : 'The AI answer could not be verified, so here is the rule-based summary.';
+        : /^(http_|timeout|network|rate_limited|ai_off)/.test(reason) ? 'Gemini is not answering right now, so here is the rule-based summary.'
+          : reason === 'gas_alarm_started' ? 'A gas alarm started while the AI was thinking, so here is the rule-based summary.'
+            : 'The AI answer could not be verified, so here is the rule-based summary.';
     explanation = `${why} ${main ? main.summary : 'No problems detected right now.'}`;
     headline = main ? headline : 'No problems detected';
   }

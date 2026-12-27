@@ -66,9 +66,9 @@ async function decide(batch, d) {
   const started = Date.now();
   const counters = d.counters || {};
   const key = d.keyOverride || makeKey(batch, counters);
-  const events = d.events || [];
+  let events = d.events || [];
   const room = d.room || {};
-  const hazardActive = events.some((e) => e.severity === 'critical');
+  let hazardActive = events.some((e) => e.severity === 'critical');
   const state = { fanLocked: Boolean(room.fanLocked), fanOn: Boolean(room.fanOn), hazardActive,
     buildingHold: Boolean(room.buildingHold), activeEvents: events,
     lastFanCmdS: room.lastFanCmdS ?? null, nowS: d.nowS };
@@ -125,6 +125,19 @@ async function decide(batch, d) {
     fallbackReason = 'ai_off';
   }
 
+  // Gemini can take seconds. If a gas alarm started meanwhile (here or in another room), this answer
+  // is about a room that no longer exists: drop it and answer from the rules, with the state as it is NOW.
+  const now = d.stateNow ? d.stateNow() : null;
+  const gas = (s) => s.fanLocked || s.hazardActive || s.buildingHold;
+  if (now && gas(now) && !gas(state)) {
+    Object.assign(state, now);
+    events = now.activeEvents;
+    hazardActive = now.hazardActive;
+    result = null;
+    source = 'fallback';
+    fallbackReason = 'gas_alarm_started';
+  }
+
   // ---- final decision ----
   let decision; let grounding; let approved; let checks;
   if (result) {
@@ -177,6 +190,7 @@ async function decide(batch, d) {
     used_fallback: source === 'fallback',
     fallback_reason: source === 'fallback' ? fallbackReason : null,
     first_try_errors: source === 'replay' ? (recorded.first_try_errors || []).slice(0, 5) : (attempts[0] ? attempts[0].errors.slice(0, 5) : []),
+    retry_errors: attempts[1] ? attempts[1].errors.slice(0, 5) : [],
     blocked_unsafe: attempts.reduce((n, a) => n + (a.checks.policy ? 0 : 1), 0),
     tokens_in: tokensIn,
     est_tokens: ctx.estTokens,

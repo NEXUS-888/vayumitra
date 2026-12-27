@@ -165,13 +165,16 @@ function createEngine(room = topics.DEFAULT_ROOM) {
     const newRun = st.run && f.run_id && f.run_id !== st.run;
     if ((st.scenario !== null && f.scenario && f.scenario !== st.scenario) || newRun) {
       out.push(...endAll('scenario changed'));
+      const { alarm, alarmInfo } = st;
       st = fresh();
+      // A gas alarm is cleared only by the device that raised it, never by a restarted story
+      if (alarm) { st.alarm = alarm; st.alarmInfo = alarmInfo; }
     }
     st.scenario = f.scenario || st.scenario;
     st.run = f.run_id || st.run;
     st.nowS = nowS;
     st.last = f;
-    for (const sensor of [...(f.fault_flatline || []), ...(f.fault_jump || [])]) st.faultAt[sensor] = nowS;
+    for (const sensor of [...(f.fault_flatline || []), ...(f.fault_jump || []), ...(f.fault_missing || [])]) st.faultAt[sensor] = nowS;
     if (f.fan_on) { if (st.fanOnSinceS === null) st.fanOnSinceS = nowS; } else { st.fanOnSinceS = null; }
     out.push(...evaluate(f));
     return out;

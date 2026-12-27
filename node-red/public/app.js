@@ -25,6 +25,7 @@ const QUESTIONS = {
   outdoor_pollution: ['Should I open the window for fresh air?'],
   sensor_fault: ['Can I trust the CO2 reading?'],
   clogged_fan: ["Why didn't the fan clear the air?"],
+  esp32_live: ['Why is the room stuffy?', 'Should I open the window?'],   // real room: answered live, not recorded
 };
 const STATUS_WORD = { CLEAR: 'All clear', GOOD: 'Good', STUFFY: 'Stuffy', UNCOMFORTABLE: 'Uncomfortable', HAZARD: 'Hazard', SENSOR_FAULT: 'Sensor fault' };
 const ACTION_TEXT = {
@@ -47,7 +48,7 @@ const arrow = (slope, flat) => (slope > flat ? '↑' : slope < -flat ? '↓' : '
 // word(v) returns [_, word, level]; level: '' fine · 'warn' worth attention · 'bad' act now
 const band = (v, steps) => steps.find(([max]) => v < max) || steps[steps.length - 1];
 const TILES = [
-  { id: 'co2', label: 'Fresh air', unit: 'ppm CO₂', v: () => state.tel.co2_ppm, d: 0,
+  { id: 'co2', field: 'co2_ppm', label: 'Fresh air', unit: 'ppm CO₂', v: () => state.tel.co2_ppm, d: 0,
     word: (v) => band(v, [[800, 'Fresh', ''], [1000, 'OK', ''], [1500, 'Stuffy', 'warn'], [Infinity, 'Very stuffy', 'bad']]),
     sub: () => (state.feat.occ_co2 !== undefined ? `about ${state.feat.occ_co2} ${state.feat.occ_co2 === 1 ? 'person' : 'people'} breathing here` : ''),
     trend: () => state.feat.co2_slope, flat: 2 },
@@ -60,7 +61,7 @@ const TILES = [
     word: (v) => (state.feat.dew_point_c >= 20 ? [0, 'Muggy', 'warn'] : v < 30 ? [0, 'Dry', ''] : [0, 'Comfortable', '']),
     sub: () => (state.feat.dew_point_c >= 20 ? 'damp air: a fan will not help' : 'not damp'),
     trend: () => state.feat.rh_slope, flat: 0.5 },
-  { id: 'pm', label: 'Dust & smoke', unit: 'µg/m³ PM2.5', v: () => state.tel.pm25, d: 0,
+  { id: 'pm', field: 'pm25', label: 'Dust & smoke', unit: 'µg/m³ PM2.5', v: () => state.tel.pm25, d: 0,
     // India's CPCB air quality bands for PM2.5 (24-h): 30 / 60 / 90 / 120 / 250
     word: (v) => band(v, [[31, 'Good', ''], [61, 'Satisfactory', ''], [91, 'Moderate', 'warn'], [121, 'Poor', 'warn'], [251, 'Very poor', 'bad'], [Infinity, 'Severe', 'bad']]),
     sub: () => 'India limit 60', trend: () => state.feat.pm25_slope, flat: 1 },
@@ -78,7 +79,8 @@ function renderTiles() {
     const has = typeof v === 'number';
     const [, word, level] = has ? t.word(v) : [null, '–', ''];
     const tr = t.trend();
-    return `<div class="tile ${level}"><div class="label"><span>${t.label}</span>`
+    const sim = (state.tel.simulated || []).includes(t.field) ? ' <small>simulated</small>' : '';   // ESP32 room only
+    return `<div class="tile ${level}"><div class="label"><span>${t.label}${sim}</span>`
       + `<span class="trend" title="trend">${has && typeof tr === 'number' ? arrow(tr, t.flat) : ''}</span></div>`
       + `<div class="word">${word}</div>`
       + `<div class="value">${num(v, t.d)}<span class="unit">${t.unit}</span></div><div class="sub">${esc(t.sub())}</div></div>`;
@@ -258,9 +260,14 @@ const handlers = {
       if (state.lastDecision && state.lastDecision.scenario === m.name) renderDecision(state.lastDecision);
       if (state.alarm) showHazard();
     }
-    $('scenario').textContent = `${roomName()} · scenario: ${m.name.replace(/_/g, ' ')} · ${m.label} (simulated)`;
+    $('scenario').textContent = m.source === 'esp32' ? `${roomName()} · ${m.label}`
+      : `${roomName()} · scenario: ${m.name.replace(/_/g, ' ')} · ${m.label} (simulated)`;
   },
-  telemetry: (m) => { state.tel = m; renderTiles(); },
+  telemetry: (m) => {
+    state.tel = m;
+    $('sensor-kind').textContent = m.source === 'esp32' ? 'real ESP32 sensors' : 'simulated sensors';
+    renderTiles();
+  },
   features: (m) => {
     if (m.run_id && state.run && m.run_id !== state.run && m.scenario === state.scenario) {
       resetForScenario(m.scenario, 'Starting again');          // same scenario played again
@@ -268,7 +275,7 @@ const handlers = {
     state.run = m.run_id || state.run;
     if (m.scenario && m.scenario !== state.scenario) {          // page opened mid-scenario
       resetForScenario(m.scenario, 'Listening to the room');
-      $('scenario').textContent = `${roomName()} · scenario: ${m.scenario.replace(/_/g, ' ')} (simulated)`;
+      if (state.tel.source !== 'esp32') $('scenario').textContent = `${roomName()} · scenario: ${m.scenario.replace(/_/g, ' ')} (simulated)`;
     }
     state.feat = m; state.simNowS = Date.parse(m.ts) / 1000; renderTiles(); renderLedger(); renderAudit(); calmCheck();
   },

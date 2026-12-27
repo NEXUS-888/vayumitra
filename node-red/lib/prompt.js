@@ -80,8 +80,10 @@ function buildRequest({ contextText, photo = null, retryErrors = null }) {
       responseMimeType: 'application/json',
       responseSchema: RESPONSE_SCHEMA,
       temperature: 0.2,
-      maxOutputTokens: 1024,
-      thinkingConfig: { thinkingLevel: 'low' },   // without this, thinking eats the output budget
+      // Hidden 'thinking' counts as output too. Seen live on 2026-12-27: with 1,024 it used nearly all of it
+      // and the JSON was cut off. The answer itself is ~200 tokens, so this only adds headroom.
+      maxOutputTokens: 4096,
+      thinkingConfig: { thinkingLevel: 'low' },
     },
   };
 }

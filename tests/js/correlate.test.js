@@ -134,3 +134,24 @@ test('the "new scenario" all-clear from the edge closes old events as a scenario
   assert.ok(ended, 'lpg_leak ended');
   assert.equal(ended.reason, 'scenario changed');
 });
+
+// ---- real sensors (finale) ----
+test('a sensor that stops answering (fault_missing) is a sensor fault, not an air problem', () => {
+  const s = stream();
+  const out = s.feed({ fault_missing: ['temp'], heat_index_c: 33, temp_slope: 1 }, 300);
+  const fault = out.find((e) => e.type === 'sensor_fault');
+  assert.ok(fault && fault.state === 'started');
+  assert.match(fault.summary, /TEMP sensor not responding/);
+  assert.ok(!out.some((e) => e.type === 'heat_discomfort'), 'must not judge heat with a dead sensor');
+});
+
+test('a live gas alarm survives a restart of the feature code (new run_id): only the device clears it', () => {
+  const s = stream();
+  s.feed({ run_id: 'a' }, 10);
+  s.safety({ alarm: true, gas_rs_r0: 0.5, latency_ms: 200, fan_locked: true });
+  const out = s.feed({ run_id: 'b' }, 5);
+  assert.ok(s.engine.active().some((e) => e.type === 'lpg_leak'), 'leak still active after the restart');
+  assert.ok(out.some((e) => e.type === 'lpg_leak' && e.state === 'started'));
+  s.safety({ alarm: false, gas_rs_r0: 9.8, latency_ms: 200, fan_locked: false });
+  assert.ok(!s.engine.active().some((e) => e.type === 'lpg_leak'));
+});

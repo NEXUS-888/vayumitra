@@ -162,3 +162,47 @@ test('gas alarm in ANOTHER room: this room keeps its status, but no fan switchin
   assert.match(sent, /forbidden_now[^\]]*fan_on/, 'the AI is told fans are off-limits');
   assert.match(sent, /building_gas_alert/, 'and why');
 });
+
+// ---- a gas alarm that starts WHILE Gemini is thinking (it can take seconds) ----
+const roomNow = (over = {}) => ({ fanLocked: false, fanOn: false, hazardActive: false, buildingHold: false,
+  activeEvents: [EVENT], lastFanCmdS: null, nowS: 50_010, ...over });
+
+test('gas alarm in ANOTHER room during the Gemini call: the late "fan on" is not sent', async () => {
+  let hold = false;
+  const { d } = deps({
+    gemini: async () => { hold = true; return geminiReply(GOOD); },
+    stateNow: () => roomNow({ buildingHold: hold }),
+  });
+  const out = await decide(BATCH, d);
+  assert.equal(out.fanCmd, null);
+  assert.ok(!out.decision.actions.some((a) => a.type === 'fan_on'), 'the screen must not claim the fan was switched');
+  assert.ok(!out.promise || out.promise.action !== 'fan_on', 'no promise for a fan that never ran');
+  assert.equal(out.audit.fallback_reason, 'gas_alarm_started');
+});
+
+test('gas alarm in THIS room during the Gemini call: the answer becomes the hazard answer', async () => {
+  let alarm = false;
+  const { d } = deps({
+    gemini: async () => { alarm = true; return geminiReply(GOOD); },
+    stateNow: () => (alarm ? roomNow({ fanLocked: true, hazardActive: true, activeEvents: [LPG, EVENT] }) : roomNow()),
+  });
+  const out = await decide(BATCH, d);
+  assert.equal(out.fanCmd, null);
+  assert.equal(out.decision.room_status, 'HAZARD');
+  assert.equal(out.promise, null);
+  assert.deepEqual(out.checks, { schema: true, grounding: true, policy: true });
+});
+
+test('nothing changed during the call: the Gemini answer is used as before', async () => {
+  const { d } = deps({ stateNow: () => roomNow() });
+  const out = await decide(BATCH, d);
+  assert.equal(out.source, 'gemini');
+  assert.equal(out.fanCmd.on, true);
+});
+
+test('Google down (503 on both models): the screen says Gemini is not answering, not "could not be verified"', async () => {
+  const { d } = deps({ gemini: async () => ({ status: 503, json: null, latencyMs: 100 }) });
+  const out = await decide({ kind: 'question', question: 'Why is the room stuffy?', changes: [] }, d);
+  assert.equal(out.source, 'fallback');
+  assert.match(out.decision.explanation, /Gemini is not answering right now/);
+});

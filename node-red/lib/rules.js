@@ -116,16 +116,17 @@ const RULES = [
     severity: 'warning',
     duringHazard: true,
     minDurationS: 0,
-    enter: [['a sensor is frozen or jumped impossibly', (f, ctx) => ctx.faulty.length > 0]],
+    enter: [['a sensor is frozen, silent or jumped impossibly', (f, ctx) => ctx.faulty.length > 0]],
     exit: [['no sensor fault for 2 minutes', (f, ctx) => ctx.faulty.length === 0]],
     support: [
-      ['frozen for a full minute (not a one-off glitch)', (f) => (f.fault_flatline || []).length > 0],
+      ['frozen or silent for a while (not a one-off glitch)',
+        (f) => (f.fault_flatline || []).length + (f.fault_missing || []).length > 0],
       ['other sensors look normal', (f, ctx) => ctx.faulty.length === 1],
     ],
-    evidence: ['fault_flatline', 'fault_jump'],
+    evidence: ['fault_flatline', 'fault_jump', 'fault_missing'],
     advice: { actions: ['advise_check_sensor'], forbid: ['fan_on', 'advise_open_window', 'advise_close_window'] },
     summary: (e) => `${e.faulty_sensors.join(', ').toUpperCase()} sensor `
-      + `${(e.fault_flatline || []).length ? 'frozen (no normal jitter)' : 'jumped impossibly fast'}; `
+      + `${(e.fault_missing || []).length ? 'not responding' : (e.fault_flatline || []).length ? 'frozen (no normal jitter)' : 'jumped impossibly fast'}; `
       + 'its readings are ignored until it recovers.',
   },
 

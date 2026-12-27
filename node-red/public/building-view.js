@@ -55,7 +55,7 @@ function card(r) {
     + `<div><dt>Noise</dt><dd>${num(t.noise_db)}<small> dBA</small></dd></div>`
     + '</dl>'
     + `<p class="b-events">${evs.length ? evs.map((e) => `<span class="b-ev ${esc(e.severity)}">${esc(e.label)}</span>`).join('') : '<span class="muted">No active events</span>'}</p>`
-    + `<p class="b-foot"><span>${esc(fan)}${held}</span><span>${esc((r.scenario || '').replace(/_/g, ' '))} (simulated)</span></p>`
+    + `<p class="b-foot"><span>${esc(fan)}${held}</span><span>${t.source === 'esp32' ? 'real ESP32 · CO₂ + PM2.5 simulated' : `${esc((r.scenario || '').replace(/_/g, ' '))} (simulated)`}</span></p>`
     + '</a>';
 }
 

@@ -96,6 +96,16 @@ function waitForPhoto(room, ms) {
   });
 }
 
+// Which AI mode this room uses. AI_LIVE_ROOMS=room1 lets only the real ESP32 room call Gemini; the
+// simulated rooms next to it replay recordings, so they never eat the small free daily quota.
+function modeFor(room, env) {
+  const mode = String(env.get('AI_MODE') || 'replay').toLowerCase();
+  if (mode !== 'live' && mode !== 'record') return mode;
+  const only = String(env.get('AI_LIVE_ROOMS') || '').split(',').map((r) => r.trim()).filter(Boolean);
+  if (only.length && !only.includes(room)) return 'replay';
+  return env.get('GEMINI_API_KEY') ? mode : 'off';
+}
+
 // ---- one AI decision ----
 async function handle(batch, { flow, env, send }) {
   const room = batch.room || topics.DEFAULT_ROOM;
@@ -104,9 +114,8 @@ async function handle(batch, { flow, env, send }) {
   const ledger = ledgerFor(flow, room);
   const building = buildingFor(flow);
   const s = rs.get();
-  const modeEnv = String(env.get('AI_MODE') || 'replay').toLowerCase();
   const apiKey = env.get('GEMINI_API_KEY');
-  const mode = (modeEnv === 'live' || modeEnv === 'record') && !apiKey ? 'off' : modeEnv;
+  const mode = modeFor(room, env);
   const counters = per(flow, room, 'aiCounters', () => ({}));
 
   const askPhoto = () => send({ topic: T.cameraRequest, payload: { ts: tsOf(rs), room, reason: batch.kind } });
@@ -126,6 +135,13 @@ async function handle(batch, { flow, env, send }) {
       buildingEvents: building.active().filter((b) => !(b.rooms.length === 1 && b.rooms[0] === room)) },
     quota: getQuota(env), store: getStore(), counters, camera: s.camera,
     requestPhoto,
+    // the room as it is after the Gemini call (a gas alarm may have started meanwhile)
+    stateNow: () => {
+      const active = engineFor(flow, room).active();
+      const r = stateFor(flow, room).room();
+      return { fanLocked: r.fanLocked, fanOn: r.fanOn, hazardActive: active.some((e) => e.severity === 'critical'),
+        buildingHold: building.fanHold(), activeEvents: active, lastFanCmdS: r.lastFanCmdS, nowS: rs.get().nowS };
+    },
     gemini: (model, body) => callGemini({ apiKey, model, body }),
   });
 
@@ -140,4 +156,4 @@ async function handle(batch, { flow, env, send }) {
   send({ topic: T.aiAudit, payload: { ...common, ...out.audit } });
 }
 
-module.exports = { onFeatures, onEvent, onQuestion, onState, handle };
+module.exports = { onFeatures, onEvent, onQuestion, onState, handle, modeFor };

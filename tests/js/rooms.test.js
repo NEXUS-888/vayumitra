@@ -83,3 +83,20 @@ test('AI batches remember which room they are for', () => {
   assert.equal(b.room, 'kitchen');
   assert.equal(trig.onQuestion('hello', 100).room, 'kitchen');
 });
+
+// ---- finale: a real ESP32 room next to simulated rooms ----
+const { modeFor } = require('../../node-red/lib/ai');
+const envOf = (o) => ({ get: (k) => o[k] });
+
+test('AI_LIVE_ROOMS: only the listed rooms call Gemini, the others replay (saves the daily quota)', () => {
+  const env = envOf({ AI_MODE: 'live', GEMINI_API_KEY: 'x', AI_LIVE_ROOMS: 'room1, lab' });
+  assert.strictEqual(modeFor('room1', env), 'live');
+  assert.strictEqual(modeFor('lab', env), 'live');
+  assert.strictEqual(modeFor('room2', env), 'replay');
+});
+
+test('without AI_LIVE_ROOMS every room uses AI_MODE; live without a key is off', () => {
+  assert.strictEqual(modeFor('room2', envOf({ AI_MODE: 'live', GEMINI_API_KEY: 'x' })), 'live');
+  assert.strictEqual(modeFor('room1', envOf({ AI_MODE: 'live' })), 'off');
+  assert.strictEqual(modeFor('room1', envOf({})), 'replay');
+});
