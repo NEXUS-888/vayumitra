@@ -172,6 +172,43 @@ void test_locking_does_not_switch_the_fan() {
   CHECK(fan.switches == 0);
 }
 
+// ---- Test Lab: simulated gas (SimGas) ----
+const uint64_t SIM_US = 5000000;
+
+void test_simulated_gas_rings_the_same_alarm() {
+  Harness h;
+  SimGas sim;
+  sim.set(0.5f, h.now_us, SIM_US);
+  CHECK(h.feed(sim.worst(CLEAN, h.now_us), 2) == GasRule::ALARM_ON);
+}
+
+void test_simulated_gas_can_never_hide_a_real_leak() {
+  SimGas sim;
+  sim.set(9.8f, 0, SIM_US);                        // "simulate clean air" while gas is really leaking
+  CHECK(sim.worst(LEAK, 1) == LEAK);
+  CHECK(!sim.set(50.0f, 0, SIM_US));               // cleaner than clean air is refused
+  sim.set(0.5f, 0, SIM_US);
+  CHECK(sim.worst(0.2f, 1) == 0.2f);               // the real one is worse: it counts
+}
+
+void test_simulated_gas_runs_out_by_itself() {
+  SimGas sim;
+  sim.set(0.5f, 0, SIM_US);
+  CHECK(sim.active(SIM_US - 1) && sim.worst(CLEAN, SIM_US - 1) == 0.5f);
+  CHECK(!sim.active(SIM_US) && sim.worst(CLEAN, SIM_US) == CLEAN);
+  sim.set(0.5f, 0, SIM_US);
+  sim.stop();
+  CHECK(!sim.active(1));
+}
+
+void test_simulated_gas_works_while_the_sensor_warms_up_and_bad_numbers_are_refused() {
+  SimGas sim;
+  CHECK(std::isnan(sim.worst(NAN, 0)));            // nothing simulated: still no reading
+  CHECK(!sim.set(NAN, 0, SIM_US) && !sim.set(-1.0f, 0, SIM_US) && !sim.set(0.0f, 0, SIM_US));
+  CHECK(!sim.active(1));
+  CHECK(sim.set(0.5f, 0, SIM_US) && sim.worst(NAN, 1) == 0.5f);
+}
+
 int main() {
   test_alarm_triggers_within_one_second();
   test_single_spike_does_not_trigger();
@@ -189,6 +226,10 @@ int main() {
   test_calibration_accepts_normal_clean_air();
   test_fan_command_refused_while_locked();
   test_locking_does_not_switch_the_fan();
+  test_simulated_gas_rings_the_same_alarm();
+  test_simulated_gas_can_never_hide_a_real_leak();
+  test_simulated_gas_runs_out_by_itself();
+  test_simulated_gas_works_while_the_sensor_warms_up_and_bad_numbers_are_refused();
   std::printf("%d checks, %d failed\n", checks, failures);
   return failures == 0 ? 0 : 1;
 }

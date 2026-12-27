@@ -80,6 +80,28 @@ struct GasRule {
   uint64_t cleanSinceUs_ = 0;
 };
 
+// Test Lab: a simulated gas level, to show the alarm without a lighter (order cmd/sim).
+// It can only ADD gas: the rule always gets the worse of the real and the simulated value, so it
+// can never hide a real leak. It runs out by itself if the orders stop coming.
+struct SimGas {
+  float ratio = NAN;
+  uint64_t untilUs = 0;
+
+  // Returns false (and changes nothing) for a value that makes no sense. 9.8 = clean air.
+  bool set(float rs_r0, uint64_t now_us, uint64_t valid_us) {
+    if (std::isnan(rs_r0) || rs_r0 <= 0.0f || rs_r0 > 9.8f) return false;
+    ratio = rs_r0;
+    untilUs = now_us + valid_us;
+    return true;
+  }
+  void stop() { untilUs = 0; }
+  bool active(uint64_t now_us) const { return now_us < untilUs; }
+  float worst(float real, uint64_t now_us) const {
+    if (!active(now_us)) return real;
+    return (std::isnan(real) || ratio < real) ? ratio : real;
+  }
+};
+
 // The single door to the fan. While locked (gas alarm), every request is refused and the fan is
 // left exactly as it was: switching electrics in a gas leak can make a spark.
 struct FanGate {

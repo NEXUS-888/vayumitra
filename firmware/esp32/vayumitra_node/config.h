@@ -27,6 +27,12 @@
 #define GAS_ADC_READS          32         // ADC reads averaged per sample (the ESP32 ADC is noisy)
 #define GAS_PERIOD_MS          200        // the safety rule sees every sample (5 per second)
 
+// ---- Test Lab ----
+// true: the board accepts a simulated gas level (order cmd/sim), to show the alarm without a lighter.
+// It can only add gas, never hide it (SimGas in gas_rule.h). Set to false for a real installation.
+#define LAB_SIMULATION         true
+#define SIM_GAS_VALID_MS       5000       // the order is repeated every second; without it the gas is gone
+
 // ---- Timing ----
 #define GAS_PUBLISH_MS         1000       // 1 gas message per second to MQTT
 #define TELEMETRY_MS           5000       // DHT11 + mic summary + window every 5 s

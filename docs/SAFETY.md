@@ -44,6 +44,18 @@ door open · call **1906** (LPG emergency helpline).
 If MQTT has been offline for more than 60 s **and** CO₂ is above 2,000 ppm **and** the fan is not
 locked, the edge runs the fan for 15 minutes by itself. It never runs while the fan is locked.
 
+## Simulated gas on the real board (Test Lab)
+
+To show the alarm without a lighter, the Test Lab can send the ESP32 a simulated gas level (`cmd/sim`). The board's own
+rule still decides, and buzzer, LED and fan lock are real. Three things keep this safe (`SimGas` in
+`firmware/esp32/vayumitra_node/gas_rule.h`, tested in `tests/firmware/test_gas_rule.cpp`):
+
+- **It can only add gas.** The rule gets the worse of the real and the simulated value, so a real leak is never hidden.
+- **It runs out by itself** 5 s after the last order. The alarm then clears after the usual 30 s of clean air.
+- **It is marked** `simulated: true` in the safety message, and the page says "Test". If real gas appears meanwhile, the mark goes away.
+
+For a real installation set `LAB_SIMULATION` to `false` in `config.h`. The production broker rules block `cmd/sim` as well.
+
 ## What the AI can and cannot do
 
 | AI can | AI cannot |

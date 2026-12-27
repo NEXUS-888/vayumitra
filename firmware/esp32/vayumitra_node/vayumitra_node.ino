@@ -14,6 +14,7 @@
 //   vayumitra/<room>/actuators  on change + 5 s {buzzer, led, fan_on, fan_locked}           (retained)
 //   vayumitra/<room>/esp32      every 5 s      raw readings; the Pi adds simulated CO2 / PM2.5
 //   vayumitra/<room>/cmd/fan    subscribed     {"on": true, "duration_min": 10}
+//   vayumitra/<room>/cmd/sim    subscribed     {"gas_rs_r0": 0.5} simulated gas from the Test Lab, null = stop
 //
 // Board: "ESP32 Dev Module" (esp32 by Espressif Systems, core 3.x).
 // Libraries: PubSubClient (Nick O'Leary), ArduinoJson 7 (Benoit Blanchon),
@@ -51,6 +52,9 @@ bool buzzerOn = false;
 bool redOn = false;
 float gasMv = 0;               // MQ-2 output voltage (before the divider)
 float gasRatio = NAN;          // Rs/R0, NAN while warming up / not calibrated / unplugged
+float gasSeen = NAN;           // what the alarm rule got: gasRatio, or worse if gas is being simulated
+SimGas simGas;                 // Test Lab only
+bool alarmSimulated = false;   // the alarm that is on now was raised by simulated gas only
 float latencyMs = NAN;         // first sample past the threshold -> buzzer ON
 bool safetyChanged = true;     // tells the loop to publish a safety message (fire-and-forget)
 float gasV0Mv = 0;             // clean-air calibration voltage (saved in flash)
@@ -107,7 +111,11 @@ void safetyTask(void*) {
 
     portENTER_CRITICAL(&stateLock);
     float ratio = warmingUp() ? NAN : rsR0FromMv(mv, gasV0Mv, GAS_SUPPLY_MV);
-    GasRule::Result r = rule.onSample(ratio, t);
+    float seen = simGas.worst(ratio, t);
+    GasRule::Result r = rule.onSample(seen, t);
+    bool realGas = !isnan(ratio) && ratio < rule.alarmBelow;
+    if (r == GasRule::ALARM_ON) alarmSimulated = !realGas;
+    if (rule.alarm && alarmSimulated && realGas) { alarmSimulated = false; safetyChanged = true; }   // now it is real
     if (r == GasRule::ALARM_ON) {
       // Local actions first, in this order. The fan is NOT switched, only frozen.
       digitalWrite(PIN_BUZZER, HIGH);
@@ -127,6 +135,7 @@ void safetyTask(void*) {
     }
     gasMv = mv;
     gasRatio = ratio;
+    gasSeen = seen;
     if (calibrating && !calDone) {           // clean-air calibration: average 10 s of readings
       calSum += mv;
       if (++calCount >= GAS_CAL_SAMPLES) calDone = true;
@@ -273,7 +282,8 @@ void setNumberOrNull(JsonDocument& doc, const char* key, float v, int decimals) 
 void publishSafety() {
   portENTER_CRITICAL(&stateLock);
   bool alarm = rule.alarm, locked = fan.locked, on = fan.on;
-  float ratio = gasRatio, lat = latencyMs;
+  float ratio = gasSeen, lat = latencyMs;
+  bool sim = alarm && alarmSimulated;
   portEXIT_CRITICAL(&stateLock);
 
   JsonDocument doc;
@@ -281,6 +291,7 @@ void publishSafety() {
   doc["room"] = ROOM_ID;
   doc["source"] = "esp32";
   doc["alarm"] = alarm;
+  doc["simulated"] = sim;
   setNumberOrNull(doc, "gas_rs_r0", ratio, 3);
   doc["fan_locked"] = locked;
   doc["fan_on"] = on;
@@ -307,14 +318,15 @@ void publishActuators() {
 
 void publishGas() {
   portENTER_CRITICAL(&stateLock);
-  float ratio = gasRatio;
-  bool alarm = rule.alarm;
+  float ratio = gasSeen;
+  bool alarm = rule.alarm, sim = simGas.active(nowUs()) && gasSeen != gasRatio;
   portEXIT_CRITICAL(&stateLock);
   JsonDocument doc;
   isoTime(doc);
   doc["room"] = ROOM_ID;
   setNumberOrNull(doc, "gas_rs_r0", ratio, 3);
   doc["alarm"] = alarm;
+  doc["simulated"] = sim;
   publishJson(topicBase + "/gas", doc, false);
 }
 
@@ -373,10 +385,22 @@ void publishTelemetry() {
                 warmingUp() ? " (warming up)" : "", mqtt.connected() ? "MQTT ok" : "MQTT offline");
 }
 
+// Simulated gas from the Test Lab. The alarm rule still decides, and real gas always counts too.
+void onSimulatedGas(JsonDocument& doc) {
+  if (!LAB_SIMULATION) return;
+  bool isNumber = doc["gas_rs_r0"].is<float>();
+  float value = doc["gas_rs_r0"] | 0.0f;
+  portENTER_CRITICAL(&stateLock);
+  if (isNumber) simGas.set(value, nowUs(), SIM_GAS_VALID_MS * 1000ULL);
+  else simGas.stop();
+  portEXIT_CRITICAL(&stateLock);
+}
+
 void onMqttMessage(char* topic, byte* payload, unsigned int length) {
-  if (String(topic) != topicBase + "/cmd/fan") return;
   JsonDocument doc;
   if (deserializeJson(doc, payload, length)) return;      // ignore anything that isn't JSON
+  if (String(topic) == topicBase + "/cmd/sim") { onSimulatedGas(doc); return; }
+  if (String(topic) != topicBase + "/cmd/fan") return;
   if (!doc["on"].is<bool>()) return;
   bool on = doc["on"];
   bool ok = setFan(on, doc["source"] | "node-red");
@@ -400,7 +424,8 @@ void keepMqttConnected() {
   if (ok) {
     Serial.println("MQTT connected");
     mqtt.subscribe((topicBase + "/cmd/fan").c_str());
-    String hello = String("{\"room\":\"") + ROOM_ID + "\",\"online\":true}";
+    if (LAB_SIMULATION) mqtt.subscribe((topicBase + "/cmd/sim").c_str());
+    String hello = String("{\"room\":\"") + ROOM_ID + "\",\"online\":true,\"sim_gas\":" + (LAB_SIMULATION ? "true" : "false") + "}";
     mqtt.publish((topicBase + "/node").c_str(), hello.c_str(), true);
     publishSafety();                                       // refresh the retained state
     publishActuators();
@@ -651,7 +676,8 @@ void loop() {
   safetyChanged = false;
   portEXIT_CRITICAL(&stateLock);
   if (changed) {
-    if (rule.alarm) Serial.printf("*** GAS ALARM *** buzzer ON %.1f ms after the first sample past the threshold. Fan LOCKED.\n", latencyMs);
+    if (rule.alarm) Serial.printf("*** GAS ALARM%s *** buzzer ON %.1f ms after the first sample past the threshold. Fan LOCKED.\n",
+                                  alarmSimulated ? " (simulated gas)" : "", latencyMs);
     else Serial.println("Gas alarm cleared (air clean for 30 s). Fan unlocked.");
     publishSafety();
     publishActuators();
