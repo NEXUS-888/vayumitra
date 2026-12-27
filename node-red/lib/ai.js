@@ -13,6 +13,7 @@ const { stateFor } = require('./roomstate');
 const { engineFor } = require('./correlate');
 const { ledgerFor } = require('./ledger');
 const { triggerFor } = require('./trigger');
+const { renewFan } = require('./fantimer');
 const { buildingFor } = require('./building');
 const { per, slot } = require('./rooms');
 
@@ -56,6 +57,8 @@ function onFeatures(f, flow, room) {
     out.push({ topic: topics.forRoom(room).ledger, payload: { ts: tsOf(rs), room, scenario: rs.get().scenario,
       event: 'resolved', ...r, summary: ledger.summary() } });
   }
+  const again = renewFan(rs.room(), engineFor(flow, room).active(), rs.get().nowS, buildingFor(flow).fanHold());
+  if (again) { rs.noteRenewal(again); out.push({ topic: topics.forRoom(room).cmdFan, payload: again }); }
   const batch = trigger.onTick(rs.get().nowS);
   return { publish: out, batch };
 }
@@ -98,11 +101,13 @@ function waitForPhoto(room, ms) {
 
 // Which AI mode this room uses. AI_LIVE_ROOMS=room1 lets only the real ESP32 room call Gemini; the
 // simulated rooms next to it replay recordings, so they never eat the small free daily quota.
-function modeFor(room, env) {
+// The same holds for that room while the Test Lab plays it faster than real time (labSpeed).
+const LAB_LIVE_SPEED = 5;
+function modeFor(room, env, labSpeed = 0) {
   const mode = String(env.get('AI_MODE') || 'replay').toLowerCase();
   if (mode !== 'live' && mode !== 'record') return mode;
   const only = String(env.get('AI_LIVE_ROOMS') || '').split(',').map((r) => r.trim()).filter(Boolean);
-  if (only.length && !only.includes(room)) return 'replay';
+  if ((only.length && !only.includes(room)) || labSpeed > LAB_LIVE_SPEED) return 'replay';
   return env.get('GEMINI_API_KEY') ? mode : 'off';
 }
 
@@ -115,7 +120,7 @@ async function handle(batch, { flow, env, send }) {
   const building = buildingFor(flow);
   const s = rs.get();
   const apiKey = env.get('GEMINI_API_KEY');
-  const mode = modeFor(room, env);
+  const mode = modeFor(room, env, (s.features || {}).lab_speed);
   const counters = per(flow, room, 'aiCounters', () => ({}));
 
   const askPhoto = () => send({ topic: T.cameraRequest, payload: { ts: tsOf(rs), room, reason: batch.kind } });
@@ -151,7 +156,7 @@ async function handle(batch, { flow, env, send }) {
     decision: out.decision, grounding: out.grounding, checks: out.checks, forecast: out.forecast,
     promise: out.promise, latency_ms: out.audit.latency_ms, gemini_latency_ms: out.audit.gemini_latency_ms,
     photo: s.camera ? s.camera.file : null } });
-  if (out.fanCmd) { send({ topic: T.cmdFan, payload: out.fanCmd }); rs.noteFanCmd(); }
+  if (out.fanCmd) { send({ topic: T.cmdFan, payload: out.fanCmd }); rs.noteFanCmd(out.fanCmd); }
   if (out.promise) send({ topic: T.ledger, payload: { ...common, event: 'made', ...out.promise, summary: ledger.summary() } });
   send({ topic: T.aiAudit, payload: { ...common, ...out.audit } });
 }

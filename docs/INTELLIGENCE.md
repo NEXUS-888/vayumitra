@@ -50,13 +50,13 @@ the UI, the AI and judges see *why* an event started.
 
 | Event | Starts when (all) | Ends when | Why the combination matters | Advice |
 |---|---|---|---|---|
-| `poor_ventilation` | CO₂ ≥ 1,000, rising, humidity not falling, temperature steady, CO₂ sensor healthy | CO₂ < 900 | Breathing raises CO₂ and moisture, not heat | open window / fan |
+| `poor_ventilation` | CO₂ ≥ 1,000 and rising with humidity not falling (or CO₂ ≥ 1,500 at once), temperature not rising, CO₂ sensor healthy | CO₂ < 900 | Breathing raises CO₂ and moisture, not heat | open window / fan |
 | `crowding` | ≥ 6 people by CO₂, or ≥ 5 with voices heard | ≤ 3 people | Two independent people estimates | open window / fan |
 | `occupancy_mismatch` | camera count and CO₂ estimate differ by ≥ 3 | agree again / photo older than 10 min | Ventilation differs from assumed, or a sensor is off | — |
 | `fan_not_helping` | fan on ≥ 10 min, CO₂ ≥ 1,000 and still rising | CO₂ stops rising / fan off | **Closed loop**: it checks its own action and escalates | open window |
 | `weak_fan` | an Air Audit measured the fan below 60% of its rated air (CO₂ decay in the empty room) | a later audit finds it at 80%+ | **Discovers what no sensor sees**: a clogged fan. See [AIR_AUDIT.md](AIR_AUDIT.md) | service the fan, open window |
-| `heat_discomfort` | feels-like ≥ 30 °C, getting hotter or ≥ 32 °C, CO₂ < 1,000, no cooking | feels-like < 28 °C | Cause is heat, not stale air | **AC (cool), never fan** |
-| `muggy_air` | dew point ≥ 20 °C, temperature < 28 °C, CO₂ < 1,000 | dew point < 18 °C | A fan only moves damp air | **AC (dry), never fan** |
+| `heat_discomfort` | feels-like ≥ 30 °C, getting hotter or ≥ 32 °C, CO₂ < 1,000, no cooking | feels-like < 28 °C, or the air became stale (that comes first) | Cause is heat, not stale air | **AC (cool), never fan** |
+| `muggy_air` | dew point ≥ 20 °C, temperature < 28 °C, CO₂ < 1,000 | dew point < 18 °C, or the air became stale (that comes first) | A fan only moves damp air | **AC (dry), never fan** |
 | `lpg_leak` | edge gas alarm on, and no combustion signs | alarm cleared | Gas without fire | leave room; **no fan switching** |
 | `smoke_fire` | gas alarm (or gas falling fast) + PM2.5 rising ≥ 100/min + temperature rising + CO₂ rising | alarm cleared and smoke falling | Combustion: different hazard, different advice | leave room; **no fan switching** |
 | `cooking_fumes` | PM2.5 high/rising, gas sensor sees vapours but far above alarm, heat and humidity rising, not fire-fast | PM2.5 < 40 | Normal life: ventilate, no false alarm | fan / open window |
@@ -67,6 +67,7 @@ the UI, the AI and judges see *why* an event started.
 Rules for all events:
 - **Persistence:** conditions must hold 2 min (default) before an event starts, so short spikes are ignored. Hazards start immediately.
 - **Hysteresis:** separate start/end thresholds, so values near a limit don't flicker.
+- **The fan runs on a timer, and the timer is renewed while it is needed:** if stale air or cooking fumes are still there a minute before the timer ends, the same order is sent again (`node-red/lib/fantimer.js`, no AI call). Never during a gas alarm.
 - **Hazards first:** while a gas hazard is active, comfort events wait (sensor faults still report).
 - **Faulty sensors are ignored:** rules that depend on a faulty sensor cannot start for 2 min after its last fault.
 - **Smoke vs LPG vs cooking from one gas sensor:** the gas reading alone cannot tell them apart. Fire adds fast-rising smoke, heat and CO₂ and *dries* the air; cooking adds slower particles plus steam, and stays far above the alarm level; LPG adds none of these.

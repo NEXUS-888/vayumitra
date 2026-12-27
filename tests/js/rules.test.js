@@ -239,3 +239,36 @@ test('poor ventilation summary says "falling" when CO2 is falling (no "rising -2
   assert.match(s({ co2_avg1: 1271, co2_slope: -27, occ_co2: 4, window_open: false }), /falling 27 ppm\/min/);
   assert.match(s({ co2_avg1: 1117, co2_slope: 56, occ_co2: 6, window_open: false }), /rising 56 ppm\/min/);
 });
+
+// Found by hand in the Test Lab: "too hot" forbids the fan, and it kept forbidding it after the air
+// went stale. The other order (stale first, then hot) already worked.
+for (const [id, before] of [['heat_discomfort', { heat_index_c: 34, temp_avg1: 33, temp_slope: 0.5 }],
+  ['muggy_air', { dew_point_c: 24, temp_avg1: 26, rh_avg1: 90 }]]) {
+  test(`${id} gives way when the air also becomes stale, so the fan is allowed again`, () => {
+    const s = stream();
+    s.feed({ ...before, co2_avg1: 700 }, 300);
+    assert.ok(s.started().includes(id));
+    s.feed({ ...before, ...STALE, temp_avg1: before.temp_avg1 }, 300);
+    assert.ok(s.started().includes('poor_ventilation'));
+    assert.ok(s.ended().includes(id));
+  });
+}
+
+// Found on the real board: after a hot spell CO2 already stood at 1,800 ppm, but not rising any more
+test('air that already is very stale counts, also when CO2 stands still', () => {
+  const s = stream();
+  s.feed({ ...STALE, co2_avg1: 1800, co2_slope: -0.3, rh_slope: -0.2, temp_slope: 0 }, 300);
+  assert.ok(s.started().includes('poor_ventilation'));
+  const mild = stream();
+  mild.feed({ ...STALE, co2_avg1: 1250, co2_slope: -0.3 }, 300);          // below 1,500 it must be rising
+  assert.ok(!mild.started().includes('poor_ventilation'));
+});
+
+test('a room that cools down can be stale, a room that heats up is not called stale', () => {
+  const cooling = stream();
+  cooling.feed({ ...STALE, temp_slope: -15 }, 300);
+  assert.ok(cooling.started().includes('poor_ventilation'));
+  const heating = stream();
+  heating.feed({ ...STALE, co2_avg1: 1800, temp_slope: 5 }, 300);
+  assert.ok(!heating.started().includes('poor_ventilation'));
+});

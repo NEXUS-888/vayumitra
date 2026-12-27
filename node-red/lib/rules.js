@@ -19,7 +19,7 @@ const T = {
   co2Clear: 900,
   co2VeryHigh: 1500,      // ppm: severity goes up
   co2VeryHighClear: 1400,
-  tempSteady: 2.0,        // C per 10 min: "temperature steady"
+  tempSteady: 2.0,        // C per 10 min: slower than this is "not rising"
   crowdCo2: 6,            // people (CO2 estimate alone)
   crowdWithVoice: 5,      // people, when the microphone also hears voices
   crowdClear: 3,
@@ -55,7 +55,11 @@ const healthy = (sensor) => [`${sensor.toUpperCase()} sensor healthy`, (f, ctx) 
 const smokeSigns = (f) => f.pm25_slope >= T.pmSharp && f.temp_slope >= T.fireTempRising && f.co2_slope >= T.fireCo2Rising;
 const num = (x, d = 0) => (typeof x === 'number' && Number.isFinite(x)
   ? x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) : '?');
+const people = (n) => `${n} ${n === 1 ? 'person' : 'people'}`;
 const signed = (x, d = 0) => (x >= 0 ? '+' : '') + num(x, d);
+// Heat and damp air forbid the fan. Once the air is stale too, breathing comes first and the fan is needed.
+const staleFirst = ['the air is stale now, and that comes first',
+  (f, ctx) => ctx.isActive('poor_ventilation') && f.co2_avg1 >= T.co2High];
 
 // ---------- the rule table ----------
 const RULES = [
@@ -140,9 +144,10 @@ const RULES = [
       ? 'high' : 'warning'),
     enter: [
       ['CO2 at or above 1,000 ppm', (f) => f.co2_avg1 >= T.co2High],
-      ['CO2 rising', (f) => f.co2_slope > 0],
-      ['humidity not falling (breathing adds moisture)', (f) => f.rh_slope >= 0],
-      ['temperature steady (cause is breathing, not heat)', (f) => Math.abs(f.temp_slope) < T.tempSteady],
+      ['CO2 rising, or already very high', (f) => f.co2_slope > 0 || f.co2_avg1 >= T.co2VeryHigh],
+      ['humidity not falling (breathing adds moisture), or CO2 already very high',
+        (f) => f.rh_slope >= 0 || f.co2_avg1 >= T.co2VeryHigh],
+      ['temperature not rising (cause is breathing, not heat)', (f) => f.temp_slope < T.tempSteady],
       healthy('co2'),
     ],
     exit: [['CO2 below 900 ppm', (f) => f.co2_avg1 < T.co2Clear]],
@@ -156,7 +161,7 @@ const RULES = [
     evidence: ['co2_avg1', 'co2_slope', 'rh_avg1', 'rh_slope', 'temp_avg1', 'occ_co2', 'window_open', 'fan_on'],
     advice: { actions: ['advise_open_window', 'fan_on'], forbid: ['advise_close_window'] },
     summary: (e) => `CO2 ${num(e.co2_avg1)} ppm and ${e.co2_slope < 0 ? 'falling' : 'rising'} ${num(Math.abs(e.co2_slope))} ppm/min `
-      + `with the window ${e.window_open ? 'open' : 'shut'} (about ${e.occ_co2} people).`,
+      + `with the window ${e.window_open ? 'open' : 'shut'} (about ${people(e.occ_co2)}).`,
   },
   {
     id: 'crowding',
@@ -177,7 +182,7 @@ const RULES = [
     ],
     evidence: ['occ_co2', 'occ_voice', 'noise_avg5', 'co2_avg1', 'co2_slope'],
     advice: { actions: ['advise_open_window', 'fan_on'], forbid: [] },
-    summary: (e) => `About ${e.occ_co2} people by the CO2 balance; microphone: ${String(e.occ_voice).replace('_', ' ')}.`,
+    summary: (e) => `About ${people(e.occ_co2)} by the CO2 balance; microphone: ${String(e.occ_voice).replace('_', ' ')}.`,
   },
   {
     id: 'occupancy_mismatch',
@@ -201,7 +206,7 @@ const RULES = [
     ],
     evidence: ['occ_co2', 'occ_voice', 'window_open', 'co2_avg1'],
     advice: { actions: ['advise_open_window', 'advise_check_sensor'], forbid: [] },
-    summary: (e) => `Camera counts ${e.camera_people} people but the CO2 balance suggests ${e.occ_co2}: `
+    summary: (e) => `Camera counts ${people(e.camera_people)} but the CO2 balance suggests ${e.occ_co2}: `
       + 'ventilation is better or worse than assumed, or a sensor is off.',
   },
   {
@@ -320,7 +325,7 @@ const RULES = [
       healthy('temp'),
       healthy('rh'),
     ],
-    exit: [['feels like below 28 C', (f) => f.heat_index_c < T.heatIndexClear]],
+    exit: [['feels like below 28 C', (f) => f.heat_index_c < T.heatIndexClear], staleFirst],
     support: [
       ['feels like 32 C or more', (f) => f.heat_index_c >= T.heatIndexVeryHot],
       ['air temperature 28 C or more', (f) => f.temp_avg1 >= 28],
@@ -343,7 +348,7 @@ const RULES = [
       healthy('temp'),
       healthy('rh'),
     ],
-    exit: [['dew point below 18 C', (f) => f.dew_point_c < T.dewClear]],
+    exit: [['dew point below 18 C', (f) => f.dew_point_c < T.dewClear], staleFirst],
     support: [
       ['humidity 70%+', (f) => f.rh_avg1 >= 70],
       ['humidity rising', (f) => f.rh_slope > 0],

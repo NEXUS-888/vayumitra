@@ -100,3 +100,11 @@ test('without AI_LIVE_ROOMS every room uses AI_MODE; live without a key is off',
   assert.strictEqual(modeFor('room1', envOf({ AI_MODE: 'live' })), 'off');
   assert.strictEqual(modeFor('room1', envOf({})), 'replay');
 });
+
+test('the Test Lab on the real room: no live Gemini calls while time runs fast', () => {
+  const env = envOf({ AI_MODE: 'live', GEMINI_API_KEY: 'x', AI_LIVE_ROOMS: 'room1' });
+  assert.strictEqual(modeFor('room1', env, 60), 'replay');
+  assert.strictEqual(modeFor('room1', env, 20), 'replay');
+  assert.strictEqual(modeFor('room1', env, 5), 'live');
+  assert.strictEqual(modeFor('room1', env, undefined), 'live');
+});

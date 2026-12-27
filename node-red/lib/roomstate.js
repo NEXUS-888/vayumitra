@@ -9,7 +9,7 @@ function createRoomState() {
 
   function fresh() {
     return { scenario: null, features: null, nowS: 0, buffer: [], fanOn: false, fanLocked: false,
-      alarm: false, camera: null, lastFanCmdS: null };
+      alarm: false, camera: null, lastFanCmdS: null, fanOrder: null };
   }
 
   // Returns true when a new scenario started (callers reset their own state too).
@@ -34,7 +34,9 @@ function createRoomState() {
   function onActuators(a) { if (a) { s.fanOn = Boolean(a.fan_on); s.fanLocked = Boolean(a.fan_locked); } }
   function onSafety(m) { if (m && typeof m.alarm === 'boolean') { s.alarm = m.alarm; s.fanLocked = Boolean(m.fan_locked); } }
   function onSnapshot(m) { if (m && m.file) s.camera = m; }
-  function noteFanCmd() { s.lastFanCmdS = s.nowS; }
+  function noteFanCmd(cmd) { s.lastFanCmdS = s.nowS; noteRenewal(cmd); }
+  // The running fan order and when its timer ends (fantimer.js)
+  function noteRenewal(cmd) { s.fanOrder = cmd && cmd.on ? { ...cmd, untilS: s.nowS + cmd.duration_min * 60 } : null; }
 
   function stats(key, d) {
     const vals = s.buffer.map((x) => x[key]).filter((v) => typeof v === 'number');
@@ -45,12 +47,12 @@ function createRoomState() {
 
   function room() {
     return {
-      fanOn: s.fanOn, fanLocked: s.fanLocked, lastFanCmdS: s.lastFanCmdS,
+      fanOn: s.fanOn, fanLocked: s.fanLocked, lastFanCmdS: s.lastFanCmdS, fanOrder: s.fanOrder,
       lastHour: { co2_ppm: stats('co2', 0), temp_c: stats('temp', 1), pm25_ugm3: stats('pm25', 0) },
     };
   }
 
-  return { onFeatures, onActuators, onSafety, onSnapshot, noteFanCmd, room, get: () => s };
+  return { onFeatures, onActuators, onSafety, onSnapshot, noteFanCmd, noteRenewal, room, get: () => s };
 }
 
 function stateFor(flow, room = DEFAULT_ROOM) {
