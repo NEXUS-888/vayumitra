@@ -1,0 +1,72 @@
+/* Web demo only: the player bar, the guided tour panel, and the start page. */
+.dp-bar, .tp { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: #1d2a2c; color: #f6f3ec; }
+.dp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 10px 28px; font-size: .88rem; }
+.dp-bar a, .tp-foot a { color: #8fd3c8; }
+.dp-note { flex: 1 1 280px; }
+.dp-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.dp-bar button { font: inherit; border: 1px solid rgb(255 255 255 / .35); background: transparent; color: inherit; border-radius: 8px; padding: 4px 11px; cursor: pointer; }
+.dp-bar button[aria-pressed="true"] { background: #f6f3ec; color: #1d2a2c; }
+.dp-toast { position: fixed; left: 50%; bottom: 120px; transform: translateX(-50%); z-index: 21; background: #1d2a2c; color: #f6f3ec;
+  padding: 10px 16px; border-radius: 10px; max-width: min(520px, 92vw); font-size: .9rem; }
+
+.tp { display: grid; grid-template-columns: 1fr auto; gap: 4px 32px; align-items: center; padding: 18px 28px 14px; }
+.tp p { margin: 0; }
+.tp h2 { font-size: 1.35rem; margin: 2px 0 4px; }
+.tp-text { max-width: 78ch; }
+.tp-where { color: #b9cbc8; font-size: .88rem; }
+.tp-nav { display: flex; gap: 10px; align-items: center; }
+.tp-nav a { color: #f6f3ec; text-decoration: none; padding: 11px 18px; border-radius: 10px; border: 1px solid rgb(255 255 255 / .35); font-weight: 600; }
+.tp-nav a.tp-main { background: #f6f3ec; color: #1d2a2c; border-color: #f6f3ec; }
+.tp a:focus-visible, .dp-bar :focus-visible { outline: 3px solid #8fd3c8; outline-offset: 2px; }
+.tp-foot { grid-column: 1 / -1; font-size: .82rem; color: #b9cbc8; }
+.tp-here { outline: 4px solid var(--teal) !important; outline-offset: 6px; border-radius: 10px; }
+.promise.tp-here { outline-offset: -3px; }
+.explanation.tp-here { outline-offset: 3px; }
+.touring .meta, .touring .more-row { display: none; }
+
+/* start page */
+.start { max-width: 1080px; margin: 0 auto; padding: 48px 28px 56px; }
+.start h1 { font-size: clamp(1.9rem, 4.4vw, 3rem); line-height: 1.12; letter-spacing: -.02em; max-width: 20ch; margin: 28px 0 14px; text-wrap: balance; }
+.start .lead { font-size: 1.12rem; color: var(--ink-2); max-width: 60ch; margin: 0; }
+.start h2 { font-size: 1.35rem; margin: 48px 0 14px; }
+.start a { color: var(--teal); }
+.stories { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.stories a { display: grid; grid-template-columns: minmax(200px, 1fr) 2fr auto; gap: 6px 24px; align-items: center; padding: 20px 0;
+  border-bottom: 1px solid var(--line); text-decoration: none; color: var(--ink); }
+.stories a:hover, .stories a:focus-visible { background: var(--card); }
+.stories b { font-size: 1.2rem; }
+.stories span { color: var(--ink-2); }
+.stories i { font-style: normal; font-weight: 600; color: #fff; background: var(--teal-fill); padding: 9px 18px; border-radius: 10px; }
+.start-two { margin-top: 48px; display: grid; grid-template-columns: 1fr 250px; gap: 40px; align-items: start; }
+.start-two h2:first-child { margin-top: 0; }
+.start-two img { width: 100%; border-radius: var(--radius); display: block; }
+.start dl { display: grid; gap: 14px; margin: 0; max-width: 66ch; }
+.start dt { font-weight: 600; }
+.start dd { margin: 0; color: var(--ink-2); }
+
+/* "try to fool it" page */
+.fool { max-width: 1080px; margin: 0 auto; padding: 8px 28px 28px; }
+.fool-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; align-items: start; }
+.fool select, .fool textarea { width: 100%; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.fool textarea { font: .84rem/1.5 var(--mono); min-height: 270px; resize: vertical; }
+.fool label { display: block; font-weight: 600; margin: 0 0 6px; }
+.fool label + select { margin-bottom: 16px; }
+.verdict-word { font-size: 1.9rem; font-weight: 700; margin: 0 0 8px; }
+.verdict-word.no { color: var(--hazard); }
+.verdict-word.yes { color: var(--good); }
+.fool .why { margin: 10px 0 0; padding-left: 1.1rem; overflow-wrap: anywhere; }
+
+@media (max-width: 720px) {
+  .tp { grid-template-columns: 1fr; padding: 14px 16px; }
+  .tp h2 { font-size: 1.12rem; }
+  .tp-text { font-size: .92rem; }
+  .tp-nav { margin: 8px 0 4px; }
+  .dp-bar { padding: 10px 16px; }
+  .start { padding: 28px 16px 40px; }
+  .stories a { grid-template-columns: 1fr; padding: 18px 4px; }
+  .stories i { justify-self: start; }
+  .start-two, .fool-grid { grid-template-columns: 1fr; }
+  .start-two img { max-width: 250px; }
+  .fool { padding: 8px 16px 20px; }
+  .fool-grid .card:last-child { order: -1; }      /* the verdict first: the tour panel covers the lower half */
+}

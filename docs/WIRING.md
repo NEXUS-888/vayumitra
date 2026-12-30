@@ -255,6 +255,7 @@ The hub can be the Raspberry Pi or a laptop.
 
 1. Turn on your **phone hotspot** (2.4 GHz); connect the hub to it.
 2. On the hub: `docker compose -f docker-compose.yml -f docker-compose.esp32.yml up -d --build`
+   (Windows laptop: just double-click `start_esp32.bat`)
 3. Find the hub's IP address (Pi: `hostname -I`, Windows: `ipconfig`).
 4. Tell the ESP32, no upload needed:
    - **Phone:** if the ESP32 has no Wi-Fi, it opens its own network `VayuMitra-Setup-room1` (password in

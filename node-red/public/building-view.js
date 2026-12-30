@@ -43,20 +43,20 @@ function card(r) {
   const fan = r.fanLocked ? `Fan LOCKED (${r.fanOn ? 'on' : 'off'})` : r.fanOn ? 'Fan on' : 'Fan off';
   const held = !r.fanLocked && active.some((b) => b.type === 'building_gas_alert') ? ' · held (building alert)' : '';
   return `<a class="b-card" href="room.html?room=${encodeURIComponent(r.id)}" data-status="${esc(st)}">`
-    + `<div class="b-head"><span class="b-name">${esc(r.name)}</span><span class="b-id">${esc(r.id)}</span></div>`
+    + `<div class="b-head"><span class="b-name">${esc(r.name)}</span></div>`
     + `<div class="b-status">${esc(STATUS_WORD[st] || st)}</div>`
     + `<p class="b-headline">${esc(r.alarm ? 'Gas alarm on the device: leave the room'
       : st === 'OFFLINE' ? `No readings for ${Math.round(silentFor(r) / 60000)} min: check the device and its network`
         : st === 'CLEAR' ? 'The rules see no problem. The AI is asked only when something changes.'
-          : r.headline || 'Something changed: waiting for the checked AI answer')}</p>`
+          : r.headline || (r.seenAt ? 'Something changed: waiting for the checked AI answer' : 'Waiting for the first readings from the device'))}</p>`
     + '<dl class="b-nums">'
     + `<div><dt>CO₂</dt><dd>${num(t.co2_ppm)}<small> ppm</small></dd></div>`
     + `<div><dt>Temp</dt><dd>${num(t.temp_c, 1)}<small> °C</small></dd></div>`
     + `<div><dt>PM2.5</dt><dd>${num(t.pm25)}<small> µg/m³</small></dd></div>`
     + `<div><dt>Noise</dt><dd>${num(t.noise_db)}<small> dBA</small></dd></div>`
     + '</dl>'
-    + `<p class="b-events">${evs.length ? evs.map((e) => `<span class="b-ev ${esc(e.severity)}">${esc(e.label)}</span>`).join('') : '<span class="muted">No active events</span>'}</p>`
-    + `<p class="b-foot"><span>${esc(fan)}${held}</span><span>${t.source === 'esp32' ? (t.lab ? 'real ESP32 · Test Lab, simulated readings' : 'real ESP32 · CO₂ + PM2.5 simulated') : `${esc((r.scenario || '').replace(/_/g, ' '))} (simulated)`}</span></p>`
+    + `<p class="b-events">${evs.map((e) => `<span class="b-ev ${esc(e.severity)}">${esc(e.label)}</span>`).join('')}</p>`
+    + `<p class="b-foot"><span>${esc(fan)}${held}</span><span>${t.source === 'esp32' ? (t.lab ? 'real ESP32 · Test Lab, simulated readings' : 'real ESP32 · CO₂ + PM2.5 simulated') : !r.seenAt ? 'no readings yet' : `${esc((r.scenario || '').replace(/_/g, ' '))} (simulated)`}</span></p>`
     + '</a>';
 }
 
@@ -126,6 +126,7 @@ client.on('connect', () => {
 });
 client.on('close', () => { $('conn').textContent = 'offline'; $('conn').className = 'chip bad'; });
 
+const ai = createAiSwitch(client, null, (id) => (rooms.get(id) || {}).name || id);
 let dirty = false;
 client.on('message', (topic, buf) => {
   const [, id, ...rest] = topic.split('/');
@@ -133,6 +134,7 @@ client.on('message', (topic, buf) => {
   let m;
   try { m = JSON.parse(buf.toString()); } catch (err) { return; }
   if (!m || typeof m !== 'object') return;
+  if (topic === AI_SWITCH.state) { ai.show(m); return; }
   if (id === 'building') {
     if (kind === 'active' && Array.isArray(m.active)) { active = m.active; renderAlerts(); }
     if (kind === 'events' && m.type) { log.push(m); renderLog(); }

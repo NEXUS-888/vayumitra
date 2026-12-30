@@ -1,7 +1,7 @@
 // VayuMitra Copilot UI, one room: room.html?room=room2. Subscribes to the private MQTT broker
 // over WebSockets and renders live readings, the checked AI answer (with traceable numbers), the
 // Promise Ledger and events. Tabs show every room's status; alerts from other rooms appear on top.
-// Plain JavaScript, no build step.
+// Plain JavaScript, no build step. The page starts calm; "Show details" adds the rest.
 const ROOM_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$/;          // same rule as node-red/lib/topics.js
 const asked = new URLSearchParams(location.search).get('room') || '';
 const ROOM_ID = ROOM_RE.test(asked) && asked !== 'building' ? asked : 'room1';
@@ -74,6 +74,14 @@ const TILES = [
     word: (v) => (state.alarm || v < 0.8 ? [0, 'LEAK', 'bad'] : v < 8.5 ? [0, 'Vapours', 'warn'] : [0, 'Safe', '']),
     sub: () => 'alarm below 0.80 (lower = more gas)', trend: () => -(state.feat.gas_slope || 0), flat: 0.1 },
 ];
+function renderWindow() {
+  const open = state.tel.window_open;
+  $('window').hidden = typeof open !== 'boolean';      // the web demo's recording does not have it
+  if ($('window').hidden) return;
+  const sim = (state.tel.simulated || []).includes('window_open') ? ' (simulated)' : '';      // ESP32 room only
+  $('window').className = `fan ${open ? 'on' : ''}`;
+  $('window-text').textContent = `Window ${open ? 'open' : 'shut'}${sim}`;
+}
 function renderTiles() {
   $('tiles').innerHTML = TILES.map((t) => {
     const v = t.v();
@@ -128,7 +136,9 @@ function renderDecision(m) {
   const why = m.trigger.kind === 'question' ? `Question: “${esc(m.trigger.question)}”`
     : `Trigger: ${m.trigger.changes.map((x) => `${x.type.replace(/_/g, ' ')} ${x.state}`).join(', ')}`;
   const lat = m.gemini_latency_ms ? ` · Gemini ${num(m.gemini_latency_ms / 1000, 1)} s` : '';
-  $('source').innerHTML = `${why} · ${m.model ? esc(m.model) : 'no model'}${lat} · ${clock(m.ts)}`;
+  const by = m.source !== 'fallback' ? esc(m.model)
+    : m.model ? `answered by the rules (the answer from ${esc(m.model)} did not fit)` : 'answered by the rules, no AI used';
+  $('source').innerHTML = `${why} · ${by}${lat} · ${clock(m.ts)}`;
   if (m.trigger.kind === 'question') { $('ask-form').querySelector('button').disabled = false; }
 }
 
@@ -252,7 +262,7 @@ client.on('connect', () => {
   $('conn').className = 'chip ok';
   // everything about this room, plus just enough about the others for the tabs and alerts
   client.subscribe([`${ROOM}/#`, 'vayumitra/+/scenario', 'vayumitra/+/ai/decision', 'vayumitra/+/safety',
-    'vayumitra/building/active', 'vayumitra/+/lab/info']);
+    'vayumitra/building/active', AI_SWITCH.state, 'vayumitra/+/lab/info']);
 });
 client.on('close', () => { $('conn').textContent = 'offline'; $('conn').className = 'chip bad'; });
 
@@ -273,6 +283,7 @@ const handlers = {
     state.tel = m;
     $('sensor-kind').textContent = sensorKind(m.source, m.scenario, m.lab);
     renderTiles();
+    renderWindow();
   },
   features: (m) => {
     if (m.run_id && state.run && m.run_id !== state.run && m.scenario === state.scenario) {
@@ -294,7 +305,9 @@ const handlers = {
     if (state.alarm) showHazard();     // the alarm never waits for the AI
     $('alarm').hidden = !m.alarm;
     $('alarm-sim').hidden = !m.simulated;
-    $('alarm-latency').textContent = num(m.latency_ms, 1);
+    // The rule needs two samples 200 ms apart, so a shorter time only means the story plays faster
+    // than real life (20x in the demo). Then the number would be misleading: leave it out.
+    $('alarm-latency').textContent = m.latency_ms >= 150 ? ` in ${num(m.latency_ms)} ms` : '';
     $('alarm-steps').innerHTML = (m.steps || []).map((s) => `<li>${esc(s)}</li>`).join('');
   },
   actuators: (m) => {
@@ -335,6 +348,7 @@ client.on('message', (topic, buf) => {
   let m;
   try { m = JSON.parse(buf.toString()); } catch (err) { return; }   // ignore malformed messages
   if (!m || typeof m !== 'object') return;
+  if (topic === AI_SWITCH.state) { ai.show(m); return; }
   if (room === 'building') { if (kind === 'active') renderBuilding(m.active); return; }
   if (kind === 'lab/info') { $('lab-link').hidden = false; return; }   // a test room is running
   noteRoom(room, kind, m);
@@ -344,7 +358,9 @@ client.on('message', (topic, buf) => {
 
 // ---------------- rooms (tabs) and building alerts ----------------
 const rooms = new Map();          // room id -> { name, scenario, status, alarm }
-const roomName = () => (rooms.get(ROOM_ID) || {}).name || ROOM_ID;
+const nameOf = (id) => (rooms.get(id) || {}).name || id;
+const roomName = () => nameOf(ROOM_ID);
+const ai = createAiSwitch(client, ROOM_ID, nameOf);
 function noteRoom(id, kind, m) {
   if (!ROOM_RE.test(id)) return;
   const r = rooms.get(id) || { name: id, scenario: null, status: 'WAITING', alarm: false };
@@ -359,6 +375,7 @@ function noteRoom(id, kind, m) {
   } else return;
   if (id === ROOM_ID) document.title = `VayuMitra · ${r.name}`;
   renderTabs();
+  ai.draw();                        // it shows room names, too
 }
 function renderTabs() {
   const tabs = [...rooms.entries()].sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }));
@@ -391,6 +408,21 @@ function ask(q) {
 }
 $('ask-form').addEventListener('submit', (e) => { e.preventDefault(); ask($('ask-input').value); $('ask-input').value = ''; });
 $('ask-chips').addEventListener('click', (e) => { if (e.target.tagName === 'BUTTON') ask(e.target.textContent); });
+
+// ---------------- "Show details" (remembered in this browser) ----------------
+function showDetails(on) {
+  document.body.classList.toggle('details', on);
+  $('more').textContent = on ? 'Hide details' : 'Show details';
+  $('more').setAttribute('aria-expanded', String(on));
+}
+let wantDetails = false;
+try { wantDetails = localStorage.getItem('details') === '1'; } catch (err) { /* private window */ }
+showDetails(wantDetails);
+$('more').addEventListener('click', () => {
+  wantDetails = !wantDetails;
+  showDetails(wantDetails);
+  try { localStorage.setItem('details', wantDetails ? '1' : '0'); } catch (err) { /* private window */ }
+});
 
 $('grafana-link').href = `http://${HOST}:3000/d/vayumitra-room1?var-room=${encodeURIComponent(ROOM_ID)}`;
 renderTiles();

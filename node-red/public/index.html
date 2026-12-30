@@ -21,17 +21,23 @@
       <span class="logo" aria-hidden="true"></span>
       <div>
         <h1>VayuMitra <span class="h1-sub">· building</span></h1>
-        <p class="tag">Fixed rules only where lives are at stake. The AI decides the rest, and every answer is checked.</p>
+        <p class="tag">An indoor air and safety assistant that checks whether its own advice worked.</p>
       </div>
     </div>
     <div class="meta">
       <span class="chip" id="conn">connecting…</span>
-      <span class="chip" id="mode">AI: –</span>
-      <span class="chip" id="budget" title="Gemini free-tier requests used today, shared by every room (50% safety margin)">AI budget: –</span>
-      <button type="button" class="chip install" id="install" hidden>Install app</button>
+      <button type="button" class="chip ai-switch" id="ai-switch" role="switch" aria-checked="false" hidden><i aria-hidden="true"></i><span></span></button>
       <a class="chip link" id="lab-link" href="lab.html" target="_top" hidden>Test Lab</a>
-      <a class="chip link" id="grafana-link" href="#" target="_blank" rel="noopener">Grafana ↗</a>
-      <a class="chip link" id="nodered-link" href="/" target="_blank" rel="noopener">Node-RED ↗</a>
+      <button type="button" class="chip install" id="install" hidden>Install app</button>
+      <details class="eng">
+        <summary class="chip">For engineers</summary>
+        <div class="eng-menu">
+          <a id="grafana-link" href="#" target="_blank" rel="noopener">Grafana</a>
+          <a id="nodered-link" href="/" target="_blank" rel="noopener">Node-RED flow</a>
+          <span id="mode">AI: –</span>
+          <span id="budget" title="Gemini free-tier requests used today, shared by every room (50% safety margin)">AI budget: –</span>
+        </div>
+      </details>
     </div>
   </header>
 
@@ -46,21 +52,22 @@
   <main class="b-grid" id="grid" aria-label="Rooms"></main>
 
   <section class="b-explain">
-    <div class="card">
-      <h2>Why look across rooms?</h2>
+    <details class="card">
+      <summary><h2>Why look across rooms?</h2></summary>
       <p>Each room has its own device and its own rules, AI and checks. The building view adds what no single room can see.</p>
       <ul>
         <li><b>Gas in one room holds every fan.</b> LPG drifts next door, and switching electrics can spark. Every room is told where the leak is.</li>
         <li><b>The same problem in two or more rooms points to a shared cause.</b> Dust rising in every room with the windows open is the city's air, so the advice is to close windows everywhere, not just in one room.</li>
       </ul>
       <p class="muted small">Add a room by starting one more edge device with its own <code>ROOM_ID</code>. It appears here on its own. Logic: <code>node-red/lib/building.js</code>.</p>
-    </div>
+    </details>
     <div class="card">
       <h2>Building log <small>alerts across rooms</small></h2>
       <ul id="log" class="timeline"><li class="muted">Nothing yet</li></ul>
     </div>
   </section>
 
+  <script src="ai-switch.js"></script>
   <script src="building-view.js"></script>
 </body>
 </html>

@@ -33,7 +33,7 @@ SHARED_TYPES = ["outdoor_pollution", "poor_ventilation", "heat_discomfort", "mug
 
 # Only the fields the pages read (keeps the web demo small). Everything else stays in the live stack.
 KEEP = {
-    "telemetry": ["ts", "room", "scenario", "co2_ppm", "temp_c", "rh_pct", "pm25", "noise_db"],
+    "telemetry": ["ts", "room", "scenario", "co2_ppm", "temp_c", "rh_pct", "pm25", "noise_db", "window_open"],
     "features": ["ts", "room", "scenario", "run_id", "co2_slope", "occ_co2", "heat_index_c", "temp_slope", "dew_point_c",
                  "rh_slope", "pm25_slope", "noise_avg5", "occ_voice", "gas_slope", "fan_on", "audit_ach_measured",
                  "audit_fan_pct", "audit_ach_assumed", "audit_precision_pct", "audit_running"],

@@ -322,6 +322,47 @@
     ]
   },
   {
+    "id": "in_ai_switch",
+    "type": "mqtt in",
+    "z": "tab_pipeline",
+    "name": "AI switch on a page: live Gemini on / off",
+    "topic": "vayumitra/building/aiswitch/set",
+    "qos": "0",
+    "datatype": "auto-detect",
+    "broker": "broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 180,
+    "y": 600,
+    "wires": [
+      [
+        "fn_ai_switch"
+      ]
+    ]
+  },
+  {
+    "id": "fn_ai_switch",
+    "type": "function",
+    "z": "tab_pipeline",
+    "name": "AI switch (aiswitch.js)",
+    "func": "// Live Gemini or recorded answers, plus the calls left today for every open page (lib/aiswitch.js)\nconst out = global.get('vm').ai.onSwitch(msg, env);\nconst st = out[0].payload;\nnode.status({ fill: st.live ? 'green' : 'grey', shape: 'dot', text: `${st.live ? 'live' : 'recorded answers'}, ${st.calls_left} calls left today` });\nreturn [out];",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 430,
+    "y": 600,
+    "wires": [
+      [
+        "out_events"
+      ]
+    ]
+  },
+  {
     "id": "fn_decide",
     "type": "function",
     "z": "tab_pipeline",
@@ -425,7 +466,8 @@
     "y": 770,
     "wires": [
       [
-        "fn_watchdog"
+        "fn_watchdog",
+        "fn_ai_switch"
       ]
     ]
   },

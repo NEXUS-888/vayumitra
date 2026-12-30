@@ -53,6 +53,7 @@ function createQuota({ models, margin = MARGIN, now = Date.now, store = null }) 
   }
 
   function usage(name) {
+    rollover();                      // a new day: the count starts again
     const m = models.find((x) => x.name === name);
     prune(name);
     const lim = limits(m);
@@ -125,7 +126,7 @@ function createQuota({ models, margin = MARGIN, now = Date.now, store = null }) 
     mem[name].pausedUntil = Math.max(mem[name].pausedUntil || 0, now() + SERVER_COOLDOWN_S * 1000);
   }
 
-  return { pick, record, correct, on429, onServerError, usage, snapshot: () => JSON.parse(JSON.stringify(state)) };
+  return { pick, record, correct, on429, onServerError, usage, all: () => models.map((m) => usage(m.name)), snapshot: () => JSON.parse(JSON.stringify(state)) };
 }
 
 // Build the model list from environment variables (.env). Empty values = safe defaults.

@@ -22,7 +22,7 @@
     <div class="alarm-inner">
       <div>
         <p class="alarm-title">GAS ALARM</p>
-        <p class="alarm-sub">Raised on the device in <b id="alarm-latency">–</b> ms · fan <b>LOCKED</b> (no switching: sparks)</p>
+        <p class="alarm-sub">Raised on the device itself<span id="alarm-latency"></span>, no AI needed · fan <b>LOCKED</b> (no switching: sparks)</p>
         <p class="alarm-sub" id="alarm-sim" hidden>Test: the gas is simulated. The alarm on the board is real.</p>
       </div>
       <ol id="alarm-steps" class="alarm-steps"></ol>
@@ -34,17 +34,23 @@
       <span class="logo" aria-hidden="true"></span>
       <div>
         <h1>VayuMitra</h1>
-        <p class="tag">Fixed rules only where lives are at stake. The AI decides the rest, and every answer is checked.</p>
+        <p class="tag">An indoor air and safety assistant that checks whether its own advice worked.</p>
       </div>
     </div>
     <div class="meta">
       <span class="chip" id="conn">connecting…</span>
-      <span class="chip" id="mode">AI: –</span>
-      <span class="chip" id="budget" title="Gemini free-tier requests used today (50% safety margin)">AI budget: –</span>
-      <button type="button" class="chip install" id="install" hidden>Install app</button>
+      <button type="button" class="chip ai-switch" id="ai-switch" role="switch" aria-checked="false" hidden><i aria-hidden="true"></i><span></span></button>
       <a class="chip link" id="lab-link" href="lab.html" target="_top" hidden>Test Lab</a>
-      <a class="chip link" id="grafana-link" href="#" target="_blank" rel="noopener">Grafana ↗</a>
-      <a class="chip link" id="nodered-link" href="/" target="_blank" rel="noopener">Node-RED ↗</a>
+      <button type="button" class="chip install" id="install" hidden>Install app</button>
+      <details class="eng">
+        <summary class="chip">For engineers</summary>
+        <div class="eng-menu">
+          <a id="grafana-link" href="#" target="_blank" rel="noopener">Grafana</a>
+          <a id="nodered-link" href="/" target="_blank" rel="noopener">Node-RED flow</a>
+          <span id="mode">AI: –</span>
+          <span id="budget" title="Gemini free-tier requests used today (50% safety margin)">AI budget: –</span>
+        </div>
+      </details>
     </div>
   </header>
 
@@ -62,22 +68,20 @@
       <p class="headline" id="headline">The room's sensors report every 5 seconds.</p>
       <p class="scenario" id="scenario">Scenario: –</p>
     </div>
-    <div class="fan" id="fan"><span class="fan-dot"></span><span id="fan-text">Fan –</span></div>
+    <div class="devices">
+      <div class="fan" id="fan"><span class="fan-dot"></span><span id="fan-text">Fan –</span></div>
+      <div class="fan" id="window" hidden><span class="fan-dot"></span><span id="window-text">Window –</span></div>
+    </div>
+  </section>
+
+  <!-- One word per reading; "Show details" adds the explanations -->
+  <section class="readings" aria-label="Live readings">
+    <h2>The room right now <small id="sensor-kind">simulated sensors</small></h2>
+    <div class="tiles" id="tiles"></div>
   </section>
 
   <main class="grid">
-    <!-- Left: live readings -->
-    <section class="col readings" aria-label="Live readings">
-      <h2>The room right now <small id="sensor-kind">simulated sensors</small></h2>
-      <div class="tiles" id="tiles"></div>
-      <div class="card privacy">
-        <h3>Camera <small>privacy-first</small></h3>
-        <div id="snap"></div>
-        <p id="snap-text" class="muted">No photo yet. A photo is taken only when an event starts or you ask.</p>
-      </div>
-    </section>
-
-    <!-- Centre: the AI -->
+    <!-- Left: what the AI says -->
     <section class="col ai" aria-label="AI copilot">
       <div class="card answer">
         <div class="answer-head">
@@ -85,7 +89,7 @@
           <div class="badges" id="badges"></div>
         </div>
         <p class="explanation" id="explanation">No AI answer yet. The AI is called only when something changes.</p>
-        <p class="hint">Underlined numbers come from real readings or forecasts. Hover (or tap) to see the source.</p>
+        <p class="hint">Point at an underlined number, or tap it, to see where it comes from.</p>
         <div class="actions">
           <div>
             <h3>Done automatically</h3>
@@ -96,7 +100,7 @@
             <ul id="advice-actions" class="action-list"><li class="muted">Nothing yet</li></ul>
           </div>
         </div>
-        <p class="source" id="source"></p>
+        <p class="source extra" id="source"></p>
       </div>
 
       <form class="card ask" id="ask-form">
@@ -106,32 +110,43 @@
           <button type="submit">Ask</button>
         </div>
         <div class="chips" id="ask-chips"></div>
-        <p class="muted small">Answers pass the same three checks. In replay mode, the questions below have recorded real answers.</p>
+        <p class="muted small extra">Answers pass the same three checks. In replay mode, the questions above have recorded real answers.</p>
       </form>
     </section>
 
-    <!-- Right: promises + events -->
-    <section class="col side" aria-label="Promise Ledger and events">
+    <!-- Right: did the advice work? -->
+    <section class="col side" aria-label="Did the advice work?">
       <div class="card ledger">
-        <h2>Promise Ledger <small>did its advice work?</small></h2>
-        <p class="muted small">Every action comes with a forecast of what will happen. Ten minutes later VayuMitra checks, and says so if it was wrong.</p>
+        <h2>Did its advice work? <small>Promise Ledger</small></h2>
+        <p class="muted small">Fan and window advice comes with a forecast. Ten minutes later it is checked.</p>
         <div class="ledger-score" id="ledger-score">No promises yet</div>
         <ul id="ledger" class="ledger-list"></ul>
       </div>
+      <!-- Hidden until an audit runs or has a result, unless details are shown -->
       <div class="card audit" id="audit" data-state="idle">
-        <h2>Air Audit <small>is the fan really working?</small></h2>
-        <p class="muted small">When the room is empty, VayuMitra times how fast the stale air clears. That shows how much air the fan really moves, with no extra sensor.</p>
+        <h2>Is the fan really working? <small>Air Audit</small></h2>
+        <p class="muted small">In an empty room, the speed at which stale air clears shows how much air the fan really moves.</p>
         <div class="audit-result" id="audit-result">Waiting for an empty room</div>
         <div class="audit-detail small" id="audit-detail"></div>
       </div>
+    </section>
+
+    <section class="more extra" aria-label="More details">
       <div class="card events">
         <h2>What happened <small>events</small></h2>
         <ul id="timeline" class="timeline"><li class="muted">No events yet</li></ul>
       </div>
+      <div class="card privacy">
+        <h2>Camera <small>faces blurred on the device</small></h2>
+        <div id="snap"></div>
+        <p id="snap-text" class="muted">No photo yet. A photo is taken only when an event starts or you ask.</p>
+      </div>
     </section>
   </main>
+  <p class="more-row"><button type="button" id="more" aria-expanded="false">Show details</button></p>
 
   <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+  <script src="ai-switch.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

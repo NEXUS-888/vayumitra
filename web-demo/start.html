@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VayuMitra: guided demo</title>
+  <meta name="description" content="An indoor air and safety assistant that checks whether its own advice worked. Three short guided stories, nothing to install.">
+  <link rel="icon" type="image/png" href="copilot/icons/icon-192.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="copilot/style.css">
+  <link rel="stylesheet" href="copilot/demo.css">
+</head>
+<body>
+  <main class="start">
+    <div class="brand"><span class="logo" aria-hidden="true"></span><b>VayuMitra</b></div>
+    <h1>An indoor air assistant that checks whether its own advice worked</h1>
+    <p class="lead">It watches the air in every room, sounds a gas alarm without needing AI, and forecasts what its advice will do.
+      Then it checks if the forecast came true.</p>
+
+    <h2>See it in three short stories</h2>
+    <ul class="stories">
+      <li><a href="copilot/index.html?tour=gas&amp;step=1"><b>A gas leak</b><span>The alarm sounds and no fan may be switched. No AI needed.</span><i>Start</i></a></li>
+      <li><a href="copilot/room.html?room=room1&amp;tour=trust&amp;step=1"><b>Can you trust the AI?</b><span>See where its numbers come from, then try to fool it.</span><i>Start</i></a></li>
+      <li><a href="copilot/room.html?room=room1&amp;tour=mistake&amp;step=1"><b>It caught its own mistake</b><span>A forecast turns out wrong, and it finds the weak fan behind it.</span><i>Start</i></a></li>
+    </ul>
+    <p>Prefer to look around yourself? <a href="copilot/index.html">Open the building page</a></p>
+
+    <div class="start-two">
+      <div>
+        <h2>What is real here</h2>
+        <dl>
+          <div><dt>Real</dt><dd>The software, its screens and the Gemini answers, recorded from a full run. We also built an ESP32 board
+            with a real gas sensor: the clip shows its alarm going off.</dd></div>
+          <div><dt>Simulated</dt><dd>The sensor readings in these stories. They come from a physics model of a room.</dd></div>
+        </dl>
+        <h2>Check our claims</h2>
+        <p><a href="https://github.com/NEXUS-888/vayumitra/blob/main/PROOF.md">PROOF.md</a> lists every main claim with its evidence and what it
+          does not show. <code>node tools/verify_claims.js</code> recomputes the results on your own computer.</p>
+        <p><a href="https://github.com/NEXUS-888/vayumitra">Code on GitHub</a></p>
+      </div>
+      <img src="screenshots/hw_gas_test.gif" alt="Our ESP32 board: the red alarm LED turns on when gas from an unlit lighter reaches the sensor">
+    </div>
+  </main>
+</body>
+</html>

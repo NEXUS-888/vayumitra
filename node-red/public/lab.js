@@ -329,11 +329,12 @@ const handlers = {
   node: (id, m) => { room(id).boardOnline = m.online === true; drawFan(); },
 };
 const client = mqtt.connect(`ws://${HOST}:9001`, { clientId: `lab-${Math.random().toString(16).slice(2, 8)}`, reconnectPeriod: 2000 });
+const ai = createAiSwitch(client, null, (id) => (rooms.get(id) || {}).name || id);
 client.on('connect', () => {
   $('conn').textContent = 'live';
   $('conn').className = 'chip ok';
   client.subscribe(['vayumitra/+/lab/state', 'vayumitra/+/lab/info', 'vayumitra/+/scenario', 'vayumitra/+/events', 'vayumitra/+/active', 'vayumitra/+/safety',
-    'vayumitra/+/actuators', 'vayumitra/+/node', 'vayumitra/building/active', 'vayumitra/building/events']);
+    'vayumitra/+/actuators', 'vayumitra/+/node', 'vayumitra/building/active', 'vayumitra/building/events', AI_SWITCH.state]);
 });
 client.on('close', () => { $('conn').textContent = 'offline'; $('conn').className = 'chip bad'; });
 client.on('message', (topic, buf, packet) => {
@@ -342,6 +343,7 @@ client.on('message', (topic, buf, packet) => {
   let m;
   try { m = JSON.parse(buf.toString()); } catch (err) { return; }
   if (!m || typeof m !== 'object') return;
+  if (topic === AI_SWITCH.state) { ai.show(m); return; }
   if (id === 'building') {
     if (kind === 'active' && Array.isArray(m.active)) { gasAlert = m.active.find((b) => b.type === 'building_gas_alert') || null; notice(); }
     // Only alerts that start after the click count, not one left over from the last situation

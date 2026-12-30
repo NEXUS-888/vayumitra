@@ -427,22 +427,12 @@ def write_report(k):
     L += ["", "## Safety trials", "", "| Trial | Broker | Latency (ms) |", "|---|---|---|"]
     L += [f"| {r['trial']} | {r['mode']} | {fmt(r['latency_ms'])} |" for r in e["rows"]]
     (RESULTS / "KPI_REPORT.md").write_text("\n".join(L) + "\n", encoding="utf-8", newline="\n")
-    update_readme(L)
+    update_proof()
 
 
-def update_readme(report_lines):
-    """Copy the KPI tables from the report into README.md (between the KPI markers)."""
-    readme = ROOT / "README.md"
-    text = readme.read_text(encoding="utf-8")
-    start, end = "<!-- KPI:START -->", "<!-- KPI:END -->"
-    if start not in text or end not in text:
-        return
-    first = report_lines.index("## Official KPIs")
-    last = report_lines.index("## Per scenario")
-    block = "\n".join(["", "*Copied automatically from [results/KPI_REPORT.md](results/KPI_REPORT.md) by `python -m edge.kpi`.*", ""]
-                      + [line.replace("## ", "### ") for line in report_lines[first:last]])
-    new = text[:text.index(start) + len(start)] + block + "\n" + text[text.index(end):]
-    readme.write_text(new, encoding="utf-8", newline="\n")
+def update_proof():
+    """PROOF.md, results/claims.json and the README's key results are rebuilt from the new numbers."""
+    subprocess.run(["node", "tools/verify_claims.js", "--write"], cwd=ROOT, check=False)
 
 
 def main():

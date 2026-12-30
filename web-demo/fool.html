@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VayuMitra: try to fool the checks</title>
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+  <header class="top"><div class="brand"><span class="logo" aria-hidden="true"></span><h1>Try to fool the checks</h1></div></header>
+  <main class="fool">
+    <div class="fool-grid" id="fool">
+      <div class="card">
+        <label for="pick">Pretend the AI answered this</label>
+        <select id="pick"></select>
+        <label for="text">The answer (you can change it)</label>
+        <textarea id="text" spellcheck="false"></textarea>
+      </div>
+      <div class="card" aria-live="polite">
+        <p class="verdict-word" id="verdict"></p>
+        <div class="badges" id="checks"></div>
+        <ul class="why" id="why"></ul>
+        <p class="muted small" id="room"></p>
+      </div>
+    </div>
+  </main>
+  <script src="tour.js"></script>
+  <script src="fool.js"></script>
+</body>
+</html>

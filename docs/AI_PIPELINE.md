@@ -87,6 +87,11 @@ The gas alarm never depends on any of this.
 
 Recorded files are written only by real calls. They are never hand-written.
 
+**The AI switch on the pages** (`aiswitch.js`) changes `replay` to `live` and back without a restart. `.env` is the starting
+point, also after a restart. Live switched on from a page ends after 60 minutes, so it can't use up the daily quota when
+forgotten. It needs a key, never touches a `record` session, and keeps every other rule: `AI_LIVE_ROOMS`, the quota guard, the
+three checks, and no live calls while the Test Lab plays faster than 5×. The production broker lets no visitor flip it.
+
 ## Fallback (`fallback.js`)
 
 A deterministic answer per event type (e.g. LPG → HAZARD, leave the room; heat → AC cool 26 °C;

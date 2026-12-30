@@ -58,5 +58,7 @@ module.exports = {
   building: {
     events: `${PREFIX}/${BUILDING}/events`,   // building event lifecycle (building.js)
     active: `${PREFIX}/${BUILDING}/active`,   // retained: what is active right now, for pages opened later
+    aiSwitchSet: `${PREFIX}/${BUILDING}/aiswitch/set`,       // from a page: {"live": true}
+    aiSwitchState: `${PREFIX}/${BUILDING}/aiswitch/state`,   // retained: what the pages show (aiswitch.js)
   },
 };

@@ -96,9 +96,9 @@ def main():
         desk.screenshot(path=str(OUT / "nodered.png"))
         print("grafana.png, nodered.png")
 
-        # 4. Architecture diagram: the README's Mermaid block, rendered
-        readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        diagram = re.search(r"```mermaid\n(.*?)```", readme, re.S).group(1)
+        # 4. Architecture diagram: the Mermaid block in docs/ARCHITECTURE.md, rendered
+        page = (ROOT / "docs" / "ARCHITECTURE.md").read_text(encoding="utf-8")
+        diagram = re.search(r"```mermaid\n(.*?)```", page, re.S).group(1)
         arch = b.new_page(viewport={"width": 1600, "height": 900}, device_scale_factor=2)
         arch.set_content(
             "<html><body style='margin:0;background:#fff'><pre class='mermaid'>" + diagram + "</pre>"

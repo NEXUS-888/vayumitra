@@ -19,6 +19,8 @@ jobs:
           python -m pytest -q
       - name: JavaScript tests
         run: node --test "tests/js/**/*.test.js"
+      - name: Claims in README and PROOF.md match the evidence
+        run: node tools/verify_claims.js --check
       - name: ESP32 gas rule + mic health tests (C++)
         run: |
           g++ -std=c++17 -Wall -Wextra -I firmware/esp32/vayumitra_node tests/firmware/test_gas_rule.cpp -o test_gas_rule

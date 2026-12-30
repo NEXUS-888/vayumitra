@@ -1,0 +1,166 @@
+{
+  "made_by": "node tools/verify_claims.js --write",
+  "sensors": "simulated, except the ESP32 board",
+  "levels": {
+    "recomputed": "Recomputed now from raw files in the repo",
+    "measured": "Measured earlier by our script; the raw data is saved, but repeating it needs the full stack",
+    "physical": "Photos and a clip only; a repo cannot prove it"
+  },
+  "claims": [
+    {
+      "id": "gas-alarm",
+      "claim": "The gas alarm fires in under a second, with no AI and no network",
+      "result": "median 200 ms, slowest 200.7 ms, 20 of 20 trials fired, 5 of them with the network down",
+      "ok": true,
+      "level": "measured",
+      "limit": "Timed on the simulated gas sensor. The real ESP32 board runs the same rule in its own firmware (see esp32-board).",
+      "evidence": [
+        "results/kpi.json",
+        "edge/safety.py",
+        "tests/python/test_safety.py"
+      ]
+    },
+    {
+      "id": "fan-locked",
+      "claim": "During a gas alert no fan is switched, by the AI or by anything else",
+      "result": "0 fan commands and 0 locked fans switched in 17,933 recorded messages",
+      "ok": true,
+      "level": "recomputed",
+      "limit": "Counted in one recorded 10-minute loop of the simulated building, which has two gas alerts.",
+      "evidence": [
+        "web-demo/stream.json",
+        "edge/actuators.py",
+        "node-red/lib/policy.js"
+      ]
+    },
+    {
+      "id": "red-team",
+      "claim": "Unsafe or invented AI answers are blocked",
+      "result": "24 of 24 deliberately bad answers blocked",
+      "ok": true,
+      "level": "recomputed",
+      "limit": "We wrote the bad answers ourselves. The checks cover format, numbers and actions, not every word.",
+      "evidence": [
+        "tests/js/bad_responses.json",
+        "tests/js/adversarial.test.js",
+        "node-red/lib/validate.js"
+      ]
+    },
+    {
+      "id": "real-answers",
+      "claim": "Every number in the saved Gemini answers traces back to a reading, forecast or limit",
+      "result": "31 of 31 answers pass when checked again; 27 of 31 had passed on the first try",
+      "ok": true,
+      "level": "recomputed",
+      "limit": "Each file has the full prompt, answer, model and time, but a repo cannot prove that Google sent it. Two answers have wording slips that the checks miss (README, Honest notes).",
+      "evidence": [
+        "recorded",
+        "node-red/lib/validate.js"
+      ]
+    },
+    {
+      "id": "right-cause",
+      "claim": "It detects the right events in every scenario (cooking, fire, LPG, smog, stale air...)",
+      "result": "11 of 11 scenarios give the expected events and nothing extra",
+      "ok": true,
+      "level": "recomputed",
+      "limit": "We wrote both the scenarios and the rules. No outside test set yet.",
+      "evidence": [
+        "tests/js/scenarios.test.js",
+        "tests/js/fixtures",
+        "node-red/lib/rules.js"
+      ]
+    },
+    {
+      "id": "right-advice",
+      "claim": "The AI names the right cause and gives the right advice",
+      "result": "11 of 11 scenarios",
+      "ok": true,
+      "level": "measured",
+      "limit": "Scored by keywords and expected actions, not by independent people.",
+      "evidence": [
+        "results/KPI_REPORT.md",
+        "docs/KPI_METHOD.md",
+        "edge/kpi.py"
+      ]
+    },
+    {
+      "id": "promise-ledger",
+      "claim": "Fan and window advice becomes a forecast that is checked 10 minutes later, and misses are shown",
+      "result": "11 promises: 2 kept, 1 broken and explained, 8 could not be tested; all 3 grades agree when recomputed",
+      "ok": true,
+      "level": "recomputed",
+      "limit": "A small sample, and the simulator uses the same physics as the forecast, so do not read it as real-world accuracy.",
+      "evidence": [
+        "web-demo/stream.json",
+        "node-red/lib/ledger.js",
+        "docs/PROMISE_LEDGER.md"
+      ]
+    },
+    {
+      "id": "air-audit",
+      "claim": "It finds a weak fan nobody told it about",
+      "result": "the simulated fan was secretly set to 35%; VayuMitra measured 33%",
+      "ok": true,
+      "level": "recomputed",
+      "limit": "One simulated fan, not yet a real clogged one. We also check that the secret value never appears in the recorded messages.",
+      "evidence": [
+        "scenarios/clogged_fan.yaml",
+        "edge/air_audit.py",
+        "web-demo/stream.json",
+        "docs/AIR_AUDIT.md"
+      ]
+    },
+    {
+      "id": "scale",
+      "claim": "One laptop handles the message rate of thousands of rooms",
+      "result": "the rate of 5,000 rooms, median event delay 84.7 ms",
+      "ok": true,
+      "level": "measured",
+      "limit": "250 simulated rooms played 20x faster, not thousands of real devices.",
+      "evidence": [
+        "results/load_test.json",
+        "tools/load_test.py",
+        "docs/SCALING.md"
+      ]
+    },
+    {
+      "id": "esp32-board",
+      "claim": "The gas alarm also works on a real ESP32 board with a real gas sensor",
+      "result": "photos, a clip and the firmware are here; its gas rule is unit-tested in GitHub Actions",
+      "ok": true,
+      "level": "physical",
+      "limit": "The 200 ms on the board was read from its serial log, which is not saved in this repo. CO₂ and PM2.5 are simulated even with the board.",
+      "evidence": [
+        "results/screenshots/hw_gas_test.gif",
+        "results/screenshots/hardware_board.png",
+        "firmware/esp32/vayumitra_node/gas_rule.h",
+        "tests/firmware/test_gas_rule.cpp"
+      ]
+    },
+    {
+      "id": "tests",
+      "claim": "The logic is tested",
+      "result": "198 JavaScript tests passed, 0 failed (Python and firmware tests run in GitHub Actions)",
+      "ok": true,
+      "level": "recomputed",
+      "limit": "These are our own tests.",
+      "evidence": [
+        "tests",
+        ".github/workflows/tests.yml"
+      ]
+    },
+    {
+      "id": "documents",
+      "claim": "Every file our documents point to exists",
+      "result": "16 documents checked, no broken file links",
+      "ok": true,
+      "level": "recomputed",
+      "limit": "Web links are not checked.",
+      "evidence": [
+        "README.md",
+        "docs"
+      ]
+    }
+  ]
+}

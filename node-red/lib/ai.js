@@ -16,12 +16,14 @@ const { triggerFor } = require('./trigger');
 const { renewFan } = require('./fantimer');
 const { buildingFor } = require('./building');
 const { per, slot } = require('./rooms');
+const { createAiSwitch } = require('./aiswitch');
 
 const DATA = path.join(__dirname, '..');            // /data in the container
 const QUOTA_FILE = path.join(DATA, 'quota.json');
 const SNAP_DIR = path.join(DATA, 'shared', 'snapshots');
 const PHOTO_WAIT_MS = 5000;
 
+const aiSwitch = createAiSwitch();
 let quota = null;
 let store = null;
 const photoWaiters = new Map();   // room -> callbacks waiting for that room's next photo
@@ -103,12 +105,18 @@ function waitForPhoto(room, ms) {
 // simulated rooms next to it replay recordings, so they never eat the small free daily quota.
 // The same holds for that room while the Test Lab plays it faster than real time (labSpeed).
 const LAB_LIVE_SPEED = 5;
-function modeFor(room, env, labSpeed = 0) {
-  const mode = String(env.get('AI_MODE') || 'replay').toLowerCase();
+function modeFor(room, env, labSpeed = 0, wanted = null) {          // wanted: from the switch on the pages
+  const mode = wanted || String(env.get('AI_MODE') || 'replay').toLowerCase();
   if (mode !== 'live' && mode !== 'record') return mode;
   const only = String(env.get('AI_LIVE_ROOMS') || '').split(',').map((r) => r.trim()).filter(Boolean);
   if ((only.length && !only.includes(room)) || labSpeed > LAB_LIVE_SPEED) return 'replay';
   return env.get('GEMINI_API_KEY') ? mode : 'off';
+}
+
+// The AI switch: a click on a page, or every 10 s so new pages and a new day's quota are up to date
+function onSwitch(msg, env) {
+  if (msg.topic === topics.building.aiSwitchSet && !msg.retain) aiSwitch.set(msg.payload, env);
+  return [{ topic: topics.building.aiSwitchState, retain: true, payload: aiSwitch.status(env, getQuota(env)) }];
 }
 
 // ---- one AI decision ----
@@ -120,7 +128,7 @@ async function handle(batch, { flow, env, send }) {
   const building = buildingFor(flow);
   const s = rs.get();
   const apiKey = env.get('GEMINI_API_KEY');
-  const mode = modeFor(room, env, (s.features || {}).lab_speed);
+  const mode = modeFor(room, env, (s.features || {}).lab_speed, aiSwitch.mode(env));
   const counters = per(flow, room, 'aiCounters', () => ({}));
 
   const askPhoto = () => send({ topic: T.cameraRequest, payload: { ts: tsOf(rs), room, reason: batch.kind } });
@@ -161,4 +169,4 @@ async function handle(batch, { flow, env, send }) {
   send({ topic: T.aiAudit, payload: { ...common, ...out.audit } });
 }
 
-module.exports = { onFeatures, onEvent, onQuestion, onState, handle, modeFor };
+module.exports = { onFeatures, onEvent, onQuestion, onState, onSwitch, handle, modeFor };
