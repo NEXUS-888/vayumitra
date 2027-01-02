@@ -51,7 +51,8 @@ def test_every_room_gets_the_same_act_lengths_so_rooms_stay_in_sync():
 def test_shared_and_hazard_acts_exist():
     b = building.load_building("demo")
     acts = [act["rooms"] for act in b["acts"]]
-    assert any(len(set(a.values())) == 1 and "outdoor_pollution" in a.values() for a in acts), "a smog act"
+    # a smog act: the same outside dust in at least two rooms is what makes it a shared cause
+    assert any(list(a.values()).count("outdoor_pollution") >= 2 for a in acts), "a smog act"
     assert any("lpg_leak" in a.values() for a in acts)
     # a hazard holds every fan in the building: rooms whose story needs the fan must not share that act
     needs_fan = {"crowded_meeting", "clogged_fan"}

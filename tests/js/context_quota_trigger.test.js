@@ -168,13 +168,15 @@ test('forecasts appear only when a ventilation event is active; last promise num
 test('context carries the Air Audit result, and its numbers are facts the AI may quote', () => {
   const f = { co2_avg1: 1290, co2_slope: -20, occ_co2: 4, window_open: false, fan_on: false,
     audit_ach_measured: 1.82, audit_ach_assumed: 4.5, audit_fan_pct: 33, audit_precision_pct: 0.9 };
-  const { context, facts } = buildContext({ features: f, events: [] });
+  const weak = { type: 'weak_fan', severity: 'warning', advice: { actions: ['advise_service_fan'], forbid: [] } };
+  const { context, facts } = buildContext({ features: f, events: [weak] });
   assert.deepEqual(context.air_audit, { measured_air_changes_per_h: 1.82, assumed_air_changes_per_h: 4.5,
     fan_delivers_pct: 33, precision_pct: 0.9 });
   const src = (v) => (facts.find((x) => x.value === v) || {}).source;
   assert.match(src(33), /fan delivers/);
   assert.match(src(1.82), /measured/);
   assert.ok(context.allowed_actions.includes('advise_service_fan'));
+  assert.ok(!buildContext({ features: f, events: [] }).context.allowed_actions.includes('advise_service_fan'), 'not offered when policy.js would refuse it');
 });
 
 test('no Air Audit yet: no air_audit block in the context', () => {
@@ -194,4 +196,12 @@ test('events closed only because the scenario changed do not call the AI (the ol
   assert.equal(tr.onTick(200), null, 'and nothing is queued for later');
   tr.onEvent({ type: 'lpg_leak', state: 'ended', severity: 'critical', reason: 'alarm cleared' }, 300);
   assert.ok(tr.onTick(311), 'a real end of a hazard still calls the AI (grouped, after 10 s)');
+});
+
+test('a stock photo tells the AI nothing about this room: no head count from it, a real camera counts', () => {
+  const f = { co2_avg1: 1290, co2_slope: 20, occ_co2: 4, window_open: false, fan_on: false };
+  const build = (source) => buildContext({ features: f, events: [], camera: { people_count: 11, faces_blurred: 11, source } });
+  assert.equal(build('stock_photo').context.camera, null);
+  assert.ok(!build('stock_photo').facts.some((x) => x.value === 11));
+  assert.equal(build('phone').context.camera.people_seen, 11);
 });

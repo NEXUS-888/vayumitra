@@ -8,7 +8,7 @@ const ROOM_ID = ROOM_RE.test(asked) && asked !== 'building' ? asked : 'room1';
 const ROOM = `vayumitra/${ROOM_ID}`;
 if (new URLSearchParams(location.search).has('embed')) document.body.classList.add('embed');   // shown inside the Test Lab page
 const HOST = location.hostname || 'localhost';
-const BROKER = `ws://${HOST}:9001`;
+const BROKER = location.protocol === 'https:' ? `wss://${HOST}:8884` : `ws://${HOST}:9001`;   // 8884 = mosquitto/production
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = (x, d = 0) => (typeof x === 'number' && Number.isFinite(x)
@@ -23,17 +23,20 @@ const QUESTIONS = {
   monsoon_muggy: ['Why does the room feel sticky?'],
   lpg_leak: ['What should I do right now?'],
   cooking: ['Is it safe to keep cooking?'],
+  smog_meeting: ['Should we open the window?'],
+  exam_quiet: ['Why is the fan off?'],
   outdoor_pollution: ['Should I open the window for fresh air?'],
   sensor_fault: ['Can I trust the CO2 reading?'],
   clogged_fan: ["Why didn't the fan clear the air?"],
   esp32_live: ['Why is the room stuffy?', 'Should I open the window?'],   // real room: answered live, not recorded
 };
-const STATUS_WORD = { CLEAR: 'All clear', GOOD: 'Good', STUFFY: 'Stuffy', UNCOMFORTABLE: 'Uncomfortable', HAZARD: 'Hazard', SENSOR_FAULT: 'Sensor fault' };
+const STATUS_WORD = { CAREFUL: 'Take care', CLEAR: 'All clear', GOOD: 'Good', STUFFY: 'Stuffy', UNCOMFORTABLE: 'Uncomfortable', HAZARD: 'Hazard', SENSOR_FAULT: 'Sensor fault' };
 const ACTION_TEXT = {
   fan_on: (a) => `Exhaust fan ON for ${a.duration_min} min`,
   fan_off: () => 'Exhaust fan OFF',
   advise_open_window: () => 'Open the window',
-  advise_close_window: () => 'Close the window',
+  advise_close_window: () => (state.tel.window_open === false ? 'Keep the window shut' : 'Close the window'),
+  advise_break: () => 'Take a short break outside the room',
   advise_ac: (a) => `Use the AC: ${a.mode === 'dry' ? 'dry mode' : 'cool'} at ${a.setpoint_c} °C`,
   advise_leave_room: () => 'Leave the room now',
   advise_check_sensor: () => 'Check the sensor',
@@ -41,7 +44,7 @@ const ACTION_TEXT = {
   no_action: () => 'No action needed',
 };
 
-const state = { simNowS: 0, scenario: null, tel: {}, feat: {}, gas: null, gasSimulated: false, alarm: false, promises: new Map(), events: [] };
+const state = { simNowS: 0, scenario: null, tel: {}, feat: {}, gas: null, gasSimulated: false, alarm: false, gasElsewhere: null, fan: null, promises: new Map(), events: [] };
 
 // ---------------- tiles ----------------
 const arrow = (slope, flat) => (slope > flat ? '↑' : slope < -flat ? '↓' : '→');
@@ -65,12 +68,12 @@ const TILES = [
   { id: 'pm', field: 'pm25', label: 'Dust & smoke', unit: 'µg/m³ PM2.5', v: () => state.tel.pm25, d: 0,
     // India's CPCB air quality bands for PM2.5 (24-h): 30 / 60 / 90 / 120 / 250
     word: (v) => band(v, [[31, 'Good', ''], [61, 'Satisfactory', ''], [91, 'Moderate', 'warn'], [121, 'Poor', 'warn'], [251, 'Very poor', 'bad'], [Infinity, 'Severe', 'bad']]),
-    sub: () => 'India limit 60', trend: () => state.feat.pm25_slope, flat: 1 },
+    sub: () => (typeof state.tel.outdoor_pm25 === 'number' ? `${num(state.tel.outdoor_pm25)} outside, India limit 60` : 'India limit 60'), trend: () => state.feat.pm25_slope, flat: 1 },
   { id: 'noise', field: 'noise_db', label: 'Noise', unit: 'dBA', v: () => state.tel.noise_db, d: 0,
     word: () => band(state.feat.noise_avg5 ?? state.tel.noise_db ?? 0, [[45, 'Quiet', ''], [55, 'Normal', ''], [65, 'Noisy', 'warn'], [Infinity, 'Very noisy', 'bad']]),
     sub: () => ({ present: 'people talking', likely_present: 'some voices', empty: 'no voices' })[state.feat.occ_voice] || '',
     trend: () => 0, flat: 1 },
-  { id: 'gas', simulated: () => state.gasSimulated, label: 'Gas (LPG / smoke)', unit: 'sensor', v: () => state.gas, d: 2,
+  { id: 'gas', simulated: () => state.gasSimulated, label: 'Gas (LPG / smoke)', unit: 'Rs/R0', v: () => state.gas, d: 2,
     word: (v) => (state.alarm || v < 0.8 ? [0, 'LEAK', 'bad'] : v < 8.5 ? [0, 'Vapours', 'warn'] : [0, 'Safe', '']),
     sub: () => 'alarm below 0.80 (lower = more gas)', trend: () => -(state.feat.gas_slope || 0), flat: 0.1 },
 ];
@@ -134,12 +137,37 @@ function renderDecision(m) {
   $('auto-actions').innerHTML = auto.length ? auto.map(li).join('') : '<li class="muted">Nothing switched</li>';
   $('advice-actions').innerHTML = advice.length ? advice.map(li).join('') : '<li class="muted">No advice</li>';
   const why = m.trigger.kind === 'question' ? `Question: “${esc(m.trigger.question)}”`
+    : m.trigger.kind === 'note' ? 'Trigger: your note about the room'
     : `Trigger: ${m.trigger.changes.map((x) => `${x.type.replace(/_/g, ' ')} ${x.state}`).join(', ')}`;
   const lat = m.gemini_latency_ms ? ` · Gemini ${num(m.gemini_latency_ms / 1000, 1)} s` : '';
   const by = m.source !== 'fallback' ? esc(m.model)
     : m.model ? `answered by the rules (the answer from ${esc(m.model)} did not fit)` : 'answered by the rules, no AI used';
   $('source').innerHTML = `${why} · ${by}${lat} · ${clock(m.ts)}`;
   if (m.trigger.kind === 'question') { $('ask-form').querySelector('button').disabled = false; }
+  if ('note' in m) showNote(m.note, m.note_avoid);
+  careful();
+}
+
+// A gas alarm in another room: this room's own air may be fine, but it must not look like "all clear"
+// and its older advice ("no action needed", "use the AC") must not stand next to "do not switch anything".
+const LOOKS_FINE = ['GOOD', 'CLEAR', 'WAITING'];
+function careful() {
+  if (!state.gasElsewhere) return;
+  $('explanation').textContent = 'The gas alarm in the building comes first. New advice for this room follows when it is over.';
+  $('badges').innerHTML = '<span class="badge neutral">fixed rule, no AI</span>';
+  $('auto-actions').innerHTML = '<li class="muted">Nothing switched</li>';
+  $('advice-actions').innerHTML = `<li><b>Do not switch anything on or off</b><span>Leave calmly, away from: ${esc(state.gasElsewhere)}</span></li>`;
+  if (!LOOKS_FINE.includes($('status').dataset.status)) return;
+  $('status').dataset.status = 'CAREFUL';
+  $('status-word').textContent = STATUS_WORD.CAREFUL;
+  $('headline').textContent = `This room's air is fine, but there is a gas alarm: ${state.gasElsewhere}`;
+}
+function renderFan() {
+  const m = state.fan;
+  if (!m) return;
+  $('fan').className = `fan ${m.fan_locked ? 'locked' : m.fan_on ? 'on' : ''}`;
+  $('fan-text').textContent = m.fan_locked ? `Fan LOCKED (${m.fan_on ? 'on' : 'off'})`
+    : `${m.fan_on ? 'Fan ON' : 'Fan off'}${state.gasElsewhere ? ', held (gas alarm)' : ''}`;
 }
 
 // Hover/tap a number: where did it come from?
@@ -162,7 +190,8 @@ function renderLedger(summary) {
   if (summary) {
     const tested = summary.kept + summary.broken;
     $('ledger-score').innerHTML = tested
-      ? `Promises kept: <b>${summary.kept} of ${tested}</b> (${summary.accuracy_pct}%)${summary.not_followed ? ` · ${summary.not_followed} advice not followed` : ''}`
+      ? `Promises kept: <b>${summary.kept} of ${tested}</b> (${summary.accuracy_pct}%)${summary.not_followed ? ` · ${summary.not_followed} not followed in time` : ''}`
+      : summary.not_followed ? `No promise tested yet · ${summary.not_followed} not followed in time`
       : `${summary.made} promise${summary.made === 1 ? '' : 's'} made, waiting for the check`;
   }
   const items = [...state.promises.values()].reverse();
@@ -170,7 +199,7 @@ function renderLedger(summary) {
     const open = p.status === 'open';
     const progress = open ? Math.max(0, Math.min(1, (state.simNowS - p.made_s) / (p.due_s - p.made_s))) : 1;
     const verdict = open ? `due in ${Math.max(0, Math.ceil((p.due_s - state.simNowS) / 60))} min`
-      : { kept: 'KEPT', broken: 'BROKEN', not_followed: 'NOT FOLLOWED' }[p.status];
+      : { kept: 'KEPT', broken: 'BROKEN', not_followed: p.window_open_s > 0 ? 'FOLLOWED LATE' : 'NOT FOLLOWED' }[p.status];
     const nums = open ? `${num(p.from_ppm)} → forecast ${num(p.predicted_ppm)} ppm`
       : `forecast ${num(p.predicted_ppm)} · actual ${num(p.actual_ppm)} ppm`;
     return `<li class="promise ${p.status}"><div class="row"><span class="what">${PROMISE_TEXT[p.action] || p.action}</span>`
@@ -224,6 +253,7 @@ function calmCheck() {
   $('status-word').textContent = active ? 'Checking' : 'All clear';
   $('headline').textContent = active ? 'Something changed: the AI answer is on its way'
     : 'The rules see no problem right now';
+  careful();
 }
 
 // Gas alarm: the status band turns to Hazard at once, before any AI answer
@@ -246,13 +276,18 @@ function resetForScenario(name, label) {
   $('status').dataset.status = 'WAITING';
   $('status-word').textContent = 'Listening';
   $('headline').textContent = label;
+  clearAnswer();
+  showNote(null);
+  const chips = QUESTIONS[name] || [];
+  $('ask-chips').innerHTML = chips.map((q) => `<button type="button">${esc(q)}</button>`).join('');
+  careful();
+}
+function clearAnswer() {
   $('explanation').textContent = 'No AI answer yet. The AI is called only when something changes.';
   $('badges').innerHTML = '';
   $('auto-actions').innerHTML = '<li class="muted">Nothing yet</li>';
   $('advice-actions').innerHTML = '<li class="muted">Nothing yet</li>';
   $('source').textContent = '';
-  const chips = QUESTIONS[name] || [];
-  $('ask-chips').innerHTML = chips.map((q) => `<button type="button">${esc(q)}</button>`).join('');
 }
 
 // ---------------- MQTT ----------------
@@ -311,9 +346,10 @@ const handlers = {
     $('alarm-steps').innerHTML = (m.steps || []).map((s) => `<li>${esc(s)}</li>`).join('');
   },
   actuators: (m) => {
-    $('fan').className = `fan ${m.fan_locked ? 'locked' : m.fan_on ? 'on' : ''}`;
-    $('fan-text').textContent = m.fan_locked ? `Fan LOCKED (${m.fan_on ? 'on' : 'off'})` : m.fan_on ? 'Fan ON' : 'Fan off';
+    state.fan = m;
+    renderFan();
   },
+  ask: (m) => { if (typeof m.note === 'string') showNote(m.note); },      // someone in the room typed a note
   events: (m) => {
     // Old events closed because a new scenario started are bookkeeping, not news for the user
     if (m.reason === 'scenario changed' || (m.scenario && state.scenario && m.scenario !== state.scenario)) return;
@@ -380,13 +416,25 @@ function noteRoom(id, kind, m) {
 function renderTabs() {
   const tabs = [...rooms.entries()].sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }));
   $('rooms').innerHTML = '<a class="room-tab home" href="./">Building</a>' + tabs.map(([id, r]) => {
-    const status = r.alarm ? 'HAZARD' : r.status;
+    const status = r.alarm ? 'HAZARD' : state.gasAlert && LOOKS_FINE.includes(r.status) ? 'CAREFUL' : r.status;
     return `<a class="room-tab" href="room.html?room=${encodeURIComponent(id)}" data-status="${esc(status)}"`
       + `${id === ROOM_ID ? ' aria-current="page"' : ''}><span class="dot"></span>${esc(r.name)}</a>`;
   }).join('');
 }
 // Alerts that come from OTHER rooms (a gas leak next door) or from several rooms at once (smog)
 function renderBuilding(active) {
+  const gas = (Array.isArray(active) ? active : []).find((b) => b.type === 'building_gas_alert' && !b.rooms.includes(ROOM_ID));
+  const before = state.gasElsewhere;
+  state.gasElsewhere = gas ? gas.room_names.join(', ') : null;
+  state.gasAlert = (Array.isArray(active) ? active : []).some((b) => b.type === 'building_gas_alert');
+  renderTabs();
+  if (gas) careful();
+  else if (before && !state.alarm) {                                      // over: show the room's own state again
+    $('status').dataset.status = 'WAITING';
+    clearAnswer();
+    if (state.lastDecision && state.lastDecision.scenario === state.scenario) renderDecision(state.lastDecision); else calmCheck();
+  }
+  renderFan();
   const list = (Array.isArray(active) ? active : [])
     .filter((b) => !(b.type === 'building_gas_alert' && b.rooms.length === 1 && b.rooms[0] === ROOM_ID));
   $('bldg').hidden = !list.length;
@@ -408,6 +456,18 @@ function ask(q) {
 }
 $('ask-form').addEventListener('submit', (e) => { e.preventDefault(); ask($('ask-input').value); $('ask-input').value = ''; });
 $('ask-chips').addEventListener('click', (e) => { if (e.target.tagName === 'BUTTON') ask(e.target.textContent); });
+
+// ---------------- a note about the room: something no sensor or fixed rule can know ----------------
+const AVOID_WORDS = { fan_on: 'the fan', advise_open_window: 'opening the window', advise_close_window: 'closing the window', advise_ac: 'the AC', advise_break: 'leaving the room' };
+function showNote(text, avoid) {
+  const words = (avoid || []).map((a) => AVOID_WORDS[a]).filter(Boolean);
+  $('note-avoid').textContent = words.length ? ` It avoids: ${words.join(', ')}.` : '';
+  $('note-now').hidden = !text;
+  $('note-text').textContent = text || '';
+}
+const sendNote = (note) => { client.publish(`${ROOM}/ask`, JSON.stringify({ note })); showNote(note); };
+$('note-form').addEventListener('submit', (e) => { e.preventDefault(); const v = $('note-input').value.trim(); if (v) sendNote(v); $('note-input').value = ''; });
+$('note-clear').addEventListener('click', () => sendNote(''));
 
 // ---------------- "Show details" (remembered in this browser) ----------------
 function showDetails(on) {

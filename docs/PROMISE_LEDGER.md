@@ -30,7 +30,7 @@ language models make numbers up.
    |---|---|
    | **kept** | within tolerance (max of 50 ppm or 15% of the promised change) |
    | **broken** | outside tolerance, and the gap is **diagnosed** |
-   | **not followed** | advice nobody followed (window still shut), so it is not counted as wrong |
+   | **not followed** | nobody followed the advice in time: the window stayed shut, or was open for less than 80% of the 10 minutes. The forecast was not tested, so it counts as neither right nor wrong |
 
 5. **A broken promise is evidence, not a failure to hide.** The gap is converted into "extra
    people equivalent" using the same physics (how much one person adds in t minutes at the

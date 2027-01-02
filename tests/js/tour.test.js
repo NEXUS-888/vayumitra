@@ -46,3 +46,20 @@ test('jumping into a story brings its promises and events along, after the story
   assert.ok(list[0][1].endsWith('/scenario'));
   assert.ok(list.filter((m) => m[1].endsWith('/ledger')).every((m) => m[2].scenario === 'clogged_fan'));
 });
+
+test('listen story: the note is there, and the AI asks for the window, never the fan', () => {
+  const s = step('listen', 2);
+  const note = seen(step('listen', 1), 'room1').filter((m) => m[1].endsWith('/ask') && m[2].note).at(-1);
+  assert.match(note[2].note, /exam/i);
+  const d = at(s, 'vayumitra/room1/ai/decision');
+  assert.equal(d.source, 'replay');
+  assert.deepEqual(d.note_avoid, ['fan_on']);
+  assert.deepEqual(d.decision.actions.map((a) => a.type), ['advise_open_window']);
+  assert.equal(at(s, 'vayumitra/room1/actuators').fan_on, false);
+});
+
+test('trust story: the text and the promise next to it show the same forecast', () => {
+  const d = at(step('trust', 1), 'vayumitra/room1/ai/decision');
+  const promise = seen(step('trust', 1), 'room1').filter((m) => m[1].endsWith('/ledger') && m[2].event === 'made').at(-1)[2];
+  for (const ppm of [promise.from_ppm, promise.predicted_ppm]) assert.ok(d.decision.explanation.replace(/,/g, '').includes(String(ppm)), `${ppm} ppm`);
+});

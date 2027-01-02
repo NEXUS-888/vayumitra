@@ -32,8 +32,8 @@ Then open:
 - **Node-RED flow:** http://localhost:1880
 
 Three edge containers (Classroom, Kitchen, Office) play [`buildings/demo.yaml`](../buildings/demo.yaml) in sync at
-20× speed, about 10 minutes per loop: a busy morning, a gas leak in the kitchen, a smog day, a pan fire,
-and a quiet evening when the classroom fan gets audited. All 11 scenarios appear. **Replay mode** (default)
+20× speed, about 12 minutes per loop: a busy morning, a gas leak in the kitchen, a smog day, a pan fire,
+a quiet evening when the classroom fan gets audited, and an exam. All 13 scenarios appear. **Replay mode** (default)
 answers with the real Gemini responses recorded in `recorded/`, so no API key is needed.
 
 **Test Lab (inject anything, no hardware):**
@@ -42,7 +42,7 @@ answers with the real Gemini responses recorded in `recorded/`, so no API key is
 docker compose -f docker-compose.yml -f docker-compose.lab.yml up -d --build
 ```
 
-Open http://localhost:1880/copilot/lab.html. Play any of 21 situations with one click (the 11 scenarios, 5 extra
+Open http://localhost:1880/copilot/lab.html. Play any of 23 situations with one click (the 13 scenarios, 5 extra
 ones such as a sensor glitch, 5 for the whole building), or set values yourself: people, window, fire, gas leak,
 outside weather, broken sensors, or a forced reading. The page lists what *should* happen and ticks it when it does.
 Only the input is yours; the rules, the AI checks and the gas alarm are the normal ones, and no order can switch the

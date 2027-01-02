@@ -1,4 +1,4 @@
-// The guided tour of the web demo: three short stories for someone with 3 minutes.
+// The guided tour of the web demo: four short stories for someone with 3 minutes.
 // Each step opens one real page, plays a few seconds of the recording, stops, and points at one
 // thing. tests/js/tour.test.js replays the recording to check that the words are true.
 //
@@ -26,6 +26,15 @@ const STORIES = {
         text: 'Is the format right? Is every number real? Is the action safe? If Gemini fails twice, fixed rules answer instead.' },
       { page: 'fool.html', show: '#fool', title: 'Now try to fool it',
         text: 'Pick a bad answer or write your own. The same check code that runs in the real system runs here in your browser.' },
+    ],
+  },
+  listen: {
+    name: 'It listens to you',
+    steps: [
+      { page: 'room.html?room=room1', from: 586500, hold: 589500, show: '#note-form', title: 'Somebody types: exam, keep it quiet',
+        text: 'No sensor can measure an exam. When the air gets stale, our fixed rule alone would switch on the loud fan.' },
+      { page: 'room.html?room=room1', from: 593000, hold: 596000, show: '.actions', title: 'So it asks for the window, not the fan',
+        text: 'Gemini read the note and ruled out the fan. From then on, fixed code holds every answer to that. This is what we use AI for.' },
     ],
   },
   mistake: {

@@ -36,23 +36,23 @@ that symmetry on purpose: it hides a weak fan inside the physics, and VayuMitra 
 
 ## Honest notes
 
-- **The checks verify numbers and actions, not every word.** Two real recorded answers (`recorded/clogged_fan.json`)
-  show the limit. Gemini wrote "Last promise was broken" when the ledger said the advice was *not followed*
-  (the window stayed shut). It also wrote "opening the window will bring CO2 down to 1090 ppm" when CO2 was
-  1086 ppm: 1,090 is the real forecast (the rise slows from 1,370 to 1,090), but "down" is wrong. Every number
-  was grounded, so both answers passed. Prompt rules 2 and 6 now cover these cases; the recorded answers stay
-  exactly as Gemini wrote them, because we never edit recorded AI output.
+- **The checks verify numbers and actions, not every word.** Our first recordings (13 December 2026) had two answers with
+  true numbers in wrong sentences: CO2 going "down to 1090 ppm" when it was 1086, and "the last promise was broken" when the
+  advice was only *not followed*. The checks now refuse both, and we asked Gemini again for that story (the old answers are in
+  the git history; we never edit an answer). Ordinary words can still be wrong.
+- **A note is only as good as the AI's reading of it.** Gemini first ignored "the fan is very loud" more than once. Now it must
+  list the actions a note rules out, and code enforces that list. If it misreads the note, the wrong list is enforced, but
+  only for comfort actions, never for the alarm. If Gemini cannot be reached before it has read the note, the rules answer
+  without it.
 - **Prompt size:** Round 1 estimated ~300 tokens, which was the context alone. Real calls also carry the fixed
   rules and the answer format: a median 1,108 input tokens (1,084 text-only, 2,197 with a photo), measured.
-- **Building recording:** 1 of its 40 AI decisions came from the rule-based fallback, because the replay had no
-  recorded Gemini answer for that moment (a noise event in the clogged-fan room). It still passed all three checks.
-- **Snapshots:** the web-demo photos were re-blurred on 2026-12-19 with the improved two-detector blur. Face
-  counts inside the recorded messages (for example "5 faces blurred") come from the earlier detector.
+- **Building recording:** 5 of its 47 AI decisions came from the rule-based fallback, because the replay had no
+  recorded Gemini answer for that moment. They still passed all three checks.
 
 ## Roadmap to the finale (January 2027)
 
 - Live demo on real hardware: ESP32 sensor node + Raspberry Pi 4 hub ([docs/HARDWARE.md](HARDWARE.md)); a phone camera's people count feeds the occupancy rule.
-- Kannada and Hindi answers (the language field already exists in the context).
+- Kannada and Hindi answers (a note typed in Hindi already works; the answers are still in English).
 - 20 scenarios with human 1–5 relevance ratings.
 - Promises for AC and window-closing advice (needs an outdoor sensor and a thermal model).
 - More ESP32 nodes = more rooms (the software already runs many rooms; each device only needs its own `ROOM_ID`).

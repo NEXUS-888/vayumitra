@@ -11,7 +11,7 @@ context.js  ── ~350 tokens of JSON + a FACT SHEET (every number with its sou
    ▼
 [replay: recorded real answer]  or  [quota.js ─► Gemini (gemini.js) with blurred photo]
    ▼
-validate.js + policy.js:  1 schema   2 grounding   3 action policy
+validate.js, grounding.js, policy.js:  1 schema   2 grounding   3 action policy
    │  fail ─► one retry with the errors appended ─► still fail ─► fallback.js (rule-based)
    ▼
 approved fan command ─► MQTT ─► edge (which still refuses it if locked)
@@ -42,21 +42,39 @@ from `forecast_10min`; choose only allowed actions; you cannot control the alarm
 HAZARD only for an active gas hazard; admit a broken promise using its diagnosis; headline ≤ 12
 words, explanation ≤ 60 words; JSON only.
 
+## When problems pull in opposite directions, and when people speak up
+
+Fixed rules are enough for one clear problem. They are not enough for these two, so here the AI decides:
+
+- **Conflicts** (`stale_and_smog`): stale air wants the window open, smog wants it shut. The rules only set the limits (with
+  very poor outdoor air, 121 µg/m³ PM2.5 or more, window and fan stay off until CO₂ passes 2,000 ppm). The AI gets a CO₂ *and*
+  a PM2.5 forecast for each option, weighs them, and says what it gave up.
+- **The occupant's note**: people type a wish on the room page ("Exam going on, please keep it quiet"). It is a wish, never an
+  order: it cannot change a limit, a check or the alarm. The AI does the part rules cannot: it reads the note and lists the
+  actions it rules out (`note_avoid`). From then on code holds everybody to that list, also later answers and the rule-based
+  fallback, until the note changes. Above 2,000 ppm CO₂ breathing comes first and the list no longer counts.
+
+What this adds, measured with and without the AI: [results/AI_VS_RULES.md](../results/AI_VS_RULES.md).
+
 ## The three checks
 
 1. **Schema** (`validate.js`): JSON object; exactly the six fields; allowed status, action types
    and confidence; headline ≤ 12 words; explanation ≤ 60 words; `fan_on` needs a whole-number
    duration; `advise_ac` needs a setpoint and mode; no extra fields (so no `override_safety`).
-2. **Grounding** (`validate.js`): every number in the headline, explanation and action reasons must
+2. **Grounding** (`grounding.js`): every number in the headline, explanation and action reasons must
    match a fact-sheet value (exact, or the same number rounded the way the AI wrote it), a photo
    observation, or an action parameter. Names with digits (CO2, PM2.5, PM10, Rs/R0) are ignored.
+   The number must also *mean* the same thing: units must fit (a noise value is no CO₂ value), "CO2 is N ppm" must be the
+   reading now, "down to N" must be lower than now, number words count too ("six people"), and "the promise was broken" is
+   refused when it was not. A stock photo proves nothing about the room, so its head count is no fact.
    Output: a map *number → source*, used by the UI to underline numbers with hover sources.
 3. **Action policy** (`policy.js`): fan 5–30 min; AC 22–28 °C; no fan commands while the fan is locked
    or a hazard is active; nothing an active event forbids (e.g. opening the window during outdoor
-   pollution, the fan for heat or damp air); one fan command per 5 minutes; HAZARD status if and only
+   pollution, the fan for heat or damp air); "leave the room" only for gas or fire; no "no action" while a problem has a
+   fix that nobody has started; one fan command per 5 minutes; HAZARD status if and only
    if a gas hazard is active.
 
-**Red team:** `tests/js/bad_responses.json` holds 22 deliberately bad answers (invented numbers,
+**Red team:** `tests/js/bad_responses.json` holds 31 deliberately bad answers (invented numbers,
 invented forecasts, unit-scaled numbers, fan during a leak, `silence_alarm`, `unlock_fan`, 300-word
 essays, extra fields, …). Every one must be blocked: `tests/js/adversarial.test.js`.
 

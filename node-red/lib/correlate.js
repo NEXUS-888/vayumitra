@@ -3,7 +3,7 @@
 //
 // Times are SIMULATION time (from each message's `ts`), so a sped-up demo behaves exactly
 // like real time. One engine per room; in Node-RED it lives in that room's slot (engineFor).
-const { RULES } = require('./rules');
+const { RULES, adviceNow } = require('./rules');
 const topics = require('./topics');
 const { per } = require('./rooms');
 
@@ -83,7 +83,7 @@ function createEngine(room = topics.DEFAULT_ROOM) {
         evidence: s.event.evidence,
         summary: s.event.summary,
         reasons: s.event.reasons,
-        advice: rule.advice,
+        advice: adviceNow(rule, f || {}),
         ...extra,
       },
     };

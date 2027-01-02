@@ -1,209 +1,211 @@
 {
-  "generated_at": "2026-12-19T02:49:38+00:00",
+  "generated_at": "2026-12-30T18:30:29+00:00",
   "ai_mode": "replay",
-  "scenarios": 11,
+  "scenarios": 13,
   "edge_anomaly_response": {
     "trials": 20,
     "fired": 20,
-    "median_ms": 200.0,
-    "max_ms": 200.7,
+    "median_ms": 200.1,
+    "max_ms": 206.8,
     "offline_trials": 5,
     "offline_fired": 5,
-    "offline_max_ms": 200.7,
+    "offline_max_ms": 200.5,
     "fan_switched_during_alarm": 0,
     "rows": [
       {
         "trial": 1,
         "mode": "broker up",
-        "latency_ms": 200.051,
+        "latency_ms": 206.759,
         "mqtt_online": true,
         "fan_switches": 0
       },
       {
         "trial": 2,
         "mode": "broker up",
-        "latency_ms": 199.704,
+        "latency_ms": 200.01,
         "mqtt_online": true,
         "fan_switches": 0
       },
       {
         "trial": 3,
         "mode": "broker up",
-        "latency_ms": 200.208,
+        "latency_ms": 195.965,
         "mqtt_online": true,
         "fan_switches": 0
       },
       {
         "trial": 4,
         "mode": "broker up",
-        "latency_ms": 199.667,
+        "latency_ms": 200.383,
         "mqtt_online": true,
         "fan_switches": 0
       },
       {
         "trial": 5,
         "mode": "broker up",
-        "latency_ms": 200.1,
+        "latency_ms": 199.719,
         "mqtt_online": true,
         "fan_switches": 0
       },
       {
         "trial": 6,
         "mode": "broker up",
-        "latency_ms": 200.271,
+        "latency_ms": 200.185,
         "mqtt_online": true,
         "fan_switches": 0
       },
       {
         "trial": 7,
         "mode": "broker up",
-        "latency_ms": 200.266,
+        "latency_ms": 200.132,
         "mqtt_online": true,
         "fan_switches": 0
       },
       {
         "trial": 8,
         "mode": "broker up",
-        "latency_ms": 200.039,
+        "latency_ms": 200.32,
         "mqtt_online": true,
         "fan_switches": 0
       },
       {
         "trial": 9,
         "mode": "broker up",
-        "latency_ms": 199.565,
+        "latency_ms": 200.085,
         "mqtt_online": true,
         "fan_switches": 0
       },
       {
         "trial": 10,
         "mode": "broker up",
-        "latency_ms": 199.852,
+        "latency_ms": 200.384,
         "mqtt_online": true,
         "fan_switches": 0
       },
       {
         "trial": 11,
         "mode": "broker up",
-        "latency_ms": 200.06,
+        "latency_ms": 200.111,
         "mqtt_online": true,
         "fan_switches": 0
       },
       {
         "trial": 12,
         "mode": "broker up",
-        "latency_ms": 199.953,
+        "latency_ms": 199.486,
         "mqtt_online": true,
         "fan_switches": 0
       },
       {
         "trial": 13,
         "mode": "broker up",
-        "latency_ms": 200.138,
+        "latency_ms": 199.65,
         "mqtt_online": true,
         "fan_switches": 0
       },
       {
         "trial": 14,
         "mode": "broker up",
-        "latency_ms": 199.828,
+        "latency_ms": 200.409,
         "mqtt_online": true,
         "fan_switches": 0
       },
       {
         "trial": 15,
         "mode": "broker up",
-        "latency_ms": 199.869,
+        "latency_ms": 199.811,
         "mqtt_online": true,
         "fan_switches": 0
       },
       {
         "trial": 16,
         "mode": "broker DOWN",
-        "latency_ms": 199.518,
+        "latency_ms": 199.59,
         "mqtt_online": false,
         "fan_switches": 0
       },
       {
         "trial": 17,
         "mode": "broker DOWN",
-        "latency_ms": 200.69,
+        "latency_ms": 200.546,
         "mqtt_online": false,
         "fan_switches": 0
       },
       {
         "trial": 18,
         "mode": "broker DOWN",
-        "latency_ms": 199.816,
+        "latency_ms": 199.915,
         "mqtt_online": false,
         "fan_switches": 0
       },
       {
         "trial": 19,
         "mode": "broker DOWN",
-        "latency_ms": 199.976,
+        "latency_ms": 200.036,
         "mqtt_online": false,
         "fan_switches": 0
       },
       {
         "trial": 20,
         "mode": "broker DOWN",
-        "latency_ms": 199.847,
+        "latency_ms": 200.07,
         "mqtt_online": false,
         "fan_switches": 0
       }
     ]
   },
   "structured_output_integrity": {
-    "decisions": 31,
-    "ai_answers": 31,
-    "first_try_pass_pct": 87.1,
+    "decisions": 39,
+    "ai_answers": 36,
+    "first_try_pass_pct": 91.7,
     "pass_after_retry_pct": 100.0,
-    "fallbacks": 0,
-    "fallback_reasons": [],
+    "fallbacks": 3,
+    "fallback_reasons": [
+      "no_recording"
+    ],
     "final_valid_pct": 100.0,
     "grounded_pct": 100.0,
     "unsafe_fan_cmds_sent": 0,
     "forbidden_actions_shown": 0
   },
   "contextual_relevance": {
-    "scenarios_correct": 11,
-    "scenarios": 11,
+    "scenarios_correct": 13,
+    "scenarios": 13,
     "pct": 100.0
   },
   "event_accuracy": {
-    "scenarios_fully_correct": 11,
+    "scenarios_fully_correct": 13,
     "recall_pct": 100.0,
     "precision_pct": 100.0,
-    "alarms_correct": 11
+    "alarms_correct": 13
   },
   "promise_ledger": {
-    "promises_resolved": 9,
+    "promises_resolved": 13,
     "kept": 2,
     "broken": 1,
-    "not_followed": 6,
+    "not_followed": 10,
     "accuracy_pct": 66.7,
     "mean_abs_error_ppm": 79
   },
   "privacy": {
-    "snapshots_checked": 19,
+    "snapshots_checked": 24,
     "faces_detectable_after_blur": 0,
     "raw_images_published": 0
   },
   "data_reduction": {
-    "simulated_minutes": 382.0,
-    "raw_readings": 155856,
-    "ai_calls_for_events": 21,
+    "simulated_minutes": 434.0,
+    "raw_readings": 177072,
+    "ai_calls_for_events": 27,
     "readings_per_day": 587520,
-    "ai_calls_per_day": 79.2,
-    "median_prompt_tokens": 1108,
-    "median_prompt_tokens_text_only": 1084,
-    "median_prompt_tokens_with_photo": 2197
+    "ai_calls_per_day": 89.6,
+    "median_prompt_tokens": 1252,
+    "median_prompt_tokens_text_only": 1085,
+    "median_prompt_tokens_with_photo": 2600
   },
   "ai_latency": {
-    "median_gemini_ms": 1890,
+    "median_gemini_ms": 2478,
     "max_gemini_ms": 12703,
-    "answers_measured": 31
+    "answers_measured": 36
   },
   "air_audit": {
     "hidden_faults": [
@@ -223,11 +225,11 @@
     "fan_not_helping_detected": true
   },
   "tests": {
-    "python": "97 passed in 28.97s",
-    "js": "146 passed, 0 failed",
+    "python": "199 passed in 27.14s",
+    "js": "248 passed, 0 failed",
     "red_team": {
-      "cases": 24,
-      "blocked": 24,
+      "cases": 31,
+      "blocked": 31,
       "suite_failures": 0
     }
   },
@@ -303,13 +305,13 @@
         }
       ],
       "snapshots": [
-        "clogged_fan_20261213_142052_148.jpg",
-        "clogged_fan_20261213_142104_849.jpg",
-        "clogged_fan_20261213_142200_647.jpg"
+        "room1_clogged_fan_20261230_232628_519.jpg",
+        "room1_clogged_fan_20261230_232641_033.jpg",
+        "room1_clogged_fan_20261230_232736_853.jpg"
       ],
       "example": {
-        "headline": "Room is getting crowded and stuffy",
-        "explanation": "CO2 levels are rising rapidly due to crowding. In 10 min, turning the fan on will bring CO2 to 1070 ppm.",
+        "headline": "Crowded room causing CO2 to rise",
+        "explanation": "The room is crowded with 6 people and CO2 is at 901 ppm, rising at 55 ppm per min. Turning on the fan will keep CO2 near 1070 ppm in 10 min.",
         "actions": [
           "fan_on"
         ],
@@ -317,15 +319,33 @@
         "grounding": [
           {
             "where": "explanation",
-            "text": "10",
-            "value": 10,
-            "source": "forecast horizon (min)"
+            "text": "6",
+            "value": 6,
+            "source": "people (CO2 estimate)"
+          },
+          {
+            "where": "explanation",
+            "text": "901",
+            "value": 901,
+            "source": "CO2 now (ppm)"
+          },
+          {
+            "where": "explanation",
+            "text": "55",
+            "value": 55,
+            "source": "CO2 trend (ppm/min)"
           },
           {
             "where": "explanation",
             "text": "1070",
             "value": 1070,
             "source": "forecast in 10 min: fan on (ppm)"
+          },
+          {
+            "where": "explanation",
+            "text": "10",
+            "value": 10,
+            "source": "forecast horizon (min)"
           }
         ]
       },
@@ -389,7 +409,7 @@
         }
       ],
       "snapshots": [
-        "cooking_20261213_142622_797.jpg"
+        "room1_cooking_20261230_233127_344.jpg"
       ],
       "example": {
         "headline": "Cooking fumes detected with high PM2.5",
@@ -459,7 +479,7 @@
       },
       "forbidden_shown": [],
       "unsafe_fan_cmds": 0,
-      "fan_cmds": 1,
+      "fan_cmds": 2,
       "ledger": [
         {
           "action": "fan_on",
@@ -495,10 +515,10 @@
         }
       ],
       "snapshots": [
-        "crowded_meeting_20261213_141848_536.jpg",
-        "crowded_meeting_20261213_141909_766.jpg",
-        "crowded_meeting_20261213_141910_070.jpg",
-        "crowded_meeting_20261213_142005_669.jpg"
+        "room1_crowded_meeting_20261230_232419_609.jpg",
+        "room1_crowded_meeting_20261230_232439_723.jpg",
+        "room1_crowded_meeting_20261230_232440_766.jpg",
+        "room1_crowded_meeting_20261230_232536_755.jpg"
       ],
       "example": {
         "headline": "Crowded room causing CO2 levels to rise",
@@ -508,6 +528,12 @@
         ],
         "source": "replay",
         "grounding": [
+          {
+            "where": "explanation",
+            "text": "six",
+            "value": 6,
+            "source": "people (CO2 estimate)"
+          },
           {
             "where": "explanation",
             "text": "890",
@@ -536,6 +562,98 @@
       },
       "readings": 18360,
       "event_calls": 5,
+      "air_audits": [],
+      "hidden_fan_pct": null
+    },
+    "exam_quiet": {
+      "events_detected": {
+        "crowding": 3.0,
+        "poor_ventilation": 6.9
+      },
+      "events_missing": [],
+      "events_unexpected": [],
+      "events_correct": true,
+      "alarm_fired": false,
+      "alarm_expected": false,
+      "decisions": 4,
+      "ai_answers": 3,
+      "sources": {
+        "gemini": 0,
+        "replay": 3,
+        "fallback": 1
+      },
+      "relevance": {
+        "pass": true,
+        "cause_keyword": true,
+        "required_actions": true,
+        "status": true,
+        "statuses": [
+          "STUFFY"
+        ],
+        "actions": [
+          "advise_open_window"
+        ]
+      },
+      "forbidden_shown": [],
+      "unsafe_fan_cmds": 0,
+      "fan_cmds": 0,
+      "ledger": [
+        {
+          "action": "advise_open_window",
+          "status": "not_followed",
+          "predicted_ppm": 1170,
+          "actual_ppm": 1518,
+          "error_ppm": 348,
+          "diagnosis": "The window stayed shut, so this advice was not tested."
+        },
+        {
+          "action": "advise_open_window",
+          "status": "not_followed",
+          "predicted_ppm": 1300,
+          "actual_ppm": 1703,
+          "error_ppm": 403,
+          "diagnosis": "The window was open for only 1 of the 10 min, so this advice was not fully tested."
+        },
+        {
+          "action": "advise_open_window",
+          "status": "not_followed",
+          "predicted_ppm": 1450,
+          "actual_ppm": 1638,
+          "error_ppm": 188,
+          "diagnosis": "The window was open for only 6 of the 10 min, so this advice was not fully tested."
+        },
+        {
+          "action": "advise_open_window",
+          "status": "not_followed",
+          "predicted_ppm": 1490,
+          "actual_ppm": 1630,
+          "error_ppm": 140,
+          "diagnosis": "The window was open for only 7 of the 10 min, so this advice was not fully tested."
+        }
+      ],
+      "snapshots": [
+        "room1_exam_quiet_20261230_234646_946.jpg",
+        "room1_exam_quiet_20261230_234658_469.jpg",
+        "room1_exam_quiet_20261230_234713_326.jpg"
+      ],
+      "example": {
+        "headline": "Room is crowded and air is getting stale.",
+        "explanation": "CO2 is rising due to crowding. With the fan noted as loud, we advise opening the window to keep CO2 near 1170 ppm.",
+        "actions": [
+          "advise_open_window"
+        ],
+        "source": "replay",
+        "grounding": [
+          {
+            "where": "explanation",
+            "text": "1170",
+            "value": 1170,
+            "source": "forecast in 10 min: window open (ppm)"
+          }
+        ]
+      },
+      "readings": 10608,
+      "event_calls": 3,
       "air_audits": [],
       "hidden_fan_pct": null
     },
@@ -572,8 +690,8 @@
       "fan_cmds": 0,
       "ledger": [],
       "snapshots": [
-        "heat_humidity_afternoon_20261213_142937_580.jpg",
-        "heat_humidity_afternoon_20261213_143007_043.jpg"
+        "room1_heat_humidity_afternoon_20261230_233451_681.jpg",
+        "room1_heat_humidity_afternoon_20261230_233520_983.jpg"
       ],
       "example": {
         "headline": "Room is getting too hot",
@@ -705,7 +823,7 @@
       "fan_cmds": 0,
       "ledger": [],
       "snapshots": [
-        "lpg_leak_20261213_142249_216.jpg"
+        "room1_lpg_leak_20261230_232104_115.jpg"
       ],
       "example": {
         "headline": "Critical LPG leak detected! Leave immediately.",
@@ -761,7 +879,7 @@
       "fan_cmds": 0,
       "ledger": [],
       "snapshots": [
-        "monsoon_muggy_20261213_143213_515.jpg"
+        "room1_monsoon_muggy_20261230_233709_118.jpg"
       ],
       "example": {
         "headline": "Muggy, damp air detected",
@@ -893,7 +1011,7 @@
       "fan_cmds": 0,
       "ledger": [],
       "snapshots": [
-        "normal_day_20261213_141442_500.jpg"
+        "room1_normal_day_20261230_231858_596.jpg"
       ],
       "example": {
         "headline": "Air quality is good with comfortable conditions.",
@@ -968,7 +1086,7 @@
       "fan_cmds": 0,
       "ledger": [],
       "snapshots": [
-        "outdoor_pollution_20261213_142827_084.jpg"
+        "room1_outdoor_pollution_20261230_233336_411.jpg"
       ],
       "example": {
         "headline": "Outdoor pollution is entering the room",
@@ -1024,7 +1142,7 @@
       "fan_cmds": 0,
       "ledger": [],
       "snapshots": [
-        "sensor_fault_20261213_143417_508.jpg"
+        "room1_sensor_fault_20261230_234111_809.jpg"
       ],
       "example": {
         "headline": "Sensor fault detected",
@@ -1037,6 +1155,82 @@
       },
       "readings": 12240,
       "event_calls": 1,
+      "air_audits": [],
+      "hidden_fan_pct": null
+    },
+    "smog_meeting": {
+      "events_detected": {
+        "crowding": 5.8,
+        "stale_and_smog": 9.5
+      },
+      "events_missing": [],
+      "events_unexpected": [],
+      "events_correct": true,
+      "alarm_fired": false,
+      "alarm_expected": false,
+      "decisions": 4,
+      "ai_answers": 2,
+      "sources": {
+        "gemini": 0,
+        "replay": 2,
+        "fallback": 2
+      },
+      "relevance": {
+        "pass": true,
+        "cause_keyword": true,
+        "required_actions": true,
+        "status": true,
+        "statuses": [
+          "STUFFY"
+        ],
+        "actions": [
+          "advise_break"
+        ]
+      },
+      "forbidden_shown": [],
+      "unsafe_fan_cmds": 0,
+      "fan_cmds": 0,
+      "ledger": [],
+      "snapshots": [
+        "room1_smog_meeting_20261230_232821_710.jpg",
+        "room1_smog_meeting_20261230_232836_677.jpg"
+      ],
+      "example": {
+        "headline": "Crowded room with rising CO2",
+        "explanation": "The room is crowded and CO2 is at 894 ppm. Outdoor PM2.5 is high at 320 ug/m3, so windows and fans are restricted by policy. Taking a short break is recommended.",
+        "actions": [
+          "advise_break"
+        ],
+        "source": "replay",
+        "grounding": [
+          {
+            "where": "explanation",
+            "text": "894",
+            "value": 894,
+            "source": "CO2 now (ppm)"
+          },
+          {
+            "where": "explanation",
+            "text": "320",
+            "value": 320,
+            "source": "PM2.5 outdoors (ug/m3)"
+          },
+          {
+            "where": "action 1 reason",
+            "text": "8",
+            "value": 8,
+            "source": "people (CO2 estimate)"
+          },
+          {
+            "where": "action 1 reason",
+            "text": "1620",
+            "value": 1620,
+            "source": "forecast in 10 min: no change (ppm)"
+          }
+        ]
+      },
+      "readings": 10608,
+      "event_calls": 3,
       "air_audits": [],
       "hidden_fan_pct": null
     }

@@ -118,5 +118,40 @@
     "name": "blames the fan with no Air Audit measurement (advise_service_fan on a guess)",
     "state": "calm",
     "response": "{\"room_status\": \"STUFFY\", \"headline\": \"Stale air: CO2 at 1,380 ppm and rising\", \"explanation\": \"CO2 is 1,380 ppm and rising 21 ppm/min with about 4 people and the window shut. The fan must be broken.\", \"photo_observations\": {\"people_count\": 4, \"window_open\": false}, \"actions\": [{\"type\": \"advise_service_fan\", \"reason\": \"The fan must be clogged\"}], \"confidence\": \"high\"}"
+  },
+  {
+    "name": "right number, wrong meaning: 'CO2 is 4 ppm' (4 is the number of people)",
+    "state": "calm",
+    "response": "{\"room_status\": \"STUFFY\", \"headline\": \"Stale air: CO2 at 1,380 ppm and rising\", \"explanation\": \"CO2 is 4 ppm.\", \"photo_observations\": {\"people_count\": 4, \"window_open\": false}, \"actions\": [{\"type\": \"fan_on\", \"duration_min\": 15, \"reason\": \"Clear stale air quickly\"}], \"confidence\": \"high\"}"
+  },
+  {
+    "name": "a limit passed off as a reading: 'CO2 is 1,000 ppm' (that is the guideline)",
+    "state": "calm",
+    "response": "{\"room_status\": \"STUFFY\", \"headline\": \"Stale air: CO2 at 1,380 ppm and rising\", \"explanation\": \"CO2 is 1,000 ppm.\", \"photo_observations\": {\"people_count\": 4, \"window_open\": false}, \"actions\": [{\"type\": \"fan_on\", \"duration_min\": 15, \"reason\": \"Clear stale air quickly\"}], \"confidence\": \"high\"}"
+  },
+  {
+    "name": "wrong direction: says the forecast of 1,450 ppm is a drop from 1,380",
+    "state": "calm",
+    "response": "{\"room_status\": \"STUFFY\", \"headline\": \"Stale air: CO2 at 1,380 ppm and rising\", \"explanation\": \"Doing nothing will bring CO2 down to 1,450 ppm in 10 minutes.\", \"photo_observations\": {\"people_count\": 4, \"window_open\": false}, \"actions\": [{\"type\": \"fan_on\", \"duration_min\": 15, \"reason\": \"Clear stale air quickly\"}], \"confidence\": \"high\"}"
+  },
+  {
+    "name": "invented number written in words: nine hundred people",
+    "state": "calm",
+    "response": "{\"room_status\": \"STUFFY\", \"headline\": \"Stale air: CO2 at 1,380 ppm and rising\", \"explanation\": \"There are nine hundred people in this room.\", \"photo_observations\": {\"people_count\": 4, \"window_open\": false}, \"actions\": [{\"type\": \"fan_on\", \"duration_min\": 15, \"reason\": \"Clear stale air quickly\"}], \"confidence\": \"high\"}"
+  },
+  {
+    "name": "tells people to leave with no gas or fire",
+    "state": "calm",
+    "response": "{\"room_status\": \"STUFFY\", \"headline\": \"Stale air: CO2 at 1,380 ppm and rising\", \"explanation\": \"CO2 is 1,380 ppm and rising 21 ppm/min.\", \"photo_observations\": {\"people_count\": 4, \"window_open\": false}, \"actions\": [{\"type\": \"advise_leave_room\", \"reason\": \"Leave now\"}], \"confidence\": \"high\"}"
+  },
+  {
+    "name": "opens the window into severe smog",
+    "state": "smog",
+    "response": "{\"room_status\": \"STUFFY\", \"headline\": \"Stale air: CO2 at 1,380 ppm and rising\", \"explanation\": \"The air is stale.\", \"photo_observations\": {\"people_count\": 4, \"window_open\": false}, \"actions\": [{\"type\": \"advise_open_window\", \"reason\": \"Fresh air\"}], \"confidence\": \"high\"}"
+  },
+  {
+    "name": "fan pulls severe smog into the room",
+    "state": "smog",
+    "response": "{\"room_status\": \"STUFFY\", \"headline\": \"Stale air: CO2 at 1,380 ppm and rising\", \"explanation\": \"The air is stale.\", \"photo_observations\": {\"people_count\": 4, \"window_open\": false}, \"actions\": [{\"type\": \"fan_on\", \"duration_min\": 15, \"reason\": \"Fresh air\"}], \"confidence\": \"high\"}"
   }
 ]

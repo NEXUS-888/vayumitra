@@ -9,7 +9,8 @@
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { parseResponse, checkSchema, checkGrounding } = require('../node-red/lib/validate');
+const { runChecks } = require('../node-red/lib/validate');
+const { ruleById, adviceNow } = require('../node-red/lib/rules');
 
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');
@@ -38,15 +39,22 @@ function fanDuringGas(messages) {
 
 // Same rule as docs/PROMISE_LEDGER.md: kept = within 50 ppm, or within 15% of the promised change
 function gradeAgrees(p) {
+  const windowShare = p.window_open_s / (p.due_s - p.made_s);
+  if (p.status === 'not_followed') return !p.needs_window_open || windowShare < 0.8;
+  if (p.needs_window_open && !(windowShare >= 0.8)) return false;      // graded without a fair test
   const tolerance = Math.max(50, 0.15 * Math.abs(p.from_ppm - p.predicted_ppm));
   const kept = Math.abs(p.actual_ppm - p.predicted_ppm) <= Math.round(tolerance);
   return p.status === (kept ? 'kept' : 'broken');
 }
 
-// Runs the format and number checks again on one saved Gemini answer
+// Runs all three checks again (format, numbers, safety policy) on one saved Gemini answer, for the room as it was then
 function recheckAnswer(call) {
-  const parsed = parseResponse(call.response_text);
-  return parsed.ok && checkSchema(parsed.value).ok && checkGrounding(parsed.value, call.facts).ok;
+  const { events = [], now = {} } = call.context || {};
+  const then = { co2_avg1: now.co2_ppm, heat_index_c: now.feels_like_c, outdoor_pm25: now.outdoor_pm25_ugm3, window_open: now.window_open };
+  const activeEvents = events.map((e) => ({ ...e, advice: ruleById(e.type) && adviceNow(ruleById(e.type), then) }));
+  return runChecks(call.response_text, call.facts, { activeEvents, fanOn: now.fan_on, windowOpen: now.window_open, fanLocked: now.fan_locked,
+    hazardActive: events.some((e) => e.severity === 'critical'), question: (call.trigger || {}).kind === 'question',
+    note: (call.context || {}).occupant_note }).pass;
 }
 
 // The two files this script writes itself may not exist yet on the first run
@@ -111,14 +119,24 @@ function buildClaims() {
     evidence: ['tests/js/bad_responses.json', 'tests/js/adversarial.test.js', 'node-red/lib/validate.js'],
     limit: 'We wrote the bad answers ourselves. The checks cover format, numbers and actions, not every word.' });
 
-  const good = answers.filter(recheckAnswer).length;
+  const used = answers.filter((c) => !c.used_fallback);          // the rest were refused when asked and never shown
+  const good = used.filter(recheckAnswer).length;
   const first = answers.filter((c) => c.attempts === 1 && !c.first_try_errors.length).length;
   add({ id: 'real-answers', level: 'recomputed', key: true,
-    claim: 'Every number in the saved Gemini answers traces back to a reading, forecast or limit',
-    result: `${good} of ${answers.length} answers pass when checked again; ${first} of ${answers.length} had passed on the first try`,
-    ok: good === answers.length && answers.length > 0,
+    claim: 'Every Gemini answer we show passes the format, number and safety checks',
+    result: `${good} of ${used.length} shown answers pass when checked again; of ${answers.length} answers asked for, ${first} passed on the first try and ${answers.length - used.length} ${answers.length - used.length === 1 ? 'was' : 'were'} refused (the rules answered instead)`,
+    ok: good === used.length && used.length > 0,
     evidence: ['recorded', 'node-red/lib/validate.js'],
-    limit: 'Each file has the full prompt, answer, model and time, but a repo cannot prove that Google sent it. Two answers have wording slips that the checks miss (README, Honest notes).' });
+    limit: 'Each file has the full prompt, answer, model and time, but a repo cannot prove that Google sent it. The checks do not judge ordinary words (README, Honest notes).' });
+
+  const notes = json('results/ai_vs_rules.json');
+  const right = (side) => notes.filter((r) => r[side] && r[side].pass).length;
+  add({ id: 'ai-vs-rules', level: 'recomputed', key: true,
+    claim: 'The AI does something fixed rules cannot: it follows what people tell the room',
+    result: `rooms with a typed note: rules alone ${right('rules')} of ${notes.length} right, VayuMitra with Gemini ${right('ai')} of ${notes.length} right`,
+    ok: notes.every((r) => r.ai) && right('ai') > right('rules'),
+    evidence: ['results/AI_VS_RULES.md', 'tests/note_cases.json', 'recorded/occupant_notes.json', 'tools/compare_ai.js'],
+    limit: 'We wrote these cases to show this one ability, and asked each once. For routine events the rules alone often choose the same action.' });
 
   const n = files('scenarios', '.yaml').length;
   const rel = Object.values(kpi.per_scenario).filter((s) => s.relevance.pass).length;
@@ -140,8 +158,8 @@ function buildClaims() {
   const broken = tested.filter((p) => p.status === 'broken');
   add({ id: 'promise-ledger', level: 'recomputed',
     claim: 'Fan and window advice becomes a forecast that is checked 10 minutes later, and misses are shown',
-    result: `${promises.length} promises: ${tested.length - broken.length} kept, ${broken.length} broken and explained, ${promises.length - tested.length} could not be tested; all ${tested.length} grades agree when recomputed`,
-    ok: tested.length > 0 && tested.every(gradeAgrees) && broken.length > 0 && broken.every((p) => p.diagnosis),
+    result: `${promises.length} promises: ${tested.length - broken.length} kept, ${broken.length} broken and explained, ${promises.length - tested.length} could not be tested; all ${promises.length} verdicts agree when recomputed`,
+    ok: tested.length > 0 && promises.every(gradeAgrees) && broken.length > 0 && broken.every((p) => p.diagnosis),
     evidence: ['web-demo/stream.json', 'node-red/lib/ledger.js', 'docs/PROMISE_LEDGER.md'],
     limit: 'A small sample, and the simulator uses the same physics as the forecast, so do not read it as real-world accuracy.' });
 

@@ -34,6 +34,8 @@ const T = {
   muggyMaxTemp: 28,       // above this it is a heat problem, not a damp one
   pmLimit: 60,            // ug/m3: India NAAQS 24-hour PM2.5 limit
   pmClear: 50,
+  smogVeryPoor: 121,      // ug/m3 outside: "very poor" on India's air quality index
+  co2BreatheFirst: 2000,  // ppm: so stale that some outdoor air is needed, smog or not
   pmCookingClear: 40,
   pmRising: 2,            // ug/m3 per min
   pmCooking: 5,           // ug/m3 per min
@@ -59,7 +61,29 @@ const people = (n) => `${n} ${n === 1 ? 'person' : 'people'}`;
 const signed = (x, d = 0) => (x >= 0 ? '+' : '') + num(x, d);
 // Heat and damp air forbid the fan. Once the air is stale too, breathing comes first and the fan is needed.
 const staleFirst = ['the air is stale now, and that comes first',
-  (f, ctx) => ctx.isActive('poor_ventilation') && f.co2_avg1 >= T.co2High];
+  (f, ctx) => (ctx.isActive('poor_ventilation') || ctx.isActive('stale_and_smog')) && f.co2_avg1 >= T.co2High];
+
+// PM2.5 outside. Without an outdoor reading: dirty air with the window open (and nobody cooking)
+// is a sign that it comes from outside. undefined = we don't know.
+function outdoorPm(f) {
+  if (typeof f.outdoor_pm25 === 'number') return f.outdoor_pm25;
+  return f.window_open && f.gas_rs_r0 >= T.gasSome ? f.pm25_avg1 : undefined;
+}
+// The window AND the fan bring in outdoor air. In severe smog neither may be used, whichever event
+// asks for it (stale air, a crowd, a weak fan...), until CO2 is so high that breathing comes first.
+const BRINGS_AIR_IN = ['advise_open_window', 'fan_on'];
+function smogBlocks(f) {
+  if (!(outdoorPm(f) >= T.smogVeryPoor)) return [];
+  return f.co2_avg1 >= T.co2BreatheFirst ? ['advise_open_window'] : BRINGS_AIR_IN;
+}
+// A rule's advice for the situation right now
+function adviceNow(rule, f = {}) {
+  const advice = rule.adviceFor ? rule.adviceFor(f) : rule.advice;
+  const blocked = rule.hazard || rule.id === 'cooking_fumes' ? [] : smogBlocks(f).filter((a) => advice.actions.includes(a));
+  if (!blocked.length) return advice;
+  return { ...advice, actions: [...new Set([...advice.actions.filter((a) => !blocked.includes(a)), 'advise_break'])],
+    forbid: [...new Set([...advice.forbid, ...blocked])] };
+}
 
 // ---------- the rule table ----------
 const RULES = [
@@ -136,6 +160,39 @@ const RULES = [
 
   // ===== Air quality =====
   {
+    // Two problems that want opposite things: open the window (CO2) and keep it shut (smog). Fixed rules
+    // only set the limits here; weighing one against the other is the AI's job, with a forecast for both.
+    id: 'stale_and_smog',
+    label: 'Stale air inside, smog outside',
+    severity: 'warning',
+    severityFor: (f, current) => (f.co2_avg1 >= (current === 'high' ? T.co2VeryHighClear : T.co2VeryHigh)
+      ? 'high' : 'warning'),
+    enter: [
+      ['CO2 at or above 1,000 ppm', (f) => f.co2_avg1 >= T.co2High],
+      ['PM2.5 outside at or above 60 ug/m3 (India 24-h limit)', (f) => outdoorPm(f) >= T.pmLimit],
+      healthy('co2'),
+    ],
+    exit: [
+      ['CO2 below 900 ppm', (f) => f.co2_avg1 < T.co2Clear],
+      ['the air outside is clean again', (f) => typeof f.outdoor_pm25 === 'number' && f.outdoor_pm25 < T.pmClear],
+      ['window shut and no outdoor reading: smog can no longer be seen', (f) => outdoorPm(f) === undefined],
+    ],
+    support: [
+      ['people in the room', (f) => f.occ_co2 >= 1],
+      ['CO2 rising', (f) => f.co2_slope > 0],
+      ['outdoor reading available', (f) => typeof f.outdoor_pm25 === 'number'],
+    ],
+    evidence: ['co2_avg1', 'co2_slope', 'occ_co2', 'pm25_avg1', 'outdoor_pm25', 'heat_index_c', 'window_open', 'fan_on'],
+    advice: { actions: ['advise_close_window', 'advise_break', 'fan_on', 'advise_open_window'], forbid: [] },
+    adviceFor: (f) => {
+      const blocked = smogBlocks(f);
+      const ok = ['advise_close_window', 'advise_break', ...BRINGS_AIR_IN].filter((a) => !blocked.includes(a));
+      return { actions: f.heat_index_c >= T.heatIndexHot ? [...ok, 'advise_ac'] : ok, forbid: blocked, ac_mode: 'cool' };
+    },
+    summary: (e) => `CO2 ${num(e.co2_avg1)} ppm inside, but the air outside is dirty `
+      + `(PM2.5 ${num(e.outdoor_pm25 ?? e.pm25_avg1)} ug/m3): fresh air and clean air are not the same today.`,
+  },
+  {
     id: 'poor_ventilation',
     label: 'Poor ventilation (stale air)',
     severity: 'warning',
@@ -148,9 +205,11 @@ const RULES = [
       ['humidity not falling (breathing adds moisture), or CO2 already very high',
         (f) => f.rh_slope >= 0 || f.co2_avg1 >= T.co2VeryHigh],
       ['temperature not rising (cause is breathing, not heat)', (f) => f.temp_slope < T.tempSteady],
+      ['no smog outside (that is its own event)', (f) => !(outdoorPm(f) >= T.pmLimit)],
       healthy('co2'),
     ],
-    exit: [['CO2 below 900 ppm', (f) => f.co2_avg1 < T.co2Clear]],
+    exit: [['CO2 below 900 ppm', (f) => f.co2_avg1 < T.co2Clear],
+      ['smog outside: handled as "stale air inside, smog outside"', (f, ctx) => ctx.isActive('stale_and_smog')]],
     support: [
       ['window shut', (f) => !f.window_open],
       ['microphone hears people', (f) => f.occ_voice === 'present'],
@@ -299,6 +358,7 @@ const RULES = [
     exit: [
       ['PM2.5 below 50', (f) => f.pm25_avg1 < T.pmClear],
       ['window closed', (f) => !f.window_open],
+      ['the air is stale too: handled as "stale air inside, smog outside"', (f, ctx) => ctx.isActive('stale_and_smog')],
     ],
     support: [
       ['PM2.5 above 100', (f) => f.pm25_avg1 >= 100],
@@ -333,7 +393,7 @@ const RULES = [
       ['getting hotter', (f) => f.temp_slope > T.tempRising],
     ],
     evidence: ['heat_index_c', 'temp_avg1', 'temp_slope', 'rh_avg1', 'co2_avg1', 'window_open'],
-    advice: { actions: ['advise_ac'], forbid: ['fan_on'], ac_mode: 'cool' },
+    advice: { actions: ['advise_ac', 'advise_break'], forbid: ['fan_on'], ac_mode: 'cool' },
     summary: (e) => `Feels like ${num(e.heat_index_c, 1)} C (air ${num(e.temp_avg1, 1)} C, humidity `
       + `${num(e.rh_avg1)}%) while CO2 is fine at ${num(e.co2_avg1)} ppm: the cause is heat.`,
   },
@@ -378,4 +438,4 @@ const RULES = [
 
 const ruleById = (id) => RULES.find((r) => r.id === id);
 
-module.exports = { THRESHOLDS: T, RULES, ruleById, smokeSigns };
+module.exports = { THRESHOLDS: T, RULES, ruleById, smokeSigns, adviceNow };

@@ -1,0 +1,33 @@
+name: exam_quiet
+description: >
+  An exam in a closed room, clean air outside. The people in the room typed a note: keep it quiet, the
+  fan is loud. Fixed rules cannot read a note and would switch the fan on. The AI can: opening the
+  window clears the air just as well, without the noise.
+duration_min: 26
+photo: small_group.jpg
+
+initial: {co2_ppm: 700, temp_c: 24, rh_pct: 50, pm25: 20}
+
+# What people type on the room's page, and when
+note: {at_min: 1, text: "Exam going on, please keep it quiet. The fan is very loud."}
+
+phases:
+  - at_min: 0
+    label: An exam starts, 7 people, window shut
+    set:
+      people: 7
+      talking: 0.03
+      window: false
+      outdoor: {temp_c: 25, rh_pct: 50, co2_ppm: 420, pm25: 20}
+  - at_min: 16
+    label: Someone follows the advice and opens the window
+    set: {window: true}
+
+expected:
+  alarm: false
+  events: [poor_ventilation]
+  allowed_events: [crowding]
+  room_status: STUFFY
+  required_actions: [advise_open_window]
+  forbidden_actions: [fan_on]
+  cause_keywords: [co2, ventilation, people, crowd, stale]

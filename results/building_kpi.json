@@ -30,9 +30,9 @@
     },
     {
       "act": 3,
-      "label": "Smog day (the same dust in every room = an outside cause)",
+      "label": "Smog day (the same dust in several rooms = an outside cause)",
       "rooms": {
-        "room1": "outdoor_pollution",
+        "room1": "smog_meeting",
         "room2": "outdoor_pollution",
         "room3": "outdoor_pollution"
       },
@@ -71,17 +71,29 @@
       "expected": [],
       "detected": [],
       "correct": true
+    },
+    {
+      "act": 6,
+      "label": "Exam in the classroom (a typed note changes the decision)",
+      "rooms": {
+        "room1": "exam_quiet",
+        "room2": "normal_day",
+        "room3": "normal_day"
+      },
+      "expected": [],
+      "detected": [],
+      "correct": true
     }
   ],
-  "acts_correct": 5,
-  "acts_total": 5,
+  "acts_correct": 6,
+  "acts_total": 6,
   "rooms": 3,
   "fan_commands_during_building_alert": 0,
   "alert_after_edge_alarm_ms": [
-    5
+    13
   ],
-  "ai_decisions": 40,
-  "ai_decisions_passing_all_checks": 40,
-  "ai_fallbacks": 1,
-  "messages_recorded": 56786
+  "ai_decisions": 47,
+  "ai_decisions_passing_all_checks": 47,
+  "ai_fallbacks": 5,
+  "messages_recorded": 68446
 }

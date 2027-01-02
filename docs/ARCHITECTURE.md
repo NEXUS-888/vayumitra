@@ -95,7 +95,7 @@ detectors. The microphone reports only a noise level and a "speech share".
 | 3 | **Correlation, not single thresholds** | Smoke vs LPG vs cooking from one gas sensor + particles + heat + humidity; stale air vs outdoor smog need *opposite* window advice | `node-red/lib/rules.js`, `tests/js/scenarios.test.js` |
 | 4 | **People from three sources** | CO₂ mass balance, voice activity, camera | `edge/features.py`, rule `occupancy_mismatch` |
 | 5 | **Closed loop** | After switching the fan on it checks CO₂ really falls; if not, it escalates | rule `fan_not_helping`, Promise Ledger |
-| 6 | **Verified AI with traceable numbers** | Every Gemini answer passes schema, grounding and action-policy checks; in the UI every number is underlined with its source; a 24-case red team is 100% blocked | `node-red/lib/validate.js`, `policy.js`, `tests/js/adversarial.test.js` |
+| 6 | **Verified AI with traceable numbers** | Every Gemini answer passes schema, grounding and action-policy checks; in the UI every number is underlined with its source; a 31-case red team is 100% blocked | `node-red/lib/validate.js`, `policy.js`, `tests/js/adversarial.test.js` |
 | 7 | **Privacy-first camera** | No video. One photo only when needed; faces blurred on the device and re-checked before anything leaves | `edge/camera.py`, `tests/python/test_camera_privacy.py` |
 
 Plus full transparency: every prompt sent to Gemini and every answer is saved in [`recorded/`](../recorded/).
@@ -107,7 +107,7 @@ edge/          room model, sensors, safety rule, features, Air Audit, camera blu
                building mode, Test Lab room, KPI runner, building recorder
 node-red/      flows.json + lib/ (rules, correlate, rooms, building, trigger, context, forecast, ledger,
                prompt, gemini, quota, validate, policy, fallback, replay, pipeline) + public/ (building, room + Test Lab pages)
-scenarios/     11 scenario stories (YAML), one with a hidden fault
+scenarios/     13 scenario stories (YAML), one with a hidden fault
 buildings/     demo.yaml: which room plays which story, act by act
 recorded/      every real Gemini prompt and answer
 results/       KPI_REPORT.md, kpi.json, building_kpi.json, LOAD_TEST.md, screenshots

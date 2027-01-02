@@ -6,11 +6,12 @@
 // Pure logic: Gemini, the camera, the clock and storage come in through `d`, so unit tests
 // run with a mock Gemini and never touch the real API.
 const { buildContext } = require('./context');
-const { buildRequest, userText } = require('./prompt');
+const { buildRequest, userText, isStock } = require('./prompt');
 const { runChecks, checkSchema, checkGrounding } = require('./validate');
 const { checkPolicy } = require('./policy');
 const { fallbackDecision, numberFree } = require('./fallback');
 const { extractText, promptTokens } = require('./gemini');
+const { THRESHOLDS: T } = require('./rules');
 const { achFor, HORIZON_MIN } = require('./forecast');
 
 const CAMERA_EVENTS = ['poor_ventilation', 'crowding', 'heat_discomfort', 'occupancy_mismatch'];
@@ -28,6 +29,7 @@ function primaryChange(batch) {
 function makeKey(batch, counters) {
   // A question keeps the same key however often it is asked (replay finds its recorded answer)
   if (batch.kind === 'question') return `ask|${slug(batch.question)}|1`;
+  if (batch.kind === 'note') return `note|${slug(batch.note) || 'removed'}|1`;
   const base = `${primaryChange(batch).type}|${primaryChange(batch).state}`;
   counters[base] = (counters[base] || 0) + 1;
   return `${base}|${counters[base]}`;
@@ -69,11 +71,13 @@ async function decide(batch, d) {
   let events = d.events || [];
   const room = d.room || {};
   let hazardActive = events.some((e) => e.severity === 'critical');
-  const state = { fanLocked: Boolean(room.fanLocked), fanOn: Boolean(room.fanOn), hazardActive,
+  const state = { fanLocked: Boolean(room.fanLocked), fanOn: Boolean(room.fanOn), windowOpen: (d.features || {}).window_open, hazardActive,
     buildingHold: Boolean(room.buildingHold), activeEvents: events,
-    lastFanCmdS: room.lastFanCmdS ?? null, nowS: d.nowS };
+    lastFanCmdS: room.lastFanCmdS ?? null, nowS: d.nowS, question: batch.kind === 'question', note: d.note || null,
+    breatheFirst: (d.features || {}).co2_avg1 >= T.co2BreatheFirst };
+  state.noteAvoid = state.breatheFirst || hazardActive ? [] : d.noteAvoid || [];
   const ctx = buildContext({ features: d.features, events, trigger: batch, room,
-    lastPromise: d.ledger ? d.ledger.last() : null, camera: d.camera || null, question: batch.question, lang: d.lang || 'en' });
+    lastPromise: d.ledger ? d.ledger.last() : null, camera: d.camera || null, question: batch.question, note: d.note, noteAvoid: state.noteAvoid, lang: d.lang || 'en' });
 
   let result = null;
   let source = 'fallback';
@@ -97,6 +101,7 @@ async function decide(batch, d) {
     fallbackReason = 'no_recording';
   } else if (d.mode === 'live' || d.mode === 'record') {
     const photo = needsPhoto(batch) && d.requestPhoto ? await d.requestPhoto() : null;
+    if (isStock(photo)) ctx.facts.push({ value: null, source: 'photo: stock' });
     let retryErrors = null;
     for (let attempt = 0; attempt < 2 && !result; attempt++) {
       const body = buildRequest({ contextText: ctx.text, photo, retryErrors });
@@ -143,7 +148,7 @@ async function decide(batch, d) {
   if (result) {
     decision = result.value; grounding = result.map; approved = result.approved; checks = result.checks;
   } else {
-    decision = fallbackDecision({ batch, events, reason: fallbackReason, waitS });
+    decision = fallbackDecision({ batch, events, reason: fallbackReason, waitS, windowOpen: (d.features || {}).window_open, fanOn: state.fanOn, avoid: state.noteAvoid });
     let pol = checkPolicy(decision, state);
     if (!pol.approved.length) {
       decision.actions = [{ type: 'no_action', reason: 'No safe device action right now' }];
@@ -163,7 +168,10 @@ async function decide(batch, d) {
 
   // ---- promise: physics forecast for the chosen ventilation action ----
   let promise = null;
-  const fc = ctx.context.forecast_10min;
+  // A replayed answer quotes the forecast it was given then. Use that one for the promise too, or the
+  // text and the promise next to it would show slightly different numbers.
+  const said = source === 'replay' && recorded.context && recorded.context.forecast_10min ? recorded.context : ctx.context;
+  const fc = said.forecast_10min;
   const f = d.features || {};
   const fanOn = approved.some((a) => a.type === 'fan_on');
   const windowAdvice = approved.some((a) => a.type === 'advise_open_window') && !f.window_open;
@@ -173,7 +181,7 @@ async function decide(batch, d) {
     const predicted = fc.co2_ppm[action];
     const p = d.ledger.add({
       action: fanOn ? 'fan_on' : 'advise_open_window', madeS: d.nowS, dueS: d.nowS + HORIZON_MIN * 60,
-      fromPpm: f.co2_avg1, predictedPpm: predicted, people: fc.assumes_people,
+      fromPpm: said.now.co2_ppm, predictedPpm: predicted, people: fc.assumes_people,
       ach: fanOn ? achFor(Boolean(f.window_open), true, f.fan_ach) : achFor(true, Boolean(room.fanOn), f.fan_ach),
       needsWindowOpen: !fanOn,
     });

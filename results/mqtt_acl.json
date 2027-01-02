@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-13 16:39",
-  "cases": 10,
-  "passed": 10,
+  "generated_at": "2026-12-30 21:53",
+  "cases": 13,
+  "passed": 13,
   "rows": [
     {
       "who": "room2",
@@ -36,12 +36,36 @@
       "what": "a device sends itself a fan command"
     },
     {
+      "who": "room2",
+      "topic": "vayumitra/room2/esp32",
+      "should_be_allowed": true,
+      "allowed": true,
+      "pass": true,
+      "what": "a room's ESP32 board sends its own readings"
+    },
+    {
+      "who": "room2",
+      "topic": "vayumitra/room1/esp32",
+      "should_be_allowed": false,
+      "allowed": false,
+      "pass": true,
+      "what": "a board fakes another room's board"
+    },
+    {
       "who": "viewer",
       "topic": "vayumitra/room1/ask",
       "should_be_allowed": true,
       "allowed": true,
       "pass": true,
-      "what": "a person asks a question"
+      "what": "a person asks a question or types a note"
+    },
+    {
+      "who": "viewer",
+      "topic": "vayumitra/building/aiswitch/set",
+      "should_be_allowed": false,
+      "allowed": false,
+      "pass": true,
+      "what": "a visitor flips the live AI switch"
     },
     {
       "who": "viewer",

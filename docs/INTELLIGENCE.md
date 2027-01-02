@@ -61,6 +61,7 @@ the UI, the AI and judges see *why* an event started.
 | `smoke_fire` | gas alarm (or gas falling fast) + PM2.5 rising ≥ 100/min + temperature rising + CO₂ rising | alarm cleared and smoke falling | Combustion: different hazard, different advice | leave room; **no fan switching** |
 | `cooking_fumes` | PM2.5 high/rising, gas sensor sees vapours but far above alarm, heat and humidity rising, not fire-fast | PM2.5 < 40 | Normal life: ventilate, no false alarm | fan / open window |
 | `outdoor_pollution` | window open, PM2.5 ≥ 60 and rising, CO₂ normal, no cooking vapours | PM2.5 < 50 / window closed | Opposite of stale air | **close window, never open** |
+| `stale_and_smog` | CO₂ high **and** very poor air outside (PM2.5 ≥ 60) | either one is over | The two fixes contradict each other, so no fixed answer is right | the AI weighs both forecasts; short break, keep the window shut |
 | `noisy_environment` | 5-min noise ≥ 55 dBA for 10 min | < 50 dBA | Comfort issue named in the problem statement | — |
 | `sensor_fault` | any sensor frozen or jumped impossibly | 2 min without faults | "Check the sensor", never a false alarm | check sensor; **no ventilation actions** |
 
@@ -75,7 +76,7 @@ Rules for all events:
 
 ### Proof
 
-`tests/js/scenarios.test.js` plays the real simulator output of all 11 scenarios
+`tests/js/scenarios.test.js` plays the real simulator output of all 13 scenarios
 (`tests/js/fixtures/`, made by `python -m edge.export_streams`) through the rule engine and checks
 that each produces its expected events and nothing unexpected.
 

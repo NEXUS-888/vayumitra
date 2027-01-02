@@ -26,7 +26,8 @@ checks (format, numbers, safety policy) run before anything is shown or switched
 |---|---|
 | Gas alarm and fan lock | `edge/safety.py`, `edge/actuators.py`, `firmware/esp32/vayumitra_node/gas_rule.h` |
 | Event rules | `node-red/lib/rules.js`, `node-red/lib/correlate.js` |
-| Checks on AI answers | `node-red/lib/validate.js`, `node-red/lib/policy.js` |
+| Checks on AI answers | `node-red/lib/validate.js`, `node-red/lib/grounding.js`, `node-red/lib/policy.js` |
+| Rules alone against Gemini | `tools/compare_ai.js`, `tests/note_cases.json`, `results/AI_VS_RULES.md` |
 | Forecasts and promises | `node-red/lib/forecast.js`, `node-red/lib/ledger.js` |
 | Weak-fan detection | `edge/air_audit.py` |
 | Alerts across rooms | `node-red/lib/building.js` |
@@ -35,6 +36,7 @@ checks (format, numbers, safety policy) run before anything is shown or switched
 
 - The results use simulated sensors. Only the ESP32 test used a real one, and it is shown by photos and a clip.
 - We wrote the scenarios, the rules and the tests ourselves. There is no outside test set yet.
+- The comparison with and without the AI has eight cases that we wrote ourselves, each asked once.
 - The simulator and the forecast share the same physics, so promise results are better than a real room would give.
 - The checks on AI answers cover format, numbers and actions. Wording can still be wrong: see [docs/HONEST_NOTES.md](docs/HONEST_NOTES.md).
 

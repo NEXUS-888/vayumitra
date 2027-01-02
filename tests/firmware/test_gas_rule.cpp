@@ -146,6 +146,7 @@ void test_calibration_rejects_missing_sensor() {
 }
 
 void test_calibration_accepts_normal_clean_air() {
+  CHECK(!calibrationLooksValid(3500.0f, 5000.0f));   // first switched on near gas: must not be saved as clean air
   CHECK(calibrationLooksValid(150.0f, 5000.0f));     // module with 1k load resistor
   CHECK(calibrationLooksValid(1500.0f, 5000.0f));    // module with 10k load resistor
 }

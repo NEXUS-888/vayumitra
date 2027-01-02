@@ -3,7 +3,7 @@
 // Plain JavaScript, no build step. Click a card to open that room's copilot.
 const HOST = location.hostname || 'localhost';
 if (new URLSearchParams(location.search).has('embed')) document.body.classList.add('embed');   // shown inside the Test Lab page
-const BROKER = `ws://${HOST}:9001`;
+const BROKER = location.protocol === 'https:' ? `wss://${HOST}:8884` : `ws://${HOST}:9001`;   // 8884 = mosquitto/production
 const ROOM_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$/;
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -12,8 +12,8 @@ const num = (x, d = 0) => (typeof x === 'number' && Number.isFinite(x)
 const clock = (ts) => (ts ? new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '');
 
 const STATUS_WORD = { GOOD: 'Good', STUFFY: 'Stuffy', UNCOMFORTABLE: 'Uncomfortable', HAZARD: 'Hazard',
-  SENSOR_FAULT: 'Sensor fault', WAITING: 'Listening', OFFLINE: 'Offline', CLEAR: 'All clear' };
-const RANK = { HAZARD: 5, OFFLINE: 4.5, SENSOR_FAULT: 4, UNCOMFORTABLE: 3, STUFFY: 2, WAITING: 1, GOOD: 0, CLEAR: 0 };
+  SENSOR_FAULT: 'Sensor fault', WAITING: 'Listening', OFFLINE: 'Offline', CLEAR: 'All clear', CAREFUL: 'Take care' };
+const RANK = { HAZARD: 5, OFFLINE: 4.5, SENSOR_FAULT: 4, UNCOMFORTABLE: 3, CAREFUL: 2.5, STUFFY: 2, WAITING: 1, GOOD: 0, CLEAR: 0 };
 
 const rooms = new Map();   // id -> room card state
 const OFFLINE_AFTER_MS = 60000;   // no readings for a minute = the device is probably off
@@ -33,7 +33,10 @@ function room(id) {
 const silentFor = (r) => Date.now() - (r.seenAt || pageOpened);
 // a gas alarm always shows first; then a device that stopped sending readings
 // No AI answer yet but readings arrive and the rules found nothing wrong: that is good news, say so
-const statusOf = (r) => (r.alarm ? 'HAZARD' : silentFor(r) > OFFLINE_AFTER_MS ? 'OFFLINE'
+// A gas alarm in another room: no room may look like "all clear" then
+const gasAlert = () => active.find((b) => b.type === 'building_gas_alert');
+const statusOf = (r) => { const s = ownStatus(r); return gasAlert() && ['GOOD', 'CLEAR', 'WAITING'].includes(s) ? 'CAREFUL' : s; };
+const ownStatus = (r) => (r.alarm ? 'HAZARD' : silentFor(r) > OFFLINE_AFTER_MS ? 'OFFLINE'
   : r.status === 'WAITING' && r.seenAt && !r.events.size ? 'CLEAR' : r.status);
 
 function card(r) {
@@ -47,6 +50,7 @@ function card(r) {
     + `<div class="b-status">${esc(STATUS_WORD[st] || st)}</div>`
     + `<p class="b-headline">${esc(r.alarm ? 'Gas alarm on the device: leave the room'
       : st === 'OFFLINE' ? `No readings for ${Math.round(silentFor(r) / 60000)} min: check the device and its network`
+        : st === 'CAREFUL' ? `Its own air is fine, but there is a gas alarm: ${gasAlert().room_names.join(', ')}`
         : st === 'CLEAR' ? 'The rules see no problem. The AI is asked only when something changes.'
           : r.headline || (r.seenAt ? 'Something changed: waiting for the checked AI answer' : 'Waiting for the first readings from the device'))}</p>`
     + '<dl class="b-nums">'
@@ -65,7 +69,7 @@ function render() {
   $('grid').innerHTML = list.map(card).join('') || '<p class="muted">No rooms yet. Start an edge device (docker compose up -d).</p>';
   const counts = {};
   for (const r of list) counts[statusOf(r)] = (counts[statusOf(r)] || 0) + 1;
-  const parts = ['HAZARD', 'OFFLINE', 'SENSOR_FAULT', 'UNCOMFORTABLE', 'STUFFY', 'GOOD', 'CLEAR', 'WAITING']
+  const parts = ['HAZARD', 'OFFLINE', 'SENSOR_FAULT', 'UNCOMFORTABLE', 'CAREFUL', 'STUFFY', 'GOOD', 'CLEAR', 'WAITING']
     .filter((s) => counts[s]).map((s) => `<span class="b-pill" data-status="${s}">${counts[s]} ${STATUS_WORD[s].toLowerCase()}</span>`);
   $('count').innerHTML = list.length ? `<b>${list.length} room${list.length === 1 ? '' : 's'}</b> ${parts.join(' ')}` : 'Waiting for the rooms to report…';
   const lead = list.find((r) => r.act);
@@ -78,6 +82,15 @@ function renderAlerts() {
     + `<p>${esc(b.summary)}</p><p class="b-advice">${esc(b.advice)}</p></div>`).join('');
 }
 
+// Only the web demo jumps in time: it then sends everything up to that moment again
+window.addEventListener('recording-jump', () => { log.length = 0; renderLog(); });
+// Newest last, in the order they arrive (the simulated rooms' clocks run fast, so times don't sort).
+// A message can come twice (a reconnect): take the old copy out first.
+function addToLog(list, m) {
+  const old = list.findIndex((e) => e.id === m.id && e.state === m.state && e.ts === m.ts);
+  if (old >= 0) list.splice(old, 1);
+  list.push(m);
+}
 function renderLog() {
   $('log').innerHTML = log.slice(-20).reverse().map((e) => `<li class="${esc(e.state)} ${esc(e.severity)}">`
     + `<span class="t">${clock(e.ts)}</span> <span class="ev">${esc(e.label)}</span> · ${e.state === 'ended' ? 'over' : e.state === 'updated' ? 'now in ' + esc(e.room_names.join(', ')) : 'started'}`
@@ -137,7 +150,7 @@ client.on('message', (topic, buf) => {
   if (topic === AI_SWITCH.state) { ai.show(m); return; }
   if (id === 'building') {
     if (kind === 'active' && Array.isArray(m.active)) { active = m.active; renderAlerts(); }
-    if (kind === 'events' && m.type) { log.push(m); renderLog(); }
+    if (kind === 'events' && m.type) { addToLog(log, m); renderLog(); }
     dirty = true;
     return;
   }

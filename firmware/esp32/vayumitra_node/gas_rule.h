@@ -19,10 +19,11 @@ inline float rsR0FromMv(float v_mv, float v0_mv, float vc_mv, float clean_ratio 
 }
 
 // Is this a believable clean-air voltage? Rejects a sensor that is not plugged in (about 0 V) and
-// "clean air" that is really gas or a wiring fault (close to the supply). Real modules read roughly
-// 0.1-2.5 V in clean air depending on their load resistor.
+// "clean air" that is really gas or a wiring fault. Real modules read roughly 0.1-2.5 V in clean air
+// depending on their load resistor, so anything above half the supply (2.5 V) is refused: calibrating
+// in gas would teach the board that gas is normal, and the alarm would stay silent.
 inline bool calibrationLooksValid(float v0_mv, float vc_mv) {
-  return v0_mv >= 60.0f && v0_mv <= 0.8f * vc_mv;
+  return v0_mv >= 60.0f && v0_mv <= 0.5f * vc_mv;
 }
 
 // The gas rule. Call onSample() for every reading (every 200 ms).

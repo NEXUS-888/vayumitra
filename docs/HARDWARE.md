@@ -85,7 +85,8 @@ persistence and hysteresis as `edge/safety.py`.
   (listed in a `simulated` field and labelled on screen) and publishes the normal telemetry and
   features. The simulated CO₂ reacts to the real window switch and the real fan. The gas alarm stays
   on the ESP32. Start it with `docker-compose.esp32.yml`, which also opens MQTT to the hotspot
-  network. Tested end to end with a laptop as the hub (27 December 2026); not yet run on a Pi 4.
+  network. Tested end to end with a laptop as the hub (27 December 2026); not yet run on a Pi 4
+  (checklist: [PI_HUB.md](PI_HUB.md)).
 - **To do:** `camera.py`: grabs a frame from the phone's IP Webcam URL instead of a stock photo; same
   detect → blur → re-check → save path.
 

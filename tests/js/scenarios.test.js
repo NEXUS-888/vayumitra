@@ -23,8 +23,9 @@ function play(file) {
   return { expected, events };
 }
 
-test('there is a fixture for all 11 scenarios', () => {
-  assert.equal(files.length, 11);
+test('there is a fixture for every scenario', () => {
+  const scenarios = fs.readdirSync(path.join(__dirname, '../../scenarios')).filter((f) => f.endsWith('.yaml'));
+  assert.equal(files.length, scenarios.length);
 });
 
 for (const file of files) {

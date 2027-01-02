@@ -35,6 +35,7 @@ const B = readResult('building_kpi.json');          // python -m edge.record_bui
 const LT = readResult('load_test.json');            // python tools/load_test.py
 const TOP = LT.levels[LT.levels.length - 1];
 const ACL = readResult('mqtt_acl.json');            // python tools/check_mqtt_acl.py
+const AVR = readResult('ai_vs_rules.json');         // node tools/compare_ai.js
 const DEMO_URL = 'nexus-888.github.io/vayumitra';
 // Demo video link (set VIDEO_URL when rebuilding once the video is uploaded; left off the slide until then)
 const VIDEO_URL = process.env.VIDEO_URL || '';
@@ -126,7 +127,7 @@ function arrow(slide, x1, y1, x2, y2) {
   slide.addText('VayuMitra', { placeholder: 'title' });
   n += 1;
   txt(slide, 'A GenAI indoor climate and safety copilot that checks its own work', { x: 0.8, y: 3.4, w: 11.7, h: 0.6, fontSize: 24, color: 'CFE3E0' });
-  txt(slide, 'Fixed rules only where lives are at stake. The AI decides the rest, and every answer is checked.', { x: 0.8, y: 4.1, w: 11.7, h: 0.5, fontSize: 18, italic: true, color: COL.white });
+  txt(slide, 'Fixed rules handle safety and routine cases. The AI handles conflicts and people’s needs, and every answer is checked.', { x: 0.8, y: 4.1, w: 11.9, h: 0.5, fontSize: 17, italic: true, color: COL.white });
   txt(slide, 'And every action is a promise: VayuMitra keeps its promises, and tells you when it can\'t.', { x: 0.8, y: 4.6, w: 11.7, h: 0.5, fontSize: 18, italic: true, color: 'E9C27A' });
   txt(slide, `Team Node Ninjas: Ankitha Jade · Sindhu G V · Vishal Gowda B\nSIC Hackathon 2026 · Problem 2 · ${REPO}`, { x: 0.8, y: 5.9, w: 11.7, h: 0.8, fontSize: 14, color: 'CFE3E0' });
   slide.addNotes('VayuMitra means air friend. Three ideas: a safety path the AI cannot touch, an AI whose every answer is checked, and a Promise Ledger that grades every action against a physics forecast.');
@@ -143,11 +144,11 @@ function arrow(slide, x1, y1, x2, y2) {
 
 // ===== 3. Core idea =====
 {
-  const slide = content('Our idea in three rules', 'Edge handles life safety alone. Gemini decides comfort and air quality. Every answer passes three checks, and every action is recorded as a promise.');
+  const slide = content('Our idea in three rules', 'Edge handles life safety alone. Rules detect and set limits. Gemini weighs conflicts, follows what people ask for and explains. Every answer passes three checks, and every action is recorded as a promise.');
   card(slide, 0.6, 1.5, 3.9, 3.4, { num: 1, title: 'Rules where lives are at stake', body: 'The gas alarm runs on the edge device, in about 200 ms, with the network down. It locks the fan: switching electrics in an LPG leak can spark.', fill: COL.paleRed, bodySize: 18 });
-  card(slide, 4.72, 1.5, 3.9, 3.4, { num: 2, title: 'The AI decides the rest', body: 'Thirteen correlation rules turn readings into events. Gemini is called only when something changes, sees a blurred photo, and explains in plain English.', bodySize: 18 });
+  card(slide, 4.72, 1.5, 3.9, 3.4, { num: 2, title: 'AI where rules get stuck', body: 'Stale air inside but smog outside? An exam, so no loud fan? Rules find the events and set the limits; Gemini weighs them, follows the note people typed, and explains.', bodySize: 18 });
   card(slide, 8.84, 1.5, 3.9, 3.4, { num: 3, title: 'Every answer checked, every action a promise', body: 'Schema, grounding (every number traced to a reading) and safety policy. Each action carries a physics forecast that is checked 10 minutes later.', bodySize: 18 });
-  txt(slide, 'Fixed rules only where lives are at stake. The AI decides the rest, and every answer is checked.', { x: 0.6, y: 5.3, w: 12.1, h: 0.9, fontSize: 22, bold: true, color: COL.teal, align: 'center', valign: 'middle' });
+  txt(slide, 'Fixed rules handle safety and routine cases. The AI handles conflicts and people’s needs, and every answer is checked.', { x: 0.6, y: 5.3, w: 12.1, h: 0.9, fontSize: 22, bold: true, color: COL.teal, align: 'center', valign: 'middle' });
 }
 
 // ===== 4. Architecture =====
@@ -158,14 +159,14 @@ function arrow(slide, x1, y1, x2, y2) {
     txt(slide, title, { x: x + 0.2, y: y + 0.15, w: w - 0.4, h: 0.45, fontSize: 16, bold: true });
     txt(slide, body, { x: x + 0.2, y: y + 0.65, w: w - 0.4, h: h - 0.8, fontSize: 13, color: COL.ink });
   };
-  box(0.6, 1.55, 3.6, 4.6, 'Edge (one per room)', 'Today: Python, simulated · finale: ESP32\n\nPhysics room model → sensors (SCD40, PMS5003, MQ-2, INMP441, reed switch)\n\nGas safety rule: alarm + fan lock, offline\n\nFeatures: trends, feels-like, people from CO₂, Air Audit (real fan from CO₂ decay)\n\nCamera: faces blurred on device', COL.paleRed);
+  box(0.6, 1.55, 3.6, 4.6, 'Edge (one per room)', 'Today: Python, simulated · finale: ESP32\n\nPhysics room model → simulated CO₂, dust, gas, sound, temperature. Real on our ESP32: MQ-2 gas, DHT11, INMP441 mic, window switch\n\nGas safety rule: alarm + fan lock, offline\n\nFeatures: trends, feels-like, people from CO₂, Air Audit (real fan from CO₂ decay)\n\nCamera: faces blurred on device', COL.paleRed);
   box(4.85, 1.55, 3.6, 4.6, 'Docker · MING stack', 'Mosquitto: private MQTT broker\n\nNode-RED: correlation rules, AI pipeline, 3 checks, Promise Ledger\n\nTelegraf → InfluxDB → Grafana', COL.tealPale);
   box(9.1, 1.55, 3.6, 2.1, 'Gemini Flash', 'Free tier · quota guard at 50% · structured JSON · blurred photo', COL.paleAmber);
   box(9.1, 4.05, 3.6, 2.1, 'Copilot web UI', 'MQTT over WebSockets · traceable numbers · Promise Ledger · safety banner', COL.tealPale);
   arrow(slide, 4.2, 3.4, 4.85, 3.4);
   arrow(slide, 8.45, 2.6, 9.1, 2.6);
   arrow(slide, 8.45, 5.1, 9.1, 5.1);
-  txt(slide, 'telemetry · features · alarm', { x: 3.9, y: 3.5, w: 1.3, h: 0.6, fontSize: 10, color: COL.grey, align: 'center' });
+  txt(slide, 'readings, features, alarm', { x: 4.2, y: 3.5, w: 0.65, h: 0.7, fontSize: 9, color: COL.grey, align: 'center' });
   txt(slide, 'approved fan command goes back to the edge, which still refuses it while the fan is locked', { x: 0.6, y: 6.3, w: 12.1, h: 0.4, fontSize: 13, italic: true, color: COL.grey });
 }
 
@@ -176,7 +177,7 @@ function arrow(slide, x1, y1, x2, y2) {
   const steps = [
     ['Raw readings', 'CO₂, temperature, humidity, PM, noise every 5 s; gas every 200 ms'],
     ['Features (edge)', 'Trends, NOAA feels-like, dew point, people from the CO₂ mass balance, voice, frozen-sensor detection'],
-    ['Events (rules)', '13 readable rules with persistence, hysteresis and confidence; the reasons travel with the event'],
+    ['Events (rules)', 'Readable rules with persistence, hysteresis and confidence; the reasons travel with the event'],
     ['Checked AI decision', `~${fmt(dr.median_prompt_tokens_text_only)}-token prompt (median, measured; ~${fmt(dr.median_prompt_tokens_with_photo)} with a blurred photo) → Gemini → 3 checks → action + promise`],
   ];
   steps.forEach(([t, b], i) => {
@@ -204,7 +205,7 @@ function arrow(slide, x1, y1, x2, y2) {
 {
   const slide = content('Correlation, not single thresholds', `Event accuracy on all scenarios: ${ev.scenarios_fully_correct} of ${K.scenarios} fully correct, recall ${fmt(ev.recall_pct)}%, precision ${fmt(ev.precision_pct)}%.`);
   card(slide, 0.6, 1.5, 5.95, 2.45, { num: 1, title: 'Smoke vs LPG vs cooking', body: 'One gas sensor. Fire adds fast smoke, heat and CO₂ and dries the air; cooking adds slower particles and steam, far above the alarm; LPG adds none of these.' });
-  card(slide, 6.75, 1.5, 5.95, 2.45, { num: 2, title: 'Stale air vs outdoor smog', body: 'Both look like "bad air", but stale air needs the window OPEN and outdoor pollution needs it CLOSED. The policy forbids the wrong one.' });
+  card(slide, 6.75, 1.5, 5.95, 2.45, { num: 2, title: 'Stale air vs outdoor smog', body: 'Stale air needs the window OPEN, smog needs it CLOSED. When both happen at once, the AI gets a CO₂ and a dust forecast for every option and picks the least bad one, inside fixed limits.' });
   card(slide, 0.6, 4.15, 5.95, 2.45, { num: 3, title: 'People counted two ways (three at the finale)', body: 'CO₂ mass balance and voice activity on the microphone today; the camera count joins with the finale hardware (Round 2 uses stock photos). Disagreement becomes evidence.' });
   card(slide, 6.75, 4.15, 5.95, 2.45, { num: 4, title: 'Closed loop', body: `After switching the fan on it checks CO₂ really falls; if not, "fan not helping" escalates to the window. Detected in the crowded meeting: ${K.closed_loop.fan_not_helping_detected ? 'yes' : 'no'}.` });
 }
@@ -228,15 +229,31 @@ function arrow(slide, x1, y1, x2, y2) {
 {
   const slide = content('Verified AI: three checks on every answer', `${fmt(s.final_valid_pct)}% of ${s.decisions} decisions valid after checks; real answers grounded ${fmt(s.grounded_pct)}%; red team ${rt.blocked}/${rt.cases} blocked.`);
   const checks = [['Schema', 'Exact JSON shape, allowed values, length limits, no extra fields'],
-    ['Grounding', 'Every number traced to a reading, a forecast, the photo or an action parameter'],
+    ['Grounding', 'Every number traced to its source, with the right unit, meaning and direction'],
     ['Safety policy', 'Fan 5–30 min, AC 22–28 °C, no fan during hazards, nothing an event forbids']];
   checks.forEach(([t, b], i) => step(slide, 0.6, 1.45 + i * 1.25, 5.3, 1.1, i + 1, t, b));
   stat(slide, 0.6, 5.3, 2.6, `${rt.blocked}/${rt.cases}`, 'red-team answers blocked', COL.green, 40);
   stat(slide, 3.3, 5.3, 2.6, `${s.unsafe_fan_cmds_sent}`, 'unsafe fan commands sent', COL.green, 40);
   image(slide, 'copilot_answer.png', 6.1, 1.45, 6.6, 3.6, { alt: 'Copilot answer with underlined, traceable numbers and check badges' });
-  txt(slide, 'A real Gemini answer, unedited. The checks prove every number and action; they do not judge every word: '
-    + 'here Gemini calls advice that was simply not followed "broken". Prompt rule 6 now covers this (README › Honest notes).',
+  txt(slide, 'A real Gemini answer, unedited. The checks prove the numbers and the actions; they do not judge every word '
+    + '(README › Honest notes).',
   { x: 6.1, y: 5.3, w: 6.6, h: 1.2, fontSize: 13, color: COL.ink });
+}
+
+// ===== 8b. What the AI adds =====
+{
+  const right = (side) => AVR.filter((r) => r[side] && r[side].pass).length;
+  const slide = content('What does the AI add? We measured it', `Same rooms, same sensor values, only the typed note differs. Rules alone ${right('rules')} of ${AVR.length}, with Gemini ${right('ai')} of ${AVR.length}. We wrote the cases; each was asked once; failures are shown. For routine events rules alone often choose the same action.`);
+  const head = { bold: true, color: COL.white, fill: { color: COL.teal }, fontSize: 13 };
+  const cell = (t, color = COL.ink) => ({ text: t, options: { fontSize: 12, color, valign: 'middle' } });
+  const acts = (side) => side.actions.map((a) => a.type.replace(/^advise_/, '').replace(/_/g, ' ') + (a.setpoint_c ? ` ${a.setpoint_c} °C` : '')).join(' + ');
+  const result = (side) => (side ? cell(`${side.pass ? '✓' : '✗'}  ${acts(side)}${side.source === 'fallback' ? ' (AI refused, rules answered)' : ''}`, side.pass ? COL.green : COL.red) : cell('not asked'));
+  slide.addTable([[{ text: 'Somebody types', options: head }, { text: 'Rules alone', options: head }, { text: 'VayuMitra with Gemini', options: head }],
+    ...AVR.map((r) => [cell(r.note), result(r.rules), result(r.ai)])],
+  { x: 0.6, y: 1.4, w: 12.1, colW: [5.7, 2.9, 3.5], border: { type: 'solid', color: COL.line, pt: 0.75 }, fontFace: FONT_BODY, rowH: 0.44, autoPage: false });
+  stat(slide, 0.6, 5.65, 3.0, `${right('rules')}/${AVR.length}`, 'right with rules alone', COL.grey, 40);
+  stat(slide, 3.8, 5.65, 3.4, `${right('ai')}/${AVR.length}`, 'right with Gemini, same limits and checks', COL.teal, 40);
+  txt(slide, 'Rules see sensor values. They cannot read what people tell the room. All cases and answers: results/AI_VS_RULES.md', { x: 7.4, y: 5.7, w: 5.3, h: 1.0, fontSize: 14, color: COL.ink });
 }
 
 // ===== 9. Promise Ledger =====
@@ -338,7 +355,7 @@ function arrow(slide, x1, y1, x2, y2) {
     [cell('Edge Anomaly Response'), cell(`median ${fmt(e.median_ms)} ms, max ${fmt(e.max_ms)} ms; broker down ${e.offline_fired}/${e.offline_trials}`), cell('< 1,000 ms, offline')],
     [cell('Structured Output Integrity'), cell(`${fmt(s.final_valid_pct)}% valid; grounded ${fmt(s.grounded_pct)}%; unsafe sent ${s.unsafe_fan_cmds_sent}; red team ${rt.blocked}/${rt.cases}`), cell('100% · ≥ 95% · 0 · 100%')],
     [cell('GenAI Contextual Relevance'), cell(`${rel.scenarios_correct}/${rel.scenarios} scenarios (${fmt(rel.pct)}%)`), cell('≥ 90%')],
-    [cell('Event correlation (bonus)'), cell(`${ev.scenarios_fully_correct}/${K.scenarios} fully correct; recall ${fmt(ev.recall_pct)}%, precision ${fmt(ev.precision_pct)}%`), cell('≥ 9 of 10')],
+    [cell('Event correlation (bonus)'), cell(`${ev.scenarios_fully_correct}/${K.scenarios} fully correct; recall ${fmt(ev.recall_pct)}%, precision ${fmt(ev.precision_pct)}%`), cell('≥ 90%')],
     [cell('Promise Ledger (bonus)'), cell(`${pl.kept} kept, ${pl.broken} broken (diagnosed), ${pl.not_followed} not followed; accuracy ${fmt(pl.accuracy_pct)}%`), cell('new KPI')],
     [cell('Air Audit (bonus)'), cell(`fan hidden at ${fmt(hf.hidden_fan_pct)}% → measured ${fmt(hf.measured_fan_pct)}% (error ${fmt(hf.error_pts)} pts); false alarms ${aa.false_weak_fan_scenarios.length}`), cell('new KPI')],
     [cell('Privacy (bonus)'), cell(`${pv.faces_detectable_after_blur} faces detectable; ${pv.raw_images_published} raw images published`), cell('0 and 0')],

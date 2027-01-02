@@ -9,6 +9,9 @@ pattern write vayumitra/%u/safety
 pattern write vayumitra/%u/actuators
 pattern write vayumitra/%u/scenario
 pattern write vayumitra/%u/camera/snapshot
+# the ESP32 board sends its raw readings here; the hub's edge program for that room reads them
+pattern write vayumitra/%u/esp32
+pattern read vayumitra/%u/esp32
 pattern read vayumitra/%u/cmd/fan
 pattern read vayumitra/%u/camera/request
 

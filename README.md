@@ -6,8 +6,9 @@
 ![sensors](https://img.shields.io/badge/sensors-simulated%20%2B%20a%20real%20ESP32%20node-b7791f)
 ![ai](https://img.shields.io/badge/AI-Gemini%20Flash-1f6f6a)
 
-VayuMitra reads a room's air, works out what is going on, and acts or advises. The gas alarm is a fixed rule on
-the device, so it never waits for the AI. Gemini explains and chooses the rest, and every answer is checked first.
+VayuMitra reads a room's air, works out what is going on, and acts or advises. Fixed rules handle safety and find the
+problem. Gemini handles what rules can't: problems that pull in opposite directions, and what people in the room need.
+Every answer is checked first.
 
 | Real hardware: gas from an unlit lighter sets off the alarm on the board | The room page |
 |---|---|
@@ -17,19 +18,21 @@ the device, so it never waits for the AI. Gemini explains and chooses the rest, 
 
 | Time | Do this | What you get |
 |---|---|---|
-| 1 min | [**Take the guided tour**](https://nexus-888.github.io/vayumitra/) (nothing to install) | Three short stories, on the real screens |
+| 1 min | [**Take the guided tour**](https://nexus-888.github.io/vayumitra/) (nothing to install) | Four short stories, on the real screens |
 | 1 min | [**Read PROOF.md**](PROOF.md) | Every main claim, its evidence, and what it does *not* show |
 | 1 min | Run `node tools/verify_claims.js` | Recomputes the results on your computer: PASS or FAIL |
 
 Using an AI to review this project? Point it to [AGENTS.md](AGENTS.md). It lists the same facts and limits you see here.
 
-## Three things that make it different
+## What makes it different
 
 1. **It keeps promises.** Fan and window advice comes with a forecast: "fan on, CO₂ will be 1,070 ppm in 10 minutes". Ten
    minutes later it checks. If it was wrong, it says so and works out why. [How it works](docs/PROMISE_LEDGER.md)
 2. **It finds a weak fan without an extra sensor.** When a room empties, the speed at which stale air clears shows how much
    air the fan really moves. [How it works](docs/AIR_AUDIT.md)
-3. **The AI cannot touch safety.** The alarm runs on the device. During a gas leak no fan in
+3. **It listens to people.** Type "Exam going on, please keep it quiet" and the AI takes it into account, inside fixed
+   limits. We compared it with rules alone, failures included: [results](results/AI_VS_RULES.md)
+4. **The AI cannot touch safety.** The alarm runs on the device. During a gas leak no fan in
    the building may be switched, because switching one can spark. [How it works](docs/SAFETY.md)
 
 ## Key results
@@ -37,11 +40,12 @@ Using an AI to review this project? Point it to [AGENTS.md](AGENTS.md). It lists
 <!-- KPI:START -->
 | We claim | Result |
 |---|---|
-| The gas alarm fires in under a second, with no AI and no network | median 200 ms, slowest 200.7 ms, 20 of 20 trials fired, 5 of them with the network down |
-| During a gas alert no fan is switched, by the AI or by anything else | 0 fan commands and 0 locked fans switched in 17,933 recorded messages |
-| Unsafe or invented AI answers are blocked | 24 of 24 deliberately bad answers blocked |
-| Every number in the saved Gemini answers traces back to a reading, forecast or limit | 31 of 31 answers pass when checked again; 27 of 31 had passed on the first try |
-| The AI names the right cause and gives the right advice | 11 of 11 scenarios |
+| The gas alarm fires in under a second, with no AI and no network | median 200 ms, slowest 206.8 ms, 20 of 20 trials fired, 5 of them with the network down |
+| During a gas alert no fan is switched, by the AI or by anything else | 0 fan commands and 0 locked fans switched in 21,658 recorded messages |
+| Unsafe or invented AI answers are blocked | 31 of 31 deliberately bad answers blocked |
+| Every Gemini answer we show passes the format, number and safety checks | 41 of 41 shown answers pass when checked again; of 44 answers asked for, 38 passed on the first try and 3 were refused (the rules answered instead) |
+| The AI does something fixed rules cannot: it follows what people tell the room | rooms with a typed note: rules alone 2 of 8 right, VayuMitra with Gemini 6 of 8 right |
+| The AI names the right cause and gives the right advice | 13 of 13 scenarios |
 | It finds a weak fan nobody told it about | the simulated fan was secretly set to 35%; VayuMitra measured 33% |
 <!-- KPI:END -->
 
@@ -67,8 +71,9 @@ Every room has its own device. One small server runs Mosquitto, Node-RED, Influx
 | An ESP32 board with gas, temperature, humidity, sound and window sensors, a fan and a buzzer | CO₂ and dust, even with the board: those sensors cost ₹1,500+ each and our parts budget is ₹500 |
 | Face blurring on the device | The camera: public-domain stock photos |
 
-**Honest notes.** The checks verify format, numbers and actions, not every word: two saved answers have wording slips. Promise
-results come from a small sample. The simulator shares its physics with the forecast, so real rooms will be harder.
+**Honest notes.** The checks verify format, numbers and actions, not every word. Gemini can misread a typed
+note. Promise results come from a small sample. The simulator shares its physics with the forecast, so real rooms will
+be harder.
 [All our known limits](docs/HONEST_NOTES.md)
 
 ## Quick start

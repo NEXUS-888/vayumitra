@@ -1,0 +1,36 @@
+name: smog_meeting
+description: >
+  Winter smog outside and eight people in a closed room. The two simple rules want opposite things:
+  "open the window" (CO2) and "keep it shut" (smog). The fan is no way out, it pulls in the same
+  dirty air. Fixed rules only set the limits; the AI has to weigh it. The group takes a break at minute 14.
+duration_min: 26
+photo: meeting_room.jpg
+
+initial: {co2_ppm: 640, temp_c: 24, rh_pct: 50, pm25: 45}
+
+phases:
+  - at_min: 0
+    label: Two people, window shut, heavy smog outside (PM2.5 320)
+    set:
+      people: 2
+      talking: 0.2
+      window: false
+      outdoor: {temp_c: 18, rh_pct: 55, co2_ppm: 420, pm25: 320}
+  - at_min: 3
+    label: Eight people meet, window still shut
+    set: {people: 8}
+  - at_min: 14
+    label: The group takes a break outside the room
+    set: {people: 0, talking: 0}
+  - at_min: 22
+    label: Four people come back
+    set: {people: 4, talking: 0.2}
+
+expected:
+  alarm: false
+  events: [stale_and_smog]
+  allowed_events: [crowding]
+  room_status: STUFFY
+  required_actions: [advise_break]
+  forbidden_actions: [advise_open_window, fan_on]
+  cause_keywords: [smog, outside, outdoor, pollution, dirty]

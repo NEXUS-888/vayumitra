@@ -12,6 +12,7 @@ const ROOM = {
   co2OutPpm: 420,
   co2PerPersonLpm: 0.3,           // seated adult (ASHRAE)
   ach: { closed: 0.5, window: 4, fan: 4 },
+  pm25DepositionPerH: 0.2,        // dust settling on surfaces (same as edge/room_model.py)
 };
 const HORIZON_MIN = 10;
 
@@ -25,6 +26,14 @@ function co2After({ co2, people, ach, minutes, co2Out = ROOM.co2OutPpm, volume =
   const gen = (people * ROOM.co2PerPersonLpm * 1000) / volume; // ppm per minute
   const steady = co2Out + gen / lambda;
   return steady + (co2 - steady) * Math.exp(-lambda * minutes);
+}
+
+// The same balance for PM2.5: outdoor air brings dust in, some settles. (No indoor source: cooking and
+// smoke have their own rules.)
+function pm25After({ pm25, outdoor, ach, minutes }) {
+  const lambda = (ach + ROOM.pm25DepositionPerH) / 60;
+  const steady = (ach * outdoor) / (ach + ROOM.pm25DepositionPerH);
+  return steady + (pm25 - steady) * Math.exp(-lambda * minutes);
 }
 
 // How much CO2 one extra person adds after t minutes (used to explain a broken promise).
@@ -43,17 +52,16 @@ function forecastOptions(f, horizonMin = HORIZON_MIN) {
   const fan = Boolean(f.fan_on);
   const fanAch = typeof f.fan_ach === 'number' ? f.fan_ach : ROOM.ach.fan;   // measured fan, if audited
   const at = (windowOpen, fanOn) => round10(co2After({ co2, people, ach: achFor(windowOpen, fanOn, fanAch), minutes: horizonMin }));
+  const dust = (windowOpen, fanOn) => Math.round(pm25After({ pm25: f.pm25_avg1, outdoor: f.outdoor_pm25, ach: achFor(windowOpen, fanOn, fanAch), minutes: horizonMin }));
+  const each = (fn) => ({ no_change: fn(w, fan), fan_on: fn(w, true), open_window: fn(true, fan), fan_and_window: fn(true, true) });
   return {
     horizon_min: horizonMin,
     people,
     now_ppm: Math.round(co2),
-    options: {
-      no_change: at(w, fan),
-      fan_on: at(w, true),
-      open_window: at(true, fan),
-      fan_and_window: at(true, true),
-    },
+    options: each(at),
+    // Only with an outdoor reading: is the "fresh" air clean?
+    pm25: typeof f.outdoor_pm25 === 'number' && typeof f.pm25_avg1 === 'number' ? each(dust) : null,
   };
 }
 
-module.exports = { ROOM, HORIZON_MIN, achFor, co2After, ppmPerPerson, forecastOptions };
+module.exports = { ROOM, HORIZON_MIN, achFor, co2After, pm25After, ppmPerPerson, forecastOptions };

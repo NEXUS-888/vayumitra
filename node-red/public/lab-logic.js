@@ -6,7 +6,7 @@ const EVENT_NAMES = {
   lpg_leak: 'Gas leak (LPG)', smoke_fire: 'Smoke or fire', sensor_fault: 'Sensor fault',
   poor_ventilation: 'Stale air', crowding: 'Crowded room', occupancy_mismatch: 'Camera and CO₂ disagree',
   fan_not_helping: 'Fan is not enough', weak_fan: 'Fan needs service', cooking_fumes: 'Cooking fumes',
-  outdoor_pollution: 'Dust coming from outside', heat_discomfort: 'Too hot', muggy_air: 'Muggy air',
+  outdoor_pollution: 'Dust coming from outside', stale_and_smog: 'Stale air inside, smog outside', heat_discomfort: 'Too hot', muggy_air: 'Muggy air',
   noisy_environment: 'Noisy room',
 };
 
@@ -15,7 +15,7 @@ const STORY_TITLES = {
   normal_day: 'Normal day', crowded_meeting: 'Crowded meeting', clogged_fan: 'Clogged fan',
   cooking: 'Cooking', outdoor_pollution: 'Smog outside', heat_humidity_afternoon: 'Hot afternoon',
   monsoon_muggy: 'Muggy monsoon day', noisy_room: 'Loud discussion', sensor_fault: 'CO₂ sensor freezes',
-  lpg_leak: 'LPG gas leak', kitchen_smoke: 'Pan fire',
+  lpg_leak: 'LPG gas leak', kitchen_smoke: 'Pan fire', smog_meeting: 'Meeting on a smog day', exam_quiet: 'Quiet exam',
 };
 
 // Simulated minutes, measured on the running system: when the fan switches on (false = it must stay off)
@@ -25,12 +25,13 @@ const TIMING = {
   cooking: { fan: 7, done: 7 }, outdoor_pollution: { fan: false, done: 10 }, heat_humidity_afternoon: { fan: false, done: 3 },
   monsoon_muggy: { fan: false, done: 3 }, noisy_room: { fan: false, done: 15 }, sensor_fault: { fan: false, done: 9 },
   lpg_leak: { fan: false, done: 8 }, kitchen_smoke: { fan: false, done: 6 },
+  smog_meeting: { fan: false, done: 10 }, exam_quiet: { fan: false, done: 9 },
 };
 
 // Why the fan stays off while one of these is going on
 const FAN_WHY = {
   heat_discomfort: 'a fan does not cool the room, the AC does', muggy_air: 'it would only move damp air around',
-  outdoor_pollution: 'it would pull more dust in', sensor_fault: 'the readings can’t be trusted',
+  outdoor_pollution: 'it would pull more dust in', stale_and_smog: 'it would pull the smog in', sensor_fault: 'the readings can’t be trusted',
   lpg_leak: 'switching it could make a spark', smoke_fire: 'switching it could make a spark',
 };
 

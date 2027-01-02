@@ -112,6 +112,16 @@
         <div class="chips" id="ask-chips"></div>
         <p class="muted small extra">Answers pass the same three checks. In replay mode, the questions above have recorded real answers.</p>
       </form>
+
+      <!-- The occupant's note goes into every AI decision; it can never change a safety limit -->
+      <form class="card ask" id="note-form">
+        <h2>Anything it should know?</h2>
+        <div class="ask-row">
+          <input id="note-input" type="text" maxlength="200" placeholder="e.g. Exam going on, please keep it quiet" autocomplete="off" aria-label="A note about this room">
+          <button type="submit">Save</button>
+        </div>
+        <p class="note-now" id="note-now" hidden>Kept in mind: <b id="note-text"></b><span id="note-avoid"></span> <button type="button" id="note-clear">Remove</button></p>
+      </form>
     </section>
 
     <!-- Right: did the advice work? -->

@@ -1,0 +1,717 @@
+{
+ "scenario": "smog_meeting",
+ "note": "Real Gemini prompts and responses recorded by VayuMitra (AI_MODE=record).",
+ "calls": [
+  {
+   "key": "crowding|started|1",
+   "scenario": "smog_meeting",
+   "recorded_at": "2026-12-30T16:29:11.685Z",
+   "model": "gemini-3.5-flash-lite",
+   "trigger": {
+    "kind": "event",
+    "room": "room1",
+    "hazard": false,
+    "changes": [
+     {
+      "type": "crowding",
+      "state": "started",
+      "severity": "info",
+      "id": "crowding@2026-12-30T16:33:41.753Z"
+     }
+    ],
+    "firstS": 1798648421.753,
+    "atS": 1798648431.753
+   },
+   "context": {
+    "room": {
+     "volume_m3": 30,
+     "preferred_temp_c": 24
+    },
+    "now": {
+     "co2_ppm": 894,
+     "co2_trend_ppm_per_min": 59,
+     "temp_c": 23.4,
+     "temp_trend_c_per_10min": -0.8,
+     "humidity_pct": 53,
+     "feels_like_c": 23.2,
+     "dew_point_c": 13.4,
+     "pm25_ugm3": 58,
+     "outdoor_pm25_ugm3": 320,
+     "pm25_trend_per_min": 2,
+     "noise_dba": 52,
+     "gas_rs_r0": 9.78,
+     "people_from_co2": 8,
+     "voice": "present",
+     "window_open": false,
+     "fan_on": false,
+     "fan_locked": false
+    },
+    "last_hour": {
+     "co2_ppm": {
+      "min": 646,
+      "avg": 720,
+      "max": 894
+     },
+     "temp_c": {
+      "min": 23.4,
+      "avg": 23.7,
+      "max": 24
+     },
+     "pm25_ugm3": {
+      "min": 43,
+      "avg": 51,
+      "max": 58
+     }
+    },
+    "events": [
+     {
+      "type": "crowding",
+      "label": "Crowded room",
+      "state": "active",
+      "severity": "info",
+      "confidence": "medium",
+      "evidence": {
+       "occ_co2": 8,
+       "occ_voice": "present",
+       "noise_avg5": 51.9,
+       "co2_avg1": 894,
+       "co2_slope": 59
+      }
+     }
+    ],
+    "trigger": {
+     "kind": "event",
+     "changes": [
+      "crowding started"
+     ]
+    },
+    "forecast_10min": {
+     "minutes": 10,
+     "assumes_people": 8,
+     "co2_ppm": {
+      "no_change": 1620,
+      "fan_on": 1210,
+      "open_window": 1250,
+      "fan_and_window": 990
+     },
+     "pm25_ugm3": {
+      "no_change": 77,
+      "fan_on": 193,
+      "open_window": 182,
+      "fan_and_window": 247
+     }
+    },
+    "last_promise": null,
+    "air_audit": null,
+    "camera": null,
+    "building": null,
+    "policy": {
+     "fan_on_minutes": [
+      5,
+      30
+     ],
+     "ac_setpoint_c": [
+      22,
+      28
+     ],
+     "co2_guideline_ppm": 1000,
+     "pm25_limit_ugm3": 60,
+     "noise_limit_dba": 55,
+     "lpg_helpline": 1906
+    },
+    "allowed_actions": [
+     "fan_off",
+     "advise_close_window",
+     "advise_break",
+     "advise_check_sensor",
+     "no_action"
+    ],
+    "forbidden_now": [
+     "advise_open_window",
+     "fan_on",
+     "advise_leave_room"
+    ],
+    "occupant_note": null,
+    "question": null,
+    "language": "en"
+   },
+   "facts": [
+    {
+     "value": 30,
+     "source": "room > volume m3"
+    },
+    {
+     "value": 24,
+     "source": "room > preferred temp c"
+    },
+    {
+     "value": 894,
+     "source": "CO2 now (ppm)"
+    },
+    {
+     "value": 59,
+     "source": "CO2 trend (ppm/min)"
+    },
+    {
+     "value": 23.4,
+     "source": "temperature now (C)"
+    },
+    {
+     "value": -0.8,
+     "source": "temperature trend (C per 10 min)"
+    },
+    {
+     "value": 53,
+     "source": "humidity now (%)"
+    },
+    {
+     "value": 23.2,
+     "source": "feels-like temperature (C)"
+    },
+    {
+     "value": 13.4,
+     "source": "dew point (C)"
+    },
+    {
+     "value": 58,
+     "source": "PM2.5 now (ug/m3)"
+    },
+    {
+     "value": 320,
+     "source": "PM2.5 outdoors (ug/m3)"
+    },
+    {
+     "value": 2,
+     "source": "PM2.5 trend (per min)"
+    },
+    {
+     "value": 52,
+     "source": "noise, 5-min average (dBA)"
+    },
+    {
+     "value": 9.78,
+     "source": "gas sensor Rs/R0"
+    },
+    {
+     "value": 8,
+     "source": "people (CO2 estimate)"
+    },
+    {
+     "value": 646,
+     "source": "last hour > co2 ppm > min"
+    },
+    {
+     "value": 720,
+     "source": "last hour > co2 ppm > avg"
+    },
+    {
+     "value": 894,
+     "source": "last hour > co2 ppm > max"
+    },
+    {
+     "value": 23.4,
+     "source": "last hour > temp c > min"
+    },
+    {
+     "value": 23.7,
+     "source": "last hour > temp c > avg"
+    },
+    {
+     "value": 24,
+     "source": "last hour > temp c > max"
+    },
+    {
+     "value": 43,
+     "source": "last hour > pm25 ugm3 > min"
+    },
+    {
+     "value": 51,
+     "source": "last hour > pm25 ugm3 > avg"
+    },
+    {
+     "value": 58,
+     "source": "last hour > pm25 ugm3 > max"
+    },
+    {
+     "value": 8,
+     "source": "events > 0 > evidence > occ co2"
+    },
+    {
+     "value": 51.9,
+     "source": "events > 0 > evidence > noise avg5"
+    },
+    {
+     "value": 894,
+     "source": "events > 0 > evidence > co2 avg1"
+    },
+    {
+     "value": 59,
+     "source": "events > 0 > evidence > co2 slope"
+    },
+    {
+     "value": 10,
+     "source": "forecast horizon (min)"
+    },
+    {
+     "value": 8,
+     "source": "forecast 10min > assumes people"
+    },
+    {
+     "value": 1620,
+     "source": "forecast in 10 min: no change (ppm)"
+    },
+    {
+     "value": 1210,
+     "source": "forecast in 10 min: fan on (ppm)"
+    },
+    {
+     "value": 1250,
+     "source": "forecast in 10 min: window open (ppm)"
+    },
+    {
+     "value": 990,
+     "source": "forecast in 10 min: fan + window (ppm)"
+    },
+    {
+     "value": 77,
+     "source": "forecast in 10 min: no change (ug/m3)"
+    },
+    {
+     "value": 193,
+     "source": "forecast in 10 min: fan on (ug/m3)"
+    },
+    {
+     "value": 182,
+     "source": "forecast in 10 min: window open (ug/m3)"
+    },
+    {
+     "value": 247,
+     "source": "forecast in 10 min: fan + window (ug/m3)"
+    },
+    {
+     "value": 5,
+     "source": "policy > fan on minutes > 0"
+    },
+    {
+     "value": 30,
+     "source": "policy > fan on minutes > 1"
+    },
+    {
+     "value": 22,
+     "source": "policy > ac setpoint c > 0"
+    },
+    {
+     "value": 28,
+     "source": "policy > ac setpoint c > 1"
+    },
+    {
+     "value": 1000,
+     "source": "policy > co2 guideline ppm"
+    },
+    {
+     "value": 60,
+     "source": "policy > pm25 limit ugm3"
+    },
+    {
+     "value": 55,
+     "source": "policy > noise limit dba"
+    },
+    {
+     "value": 1906,
+     "source": "policy > lpg helpline"
+    },
+    {
+     "value": null,
+     "source": "photo: stock"
+    }
+   ],
+   "prompt_text": "CONTEXT:\n{\"room\":{\"volume_m3\":30,\"preferred_temp_c\":24},\"now\":{\"co2_ppm\":894,\"co2_trend_ppm_per_min\":59,\"temp_c\":23.4,\"temp_trend_c_per_10min\":-0.8,\"humidity_pct\":53,\"feels_like_c\":23.2,\"dew_point_c\":13.4,\"pm25_ugm3\":58,\"outdoor_pm25_ugm3\":320,\"pm25_trend_per_min\":2,\"noise_dba\":52,\"gas_rs_r0\":9.78,\"people_from_co2\":8,\"voice\":\"present\",\"window_open\":false,\"fan_on\":false,\"fan_locked\":false},\"last_hour\":{\"co2_ppm\":{\"min\":646,\"avg\":720,\"max\":894},\"temp_c\":{\"min\":23.4,\"avg\":23.7,\"max\":24},\"pm25_ugm3\":{\"min\":43,\"avg\":51,\"max\":58}},\"events\":[{\"type\":\"crowding\",\"label\":\"Crowded room\",\"state\":\"active\",\"severity\":\"info\",\"confidence\":\"medium\",\"evidence\":{\"occ_co2\":8,\"occ_voice\":\"present\",\"noise_avg5\":51.9,\"co2_avg1\":894,\"co2_slope\":59}}],\"trigger\":{\"kind\":\"event\",\"changes\":[\"crowding started\"]},\"forecast_10min\":{\"minutes\":10,\"assumes_people\":8,\"co2_ppm\":{\"no_change\":1620,\"fan_on\":1210,\"open_window\":1250,\"fan_and_window\":990},\"pm25_ugm3\":{\"no_change\":77,\"fan_on\":193,\"open_window\":182,\"fan_and_window\":247}},\"last_promise\":null,\"air_audit\":null,\"camera\":null,\"building\":null,\"policy\":{\"fan_on_minutes\":[5,30],\"ac_setpoint_c\":[22,28],\"co2_guideline_ppm\":1000,\"pm25_limit_ugm3\":60,\"noise_limit_dba\":55,\"lpg_helpline\":1906},\"allowed_actions\":[\"fan_off\",\"advise_close_window\",\"advise_break\",\"advise_check_sensor\",\"no_action\"],\"forbidden_now\":[\"advise_open_window\",\"fan_on\",\"advise_leave_room\"],\"occupant_note\":null,\"question\":null,\"language\":\"en\"}\n\nTASK: Explain the situation and choose actions, following the rules.",
+   "response_text": "{\n  \"room_status\": \"STUFFY\",\n  \"headline\": \"Crowded room with rising CO2\",\n  \"explanation\": \"The room is crowded and CO2 is at 894 ppm. Outdoor PM2.5 is high at 320 ug/m3, so windows and fans are restricted by policy. Taking a short break is recommended.\",\n  \"photo_observations\": {\n    \"people_count\": 10,\n    \"window_open\": false\n  },\n  \"actions\": [\n    {\n      \"type\": \"advise_break\",\n      \"reason\": \"Room is crowded with 8 people and CO2 is rising to 1620 ppm.\"\n    }\n  ],\n  \"confidence\": \"high\"\n}",
+   "checks": {
+    "schema": true,
+    "grounding": true,
+    "policy": true
+   },
+   "attempts": 1,
+   "first_try_errors": [],
+   "used_fallback": false,
+   "photo_sent": true,
+   "tokens_in": 2607,
+   "gemini_latency_ms": 3571
+  },
+  {
+   "key": "stale_and_smog|started|1",
+   "scenario": "smog_meeting",
+   "recorded_at": "2026-12-30T16:56:31.470Z",
+   "model": "gemini-3.5-flash-lite",
+   "trigger": {
+    "kind": "event",
+    "room": "room1",
+    "hazard": false,
+    "changes": [
+     {
+      "type": "stale_and_smog",
+      "state": "started",
+      "severity": "warning",
+      "id": "stale_and_smog@2026-12-30T17:04:19.738Z"
+     }
+    ],
+    "firstS": 1798650259.738,
+    "atS": 1798650269.738
+   },
+   "context": {
+    "room": {
+     "volume_m3": 30,
+     "preferred_temp_c": 24
+    },
+    "now": {
+     "co2_ppm": 1169,
+     "co2_trend_ppm_per_min": 75,
+     "temp_c": 23.3,
+     "temp_trend_c_per_10min": -0.4,
+     "humidity_pct": 56,
+     "feels_like_c": 23.1,
+     "dew_point_c": 14.1,
+     "pm25_ugm3": 64,
+     "outdoor_pm25_ugm3": 320,
+     "pm25_trend_per_min": 1.8,
+     "noise_dba": 54,
+     "gas_rs_r0": 9.6,
+     "people_from_co2": 8,
+     "voice": "present",
+     "window_open": false,
+     "fan_on": false,
+     "fan_locked": false
+    },
+    "last_hour": {
+     "co2_ppm": {
+      "min": 646,
+      "avg": 838,
+      "max": 1169
+     },
+     "temp_c": {
+      "min": 23.3,
+      "avg": 23.5,
+      "max": 24
+     },
+     "pm25_ugm3": {
+      "min": 43,
+      "avg": 55,
+      "max": 64
+     }
+    },
+    "events": [
+     {
+      "type": "stale_and_smog",
+      "label": "Stale air inside, smog outside",
+      "state": "active",
+      "severity": "warning",
+      "confidence": "high",
+      "evidence": {
+       "co2_avg1": 1169,
+       "co2_slope": 74.9,
+       "occ_co2": 8,
+       "pm25_avg1": 64.1,
+       "outdoor_pm25": 320,
+       "heat_index_c": 23.1,
+       "window_open": false,
+       "fan_on": false
+      }
+     },
+     {
+      "type": "crowding",
+      "label": "Crowded room",
+      "state": "active",
+      "severity": "info",
+      "confidence": "medium",
+      "evidence": {
+       "occ_co2": 8,
+       "occ_voice": "present",
+       "noise_avg5": 54.2,
+       "co2_avg1": 1169,
+       "co2_slope": 74.9
+      }
+     }
+    ],
+    "trigger": {
+     "kind": "event",
+     "changes": [
+      "stale_and_smog started"
+     ]
+    },
+    "forecast_10min": {
+     "minutes": 10,
+     "assumes_people": 8,
+     "co2_ppm": {
+      "no_change": 1880,
+      "fan_on": 1340,
+      "open_window": 1390,
+      "fan_and_window": 1060
+     },
+     "pm25_ugm3": {
+      "no_change": 82,
+      "fan_on": 196,
+      "open_window": 185,
+      "fan_and_window": 249
+     }
+    },
+    "last_promise": null,
+    "air_audit": null,
+    "camera": null,
+    "building": null,
+    "policy": {
+     "fan_on_minutes": [
+      5,
+      30
+     ],
+     "ac_setpoint_c": [
+      22,
+      28
+     ],
+     "co2_guideline_ppm": 1000,
+     "pm25_limit_ugm3": 60,
+     "noise_limit_dba": 55,
+     "lpg_helpline": 1906
+    },
+    "allowed_actions": [
+     "fan_off",
+     "advise_close_window",
+     "advise_break",
+     "advise_check_sensor",
+     "no_action"
+    ],
+    "forbidden_now": [
+     "advise_open_window",
+     "fan_on",
+     "advise_leave_room"
+    ],
+    "occupant_note": null,
+    "question": null,
+    "language": "en"
+   },
+   "facts": [
+    {
+     "value": 30,
+     "source": "room > volume m3"
+    },
+    {
+     "value": 24,
+     "source": "room > preferred temp c"
+    },
+    {
+     "value": 1169,
+     "source": "CO2 now (ppm)"
+    },
+    {
+     "value": 75,
+     "source": "CO2 trend (ppm/min)"
+    },
+    {
+     "value": 23.3,
+     "source": "temperature now (C)"
+    },
+    {
+     "value": -0.4,
+     "source": "temperature trend (C per 10 min)"
+    },
+    {
+     "value": 56,
+     "source": "humidity now (%)"
+    },
+    {
+     "value": 23.1,
+     "source": "feels-like temperature (C)"
+    },
+    {
+     "value": 14.1,
+     "source": "dew point (C)"
+    },
+    {
+     "value": 64,
+     "source": "PM2.5 now (ug/m3)"
+    },
+    {
+     "value": 320,
+     "source": "PM2.5 outdoors (ug/m3)"
+    },
+    {
+     "value": 1.8,
+     "source": "PM2.5 trend (per min)"
+    },
+    {
+     "value": 54,
+     "source": "noise, 5-min average (dBA)"
+    },
+    {
+     "value": 9.6,
+     "source": "gas sensor Rs/R0"
+    },
+    {
+     "value": 8,
+     "source": "people (CO2 estimate)"
+    },
+    {
+     "value": 646,
+     "source": "last hour > co2 ppm > min"
+    },
+    {
+     "value": 838,
+     "source": "last hour > co2 ppm > avg"
+    },
+    {
+     "value": 1169,
+     "source": "last hour > co2 ppm > max"
+    },
+    {
+     "value": 23.3,
+     "source": "last hour > temp c > min"
+    },
+    {
+     "value": 23.5,
+     "source": "last hour > temp c > avg"
+    },
+    {
+     "value": 24,
+     "source": "last hour > temp c > max"
+    },
+    {
+     "value": 43,
+     "source": "last hour > pm25 ugm3 > min"
+    },
+    {
+     "value": 55,
+     "source": "last hour > pm25 ugm3 > avg"
+    },
+    {
+     "value": 64,
+     "source": "last hour > pm25 ugm3 > max"
+    },
+    {
+     "value": 1169,
+     "source": "events > 0 > evidence > co2 avg1"
+    },
+    {
+     "value": 74.9,
+     "source": "events > 0 > evidence > co2 slope"
+    },
+    {
+     "value": 8,
+     "source": "events > 0 > evidence > occ co2"
+    },
+    {
+     "value": 64.1,
+     "source": "events > 0 > evidence > pm25 avg1"
+    },
+    {
+     "value": 320,
+     "source": "events > 0 > evidence > outdoor pm25"
+    },
+    {
+     "value": 23.1,
+     "source": "events > 0 > evidence > heat index c"
+    },
+    {
+     "value": 8,
+     "source": "events > 1 > evidence > occ co2"
+    },
+    {
+     "value": 54.2,
+     "source": "events > 1 > evidence > noise avg5"
+    },
+    {
+     "value": 1169,
+     "source": "events > 1 > evidence > co2 avg1"
+    },
+    {
+     "value": 74.9,
+     "source": "events > 1 > evidence > co2 slope"
+    },
+    {
+     "value": 10,
+     "source": "forecast horizon (min)"
+    },
+    {
+     "value": 8,
+     "source": "forecast 10min > assumes people"
+    },
+    {
+     "value": 1880,
+     "source": "forecast in 10 min: no change (ppm)"
+    },
+    {
+     "value": 1340,
+     "source": "forecast in 10 min: fan on (ppm)"
+    },
+    {
+     "value": 1390,
+     "source": "forecast in 10 min: window open (ppm)"
+    },
+    {
+     "value": 1060,
+     "source": "forecast in 10 min: fan + window (ppm)"
+    },
+    {
+     "value": 82,
+     "source": "forecast in 10 min: no change (ug/m3)"
+    },
+    {
+     "value": 196,
+     "source": "forecast in 10 min: fan on (ug/m3)"
+    },
+    {
+     "value": 185,
+     "source": "forecast in 10 min: window open (ug/m3)"
+    },
+    {
+     "value": 249,
+     "source": "forecast in 10 min: fan + window (ug/m3)"
+    },
+    {
+     "value": 5,
+     "source": "policy > fan on minutes > 0"
+    },
+    {
+     "value": 30,
+     "source": "policy > fan on minutes > 1"
+    },
+    {
+     "value": 22,
+     "source": "policy > ac setpoint c > 0"
+    },
+    {
+     "value": 28,
+     "source": "policy > ac setpoint c > 1"
+    },
+    {
+     "value": 1000,
+     "source": "policy > co2 guideline ppm"
+    },
+    {
+     "value": 60,
+     "source": "policy > pm25 limit ugm3"
+    },
+    {
+     "value": 55,
+     "source": "policy > noise limit dba"
+    },
+    {
+     "value": 1906,
+     "source": "policy > lpg helpline"
+    }
+   ],
+   "prompt_text": "CONTEXT:\n{\"room\":{\"volume_m3\":30,\"preferred_temp_c\":24},\"now\":{\"co2_ppm\":1169,\"co2_trend_ppm_per_min\":75,\"temp_c\":23.3,\"temp_trend_c_per_10min\":-0.4,\"humidity_pct\":56,\"feels_like_c\":23.1,\"dew_point_c\":14.1,\"pm25_ugm3\":64,\"outdoor_pm25_ugm3\":320,\"pm25_trend_per_min\":1.8,\"noise_dba\":54,\"gas_rs_r0\":9.6,\"people_from_co2\":8,\"voice\":\"present\",\"window_open\":false,\"fan_on\":false,\"fan_locked\":false},\"last_hour\":{\"co2_ppm\":{\"min\":646,\"avg\":838,\"max\":1169},\"temp_c\":{\"min\":23.3,\"avg\":23.5,\"max\":24},\"pm25_ugm3\":{\"min\":43,\"avg\":55,\"max\":64}},\"events\":[{\"type\":\"stale_and_smog\",\"label\":\"Stale air inside, smog outside\",\"state\":\"active\",\"severity\":\"warning\",\"confidence\":\"high\",\"evidence\":{\"co2_avg1\":1169,\"co2_slope\":74.9,\"occ_co2\":8,\"pm25_avg1\":64.1,\"outdoor_pm25\":320,\"heat_index_c\":23.1,\"window_open\":false,\"fan_on\":false}},{\"type\":\"crowding\",\"label\":\"Crowded room\",\"state\":\"active\",\"severity\":\"info\",\"confidence\":\"medium\",\"evidence\":{\"occ_co2\":8,\"occ_voice\":\"present\",\"noise_avg5\":54.2,\"co2_avg1\":1169,\"co2_slope\":74.9}}],\"trigger\":{\"kind\":\"event\",\"changes\":[\"stale_and_smog started\"]},\"forecast_10min\":{\"minutes\":10,\"assumes_people\":8,\"co2_ppm\":{\"no_change\":1880,\"fan_on\":1340,\"open_window\":1390,\"fan_and_window\":1060},\"pm25_ugm3\":{\"no_change\":82,\"fan_on\":196,\"open_window\":185,\"fan_and_window\":249}},\"last_promise\":null,\"air_audit\":null,\"camera\":null,\"building\":null,\"policy\":{\"fan_on_minutes\":[5,30],\"ac_setpoint_c\":[22,28],\"co2_guideline_ppm\":1000,\"pm25_limit_ugm3\":60,\"noise_limit_dba\":55,\"lpg_helpline\":1906},\"allowed_actions\":[\"fan_off\",\"advise_close_window\",\"advise_break\",\"advise_check_sensor\",\"no_action\"],\"forbidden_now\":[\"advise_open_window\",\"fan_on\",\"advise_leave_room\"],\"occupant_note\":null,\"question\":null,\"language\":\"en\"}\n\nTASK: Explain the situation and choose actions, following the rules.",
+   "response_text": "{\n  \"room_status\": \"STUFFY\",\n  \"headline\": \"Stale air inside with heavy outdoor smog\",\n  \"explanation\": \"CO2 is rising to 1169 ppm with 8 people. Outdoor PM2.5 is high at 320 ugm3, making opening the window or fan unsafe for air quality. We advise a short break outside instead.\",\n  \"photo_observations\": {\n    \"people_count\": null,\n    \"window_open\": null\n  },\n  \"actions\": [\n    {\n      \"type\": \"advise_break\",\n      \"reason\": \"Stale air inside and heavy outdoor smog make taking a short break outside the best option.\"\n    }\n  ],\n  \"confidence\": \"high\"\n}",
+   "checks": {
+    "schema": true,
+    "grounding": true,
+    "policy": true
+   },
+   "attempts": 1,
+   "first_try_errors": [],
+   "used_fallback": false,
+   "photo_sent": false,
+   "tokens_in": 1582,
+   "gemini_latency_ms": 5052
+  }
+ ]
+}

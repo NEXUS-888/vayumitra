@@ -1,6 +1,6 @@
 // The fan always runs on a timer, so nothing can leave it on forever. But if the air is still bad when
 // the timer is about to end, the same order is sent again. No AI call: the decision still stands.
-const NEEDS_FAN = ['poor_ventilation', 'cooking_fumes'];
+const NEEDS_FAN = ['poor_ventilation', 'cooking_fumes', 'stale_and_smog'];
 const EARLY_S = 60;      // renew a minute early, so the fan never stops and starts
 const DEFAULT_MIN = 15;  // when we don't know the timer (Node-RED was restarted while the fan ran)
 

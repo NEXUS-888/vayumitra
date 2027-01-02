@@ -34,7 +34,7 @@ def test_real_values_pass_through_and_simulated_ones_are_labelled():
     r = s.read_telemetry()
     assert (r["temp_c"], r["rh_pct"], r["window_open"]) == (27.4, 60, True)
     assert abs(r["co2_ppm"] - 900) < 60                       # from the room model
-    assert r["simulated"] == ["co2_ppm", "pm25", "pm10"]      # the UI shows exactly this
+    assert r["simulated"] == ["co2_ppm", "pm25", "pm10", "outdoor_pm25"]      # the UI shows exactly this
     assert s.missing() == []
 
 
@@ -152,3 +152,10 @@ def test_breathing_on_the_dht11_is_not_a_sensor_fault():
 
 def test_a_broken_dht11_reading_is_still_a_fault():
     assert jumps([(28.6, 47), (0.0, 47), (28.6, 47)]) == ["temp", "temp"]
+
+
+def test_a_value_the_board_has_not_sent_yet_is_labelled_simulated():
+    s = sensors(Clock())
+    assert {"temp_c", "rh_pct", "noise_db", "voice_ratio"} <= set(s.read_telemetry()["simulated"])
+    s.on_message(esp32_msg())
+    assert "temp_c" not in s.read_telemetry()["simulated"]

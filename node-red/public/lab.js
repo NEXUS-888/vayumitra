@@ -328,7 +328,7 @@ const handlers = {
   },
   node: (id, m) => { room(id).boardOnline = m.online === true; drawFan(); },
 };
-const client = mqtt.connect(`ws://${HOST}:9001`, { clientId: `lab-${Math.random().toString(16).slice(2, 8)}`, reconnectPeriod: 2000 });
+const client = mqtt.connect(location.protocol === 'https:' ? `wss://${HOST}:8884` : `ws://${HOST}:9001`, { clientId: `lab-${Math.random().toString(16).slice(2, 8)}`, reconnectPeriod: 2000 });
 const ai = createAiSwitch(client, null, (id) => (rooms.get(id) || {}).name || id);
 client.on('connect', () => {
   $('conn').textContent = 'live';

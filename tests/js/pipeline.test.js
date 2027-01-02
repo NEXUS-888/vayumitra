@@ -132,6 +132,16 @@ test('record then replay: the replayed answer is the recorded real one, no API c
   assert.deepEqual(rep.decision.actions, rec.decision.actions);
 });
 
+test('replay: the promise uses the numbers the recorded answer talks about, not slightly newer ones', async () => {
+  const { d } = deps({ mode: 'record' });
+  const rec = await decide(BATCH, d);
+  const later = { ...d.features, co2_avg1: d.features.co2_avg1 + 9 };
+  const rep = await decide(BATCH, { ...d, mode: 'replay', keyOverride: rec.key, counters: undefined, features: later });
+  assert.equal(rep.source, 'replay');
+  assert.equal(rep.promise.from_ppm, rec.promise.from_ppm);
+  assert.equal(rep.promise.predicted_ppm, rec.promise.predicted_ppm);
+});
+
 test('replay with no recording: honest fallback, never an invented answer', async () => {
   const { d } = deps({ mode: 'replay' });
   const out = await decide(BATCH, d);

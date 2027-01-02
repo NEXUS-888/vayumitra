@@ -8,7 +8,7 @@ Every number below comes from `python tools/load_test.py` → [`results/LOAD_TES
 ## How it was measured
 
 Fake rooms replay **real** simulator streams (the physics model + edge feature engine output in
-`tests/js/fixtures/`, all 11 scenarios) through the **whole** stack: Mosquitto → Node-RED (per-room
+`tests/js/fixtures/`, the 11 scenarios we had then) through the **whole** stack: Mosquitto → Node-RED (per-room
 correlation, AI pipeline with replayed real answers and the 3 checks, Promise Ledger, building layer)
 → Telegraf → InfluxDB. Each room sends at 20× real time, so 250 rooms send as many messages per
 second as 5,000 real rooms reporting every 5 seconds. The 3 demo rooms kept running alongside.

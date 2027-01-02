@@ -3,6 +3,7 @@
 //   - Other event changes: wait 10 s to group events that start together, then at most
 //     one call per 60 s. Only the latest change per event type is kept while waiting.
 //   - Info-level events that END don't call the AI (fewer calls; the UI still shows them).
+//   - A new note about the room, while something is wrong: right away.
 //   - Questions from the Copilot UI: right away (the quota guard still applies).
 // Times are simulation seconds, so replays call the AI at exactly the same moments.
 const { per } = require('./rooms');
@@ -37,9 +38,14 @@ function createTrigger({ coalesceS = 10, minGapS = 60, room = DEFAULT_ROOM } = {
     return { kind: 'question', room, hazard: false, question: String(question).slice(0, 300), changes: [], atS: nowS };
   }
 
+  // People changed their note about the room: decide again with it in mind
+  function onNote(note, nowS) {
+    return { kind: 'note', room, hazard: false, note: note || '', changes: [], atS: nowS };
+  }
+
   function reset() { pending = null; lastCallS = -Infinity; }
 
-  return { onEvent, onTick, onQuestion, reset };
+  return { onEvent, onTick, onQuestion, onNote, reset };
 }
 
 function triggerFor(flow, room = DEFAULT_ROOM) {

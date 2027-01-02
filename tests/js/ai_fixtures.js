@@ -7,6 +7,7 @@ const FACTS = [
   { value: 4, source: 'people (CO2 estimate)' },
   { value: 1160, source: 'forecast: fan on, 10 min (ppm)' },
   { value: 830, source: 'forecast: open window, 10 min (ppm)' },
+  { value: 1450, source: 'forecast: no change, 10 min (ppm)' },
   { value: 10, source: 'forecast horizon (min)' },
   { value: 1000, source: 'CO2 guideline (ppm)' },
 ];
@@ -39,6 +40,11 @@ const OUTDOOR_STATE = {
   ...CALM_STATE,
   activeEvents: [{ type: 'outdoor_pollution', advice: { actions: ['advise_close_window'], forbid: ['advise_open_window', 'fan_on'] } }],
 };
+// Stale air inside AND severe smog outside: a window or the fan would only pull the smog in
+const SMOG_STATE = {
+  ...CALM_STATE,
+  activeEvents: [{ type: 'stale_and_smog', advice: { actions: ['advise_close_window', 'advise_break'], forbid: ['advise_open_window', 'fan_on'] } }],
+};
 const NO_EVENT_STATE = { ...CALM_STATE, activeEvents: [] };
 
-module.exports = { FACTS, goodDecision, CALM_STATE, LPG_STATE, OUTDOOR_STATE, NO_EVENT_STATE };
+module.exports = { FACTS, goodDecision, CALM_STATE, LPG_STATE, OUTDOOR_STATE, SMOG_STATE, NO_EVENT_STATE };

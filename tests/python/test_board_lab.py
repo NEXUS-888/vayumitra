@@ -133,7 +133,7 @@ def test_forcing_and_releasing_never_looks_like_a_broken_sensor():
     assert all(f["fault_jump"] == [] and f["fault_flatline"] == [] for f in b.of("features"))
     last = b.of("telemetry")[-1]
     assert (last["temp_c"], last["rh_pct"], last["noise_db"]) == (28.6, 45, 48.0)
-    assert sorted(last["simulated"]) == ["co2_ppm", "pm10", "pm25"]
+    assert sorted(last["simulated"]) == ["co2_ppm", "outdoor_pm25", "pm10", "pm25"]
 
 
 def test_after_an_order_for_another_story_the_old_one_sends_no_more_readings(monkeypatch):
@@ -246,7 +246,7 @@ def test_afterwards_the_real_room_starts_its_story_again():
     room = back_to_real(before.scenario, before, b.control)
     room.last_tick -= 5
     telemetry, features = room.tick()
-    assert telemetry["temp_c"] == 28.6 and telemetry["simulated"] == ["co2_ppm", "pm25", "pm10"]
+    assert telemetry["temp_c"] == 28.6 and telemetry["simulated"] == ["co2_ppm", "pm25", "pm10", "outdoor_pm25"]
     assert features["run_id"] != before.run_id and features["fault_missing"] == []
     assert b.control.state()["mode"] == "live"
 

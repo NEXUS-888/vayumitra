@@ -81,6 +81,7 @@ def run_scenario(scenario, link, speed=20.0, seed=1, print_every_s=30.0, log=pri
     fan_off_at_s = None
     holding = False                # fan timer waiting for an Air Audit to finish
     last_phase = -1
+    note = getattr(scenario, "note", None)
     last_act = None
     latencies = []
     air_audits = []                # every finished Air Audit (for the KPI report)
@@ -114,6 +115,11 @@ def run_scenario(scenario, link, speed=20.0, seed=1, print_every_s=30.0, log=pri
             link.publish(config.TOPICS["scenario"], {"ts": iso(origin, sim_s), "room": config.ROOM_ID,
                                                      "room_name": config.ROOM_NAME, "name": scenario.name,
                                                      "phase": phase, "label": label, **(act_info or {})})
+
+        # People in the room type a note (the page sends exactly this message)
+        if note and t_min >= note["at_min"]:
+            link.publish(config.TOPICS["ask"], {"note": note["text"]})
+            note = None
 
         # 1) Physics
         room.step(drivers, fan_on=act.fan_on, dt_s=dt)

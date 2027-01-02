@@ -10,7 +10,7 @@
     {
       "id": "gas-alarm",
       "claim": "The gas alarm fires in under a second, with no AI and no network",
-      "result": "median 200 ms, slowest 200.7 ms, 20 of 20 trials fired, 5 of them with the network down",
+      "result": "median 200 ms, slowest 206.8 ms, 20 of 20 trials fired, 5 of them with the network down",
       "ok": true,
       "level": "measured",
       "limit": "Timed on the simulated gas sensor. The real ESP32 board runs the same rule in its own firmware (see esp32-board).",
@@ -23,7 +23,7 @@
     {
       "id": "fan-locked",
       "claim": "During a gas alert no fan is switched, by the AI or by anything else",
-      "result": "0 fan commands and 0 locked fans switched in 17,933 recorded messages",
+      "result": "0 fan commands and 0 locked fans switched in 21,658 recorded messages",
       "ok": true,
       "level": "recomputed",
       "limit": "Counted in one recorded 10-minute loop of the simulated building, which has two gas alerts.",
@@ -36,7 +36,7 @@
     {
       "id": "red-team",
       "claim": "Unsafe or invented AI answers are blocked",
-      "result": "24 of 24 deliberately bad answers blocked",
+      "result": "31 of 31 deliberately bad answers blocked",
       "ok": true,
       "level": "recomputed",
       "limit": "We wrote the bad answers ourselves. The checks cover format, numbers and actions, not every word.",
@@ -48,20 +48,34 @@
     },
     {
       "id": "real-answers",
-      "claim": "Every number in the saved Gemini answers traces back to a reading, forecast or limit",
-      "result": "31 of 31 answers pass when checked again; 27 of 31 had passed on the first try",
+      "claim": "Every Gemini answer we show passes the format, number and safety checks",
+      "result": "41 of 41 shown answers pass when checked again; of 44 answers asked for, 38 passed on the first try and 3 were refused (the rules answered instead)",
       "ok": true,
       "level": "recomputed",
-      "limit": "Each file has the full prompt, answer, model and time, but a repo cannot prove that Google sent it. Two answers have wording slips that the checks miss (README, Honest notes).",
+      "limit": "Each file has the full prompt, answer, model and time, but a repo cannot prove that Google sent it. The checks do not judge ordinary words (README, Honest notes).",
       "evidence": [
         "recorded",
         "node-red/lib/validate.js"
       ]
     },
     {
+      "id": "ai-vs-rules",
+      "claim": "The AI does something fixed rules cannot: it follows what people tell the room",
+      "result": "rooms with a typed note: rules alone 2 of 8 right, VayuMitra with Gemini 6 of 8 right",
+      "ok": true,
+      "level": "recomputed",
+      "limit": "We wrote these cases to show this one ability, and asked each once. For routine events the rules alone often choose the same action.",
+      "evidence": [
+        "results/AI_VS_RULES.md",
+        "tests/note_cases.json",
+        "recorded/occupant_notes.json",
+        "tools/compare_ai.js"
+      ]
+    },
+    {
       "id": "right-cause",
       "claim": "It detects the right events in every scenario (cooking, fire, LPG, smog, stale air...)",
-      "result": "11 of 11 scenarios give the expected events and nothing extra",
+      "result": "13 of 13 scenarios give the expected events and nothing extra",
       "ok": true,
       "level": "recomputed",
       "limit": "We wrote both the scenarios and the rules. No outside test set yet.",
@@ -74,7 +88,7 @@
     {
       "id": "right-advice",
       "claim": "The AI names the right cause and gives the right advice",
-      "result": "11 of 11 scenarios",
+      "result": "13 of 13 scenarios",
       "ok": true,
       "level": "measured",
       "limit": "Scored by keywords and expected actions, not by independent people.",
@@ -87,7 +101,7 @@
     {
       "id": "promise-ledger",
       "claim": "Fan and window advice becomes a forecast that is checked 10 minutes later, and misses are shown",
-      "result": "11 promises: 2 kept, 1 broken and explained, 8 could not be tested; all 3 grades agree when recomputed",
+      "result": "15 promises: 2 kept, 1 broken and explained, 12 could not be tested; all 15 verdicts agree when recomputed",
       "ok": true,
       "level": "recomputed",
       "limit": "A small sample, and the simulator uses the same physics as the forecast, so do not read it as real-world accuracy.",
@@ -141,7 +155,7 @@
     {
       "id": "tests",
       "claim": "The logic is tested",
-      "result": "198 JavaScript tests passed, 0 failed (Python and firmware tests run in GitHub Actions)",
+      "result": "248 JavaScript tests passed, 0 failed (Python and firmware tests run in GitHub Actions)",
       "ok": true,
       "level": "recomputed",
       "limit": "These are our own tests.",
@@ -153,7 +167,7 @@
     {
       "id": "documents",
       "claim": "Every file our documents point to exists",
-      "result": "16 documents checked, no broken file links",
+      "result": "17 documents checked, no broken file links",
       "ok": true,
       "level": "recomputed",
       "limit": "Web links are not checked.",

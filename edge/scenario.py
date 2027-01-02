@@ -24,6 +24,7 @@ class Scenario:
         self.duration_min = float(data["duration_min"])
         self.initial = data.get("initial", {})
         self.photo = data.get("photo")
+        self.note = data.get("note")          # {at_min, text}: what people type on the room's page
         self.expected = data.get("expected", {})
         self.test_assumptions = data.get("test_assumptions", {})   # used only by export_streams.py
         self.phases = sorted(data["phases"], key=lambda p: p["at_min"])

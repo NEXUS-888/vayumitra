@@ -6,7 +6,7 @@
 // state of every topic, plus the promises, events and photos of the story each room is in now.
 function messagesBefore(data, ms) {
   const STATE = ['scenario', 'safety', 'actuators', 'telemetry', 'features', 'gas', 'ai/decision', 'ai/audit'];
-  const HISTORY = ['ledger', 'events', 'camera/snapshot'];
+  const HISTORY = ['ledger', 'events', 'camera/snapshot', 'ask'];
   const kindOf = (topic) => topic.split('/').slice(2).join('/');
   const past = data.messages.filter((m) => m[0] < ms);
   const latest = new Map();
@@ -25,7 +25,7 @@ if (typeof module !== 'undefined') module.exports = { messagesBefore };
 
 if (typeof window !== 'undefined') (function () {
   const REPO = 'https://github.com/NEXUS-888/vayumitra';
-  const ACT_NAMES = ['Busy morning', 'Gas leak', 'Smog day', 'Pan fire', 'Weak fan'];     // short names for the buttons
+  const ACT_NAMES = ['Busy morning', 'Gas leak', 'Smog day', 'Pan fire', 'Weak fan', 'Quiet exam'];     // short names for the buttons
   const tour = tourStep();
   const listeners = {};
   const subs = [];
@@ -54,7 +54,11 @@ if (typeof window !== 'undefined') (function () {
   // The pages ask questions by publishing to <room>/ask. Answer with the real answer recorded for it.
   function answer(topic, raw) {
     let q = '';
-    try { q = JSON.parse(raw).question; } catch (e) { return; }
+    try {
+      const m = JSON.parse(raw);
+      if (typeof m.note === 'string') { toast('Saved in this demo only. Run the full stack to see the AI take your note into account.'); return; }
+      q = m.question;
+    } catch (e) { return; }
     const room = topic.split('/')[1];
     const isAnswer = (m) => m[1].endsWith('/ai/decision') && m[2].trigger && m[2].trigger.kind === 'question' && m[2].trigger.question === q;
     const found = data.messages.find((m) => isAnswer(m) && m[1].split('/')[1] === room) || data.messages.find(isAnswer);
@@ -71,6 +75,7 @@ if (typeof window !== 'undefined') (function () {
   window.mqtt = { connect: () => client };
 
   function seek(ms) {
+    window.dispatchEvent(new Event('recording-jump'));             // the building log starts again (building-view.js)
     for (const m of messagesBefore(data, ms)) deliver(m[1], m[2]);
     idx = data.messages.findIndex((m) => m[0] >= ms);
     if (idx < 0) idx = 0;

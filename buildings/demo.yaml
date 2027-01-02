@@ -5,7 +5,7 @@
 # Each act lasts as long as its longest story; shorter stories hold their last phase until the
 # act ends, so every room starts the next act together.
 name: demo
-description: One building, three rooms, five acts. Every scenario appears at least once.
+description: One building, three rooms, six acts. Every scenario appears at least once.
 rooms:
   room1: Classroom
   room2: Kitchen
@@ -15,9 +15,11 @@ acts:
     rooms: {room1: crowded_meeting, room2: cooking, room3: heat_humidity_afternoon}
   - label: Gas leak in the kitchen (every fan in the building is held)
     rooms: {room1: normal_day, room2: lpg_leak, room3: monsoon_muggy}
-  - label: Smog day (the same dust in every room = an outside cause)
-    rooms: {room1: outdoor_pollution, room2: outdoor_pollution, room3: outdoor_pollution}
+  - label: Smog day (the same dust in several rooms = an outside cause)
+    rooms: {room1: smog_meeting, room2: outdoor_pollution, room3: outdoor_pollution}
   - label: A faulty sensor, a pan fire, a loud office
     rooms: {room1: sensor_fault, room2: kitchen_smoke, room3: noisy_room}
   - label: Quiet evening (Air Audit checks the classroom fan)
     rooms: {room1: clogged_fan, room2: normal_day, room3: normal_day}
+  - label: Exam in the classroom (a typed note changes the decision)
+    rooms: {room1: exam_quiet, room2: normal_day, room3: normal_day}

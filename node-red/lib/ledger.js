@@ -5,12 +5,13 @@
 // compare it with the real reading:
 //   kept          within tolerance
 //   broken        outside tolerance -> the gap is turned into a diagnosis
-//   not_followed  advice the occupants did not follow (window still shut) or fan not running
+//   not_followed  advice nobody followed in time (window shut, or opened late) or fan not running
 // The ledger is public (UI + Grafana) and its accuracy is a KPI.
 const { ppmPerPerson } = require('./forecast');
 
 const TOLERANCE_MIN_PPM = 50;     // sensor accuracy + noise
 const TOLERANCE_FRACTION = 0.15;  // or 15% of the change we promised
+const MIN_WINDOW_SHARE = 0.8;     // window advice is only tested if the window was open for 80% of the time
 
 const { per } = require('./rooms');
 const { DEFAULT_ROOM } = require('./topics');
@@ -19,6 +20,7 @@ function createLedger() {
   let open = [];
   let history = [];
   let counter = 0;
+  const checkedS = new Map();     // promise id -> time of the last reading we counted
 
   function add(p) {
     counter += 1;
@@ -34,6 +36,7 @@ function createLedger() {
       needs_window_open: Boolean(p.needsWindowOpen),
       needs_fan_on: p.action === 'fan_on',
       tolerance_ppm: Math.round(Math.max(TOLERANCE_MIN_PPM, TOLERANCE_FRACTION * Math.abs(p.fromPpm - p.predictedPpm))),
+      window_open_s: 0,           // how long the window was open while the promise ran
       status: 'open',
     };
     open.push(promise);
@@ -58,16 +61,28 @@ function createLedger() {
     };
   }
 
+  function windowText(openS, promisedS) {
+    if (openS <= 0) return 'The window stayed shut, so this advice was not tested.';
+    const min = Math.round(openS / 60);
+    return `The window was open for only ${min < 1 ? 'less than 1' : min} of the ${Math.round(promisedS / 60)} min, so this advice was not fully tested.`
+      .replace('only less', 'less');
+  }
+
   // Check due promises against the latest features. Returns the promises resolved now.
   function onFeatures(f, nowS) {
     const resolved = [];
     open = open.filter((p) => {
+      const until = Math.min(nowS, p.due_s);
+      if (f.window_open) p.window_open_s += Math.max(0, until - (checkedS.get(p.id) || p.made_s));
+      checkedS.set(p.id, until);
       if (nowS < p.due_s) return true;
       const actual = Math.round(f.co2_avg1);
       const r = { ...p, actual_ppm: actual, error_ppm: Math.abs(actual - p.predicted_ppm), resolved_s: nowS };
-      if ((p.needs_window_open && !f.window_open) || (p.needs_fan_on && !f.fan_on)) {
+      const promisedS = p.due_s - p.made_s;
+      const windowLate = p.needs_window_open && p.window_open_s < MIN_WINDOW_SHARE * promisedS;
+      if (windowLate || (p.needs_window_open && !f.window_open) || (p.needs_fan_on && !f.fan_on)) {
         r.status = 'not_followed';
-        r.diagnosis = p.needs_window_open ? 'The window stayed shut, so this advice was not tested.'
+        r.diagnosis = p.needs_window_open ? windowText(p.window_open_s, promisedS)
           : 'The fan was not running when the promise fell due (switched off or locked).';
       } else if (r.error_ppm <= p.tolerance_ppm) {
         r.status = 'kept';
@@ -100,7 +115,7 @@ function createLedger() {
   }
 
   // New scenario = new story: forget open promises AND past verdicts
-  function reset() { open = []; history = []; counter = 0; }
+  function reset() { open = []; history = []; counter = 0; checkedS.clear(); }
   const last = () => history[history.length - 1] || null;
 
   return { add, onFeatures, summary, reset, last, open: () => open.slice(), history: () => history.slice() };
@@ -110,4 +125,4 @@ function ledgerFor(flow, room = DEFAULT_ROOM) {
   return per(flow, room, 'ledger', createLedger);
 }
 
-module.exports = { createLedger, ledgerFor };
+module.exports = { createLedger, ledgerFor, MIN_WINDOW_SHARE };

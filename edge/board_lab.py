@@ -24,7 +24,7 @@ from edge.sensors import DHT11_MAX_STEP, DHT11_STEPS
 ROOM, TOPICS = config.ROOM_ID, config.TOPICS
 IDLE_S = 15 * 60                  # a forgotten simulation ends by itself
 ALARM_WAIT_S = 45                 # the board keeps its alarm on for 30 s of clean air
-MODEL_ONLY = {"co2_ppm", "pm25", "pm10"}                      # no sensor for these: always simulated
+MODEL_ONLY = {"co2_ppm", "pm25", "pm10", "outdoor_pm25"}                      # no sensor for these: always simulated
 READINGS = ("temp_c", "rh_pct", "noise_db", "voice_ratio", "window_open", "gas_rs_r0")
 
 # A cause changed by hand reaches these readings through physics, so they are simulated then too

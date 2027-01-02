@@ -40,6 +40,8 @@ QUESTIONS = {
     "cooking": [(10, "Is it safe to keep cooking?")],
     "outdoor_pollution": [(15, "Should I open the window for fresh air?")],
     "sensor_fault": [(15, "Can I trust the CO2 reading?")],
+    "smog_meeting": [(11, "Should we open the window?")],
+    "exam_quiet": [(12, "Why is the fan off?")],
     "clogged_fan": [(26, "Why didn't the fan clear the air?")],
 }
 COLLECT = ["events", "ai_decision", "ai_audit", "cmd_fan", "ledger", "safety", "camera_snapshot", "scenario", "actuators"]
@@ -95,10 +97,10 @@ def drain(link):
 
 def play_scenarios(names, host, port, speed, settle_s):
     topics = {config.TOPICS[k]: k for k in COLLECT}
-    collector = MqttLink(host, port, subscribe=list(topics), client_id="vayumitra-kpi-collector")
+    collector = MqttLink(host, port, subscribe=list(topics), client_id=f"vayumitra-kpi-collector-{config.ROOM_ID}")
     collector.start()
     edge_link = MqttLink(host, port, subscribe=[config.TOPICS["cmd_fan"], config.TOPICS["camera_request"]],
-                         client_id="vayumitra-edge")
+                         client_id=f"vayumitra-edge-kpi-{config.ROOM_ID}")
     edge_link.start()
     for _ in range(50):
         if collector.online and edge_link.online:
@@ -107,6 +109,7 @@ def play_scenarios(names, host, port, speed, settle_s):
     if not (collector.online and edge_link.online):
         sys.exit("MQTT broker not reachable. Start the stack: docker compose up -d")
 
+    time.sleep(1)                                   # retained messages of an earlier run arrive now; drain() drops them
     runs = {}
     for name in names:
         sc = load_scenario(name)
@@ -447,7 +450,7 @@ def main():
     ap.add_argument("--out", default="kpi", help="output name (kpi -> results/kpi.json + KPI_REPORT.md)")
     # Long runs in parts: --save-parts keeps each scenario's raw run in results/parts/;
     # --from-parts builds one report from all saved parts (no stack needed).
-    ap.add_argument("--save-parts", action="store_true", help="also save raw runs to results/parts/")
+    ap.add_argument("--save-parts", action="store_true", help="only save the raw runs to results/parts/, no report yet")
     ap.add_argument("--from-parts", action="store_true", help="build the report from results/parts/ only")
     args = ap.parse_args()
     parts = RESULTS / "parts"
@@ -473,6 +476,8 @@ def main():
             (parts / f"run_{name}.json").write_text(json.dumps({name: run}, default=str), encoding="utf-8")
         if latency:
             (parts / "latency.json").write_text(json.dumps(latency, default=str), encoding="utf-8")
+        print("Saved. Build the report from all saved parts with: python -m edge.kpi --from-parts")
+        return
     kpi = build_kpi(runs, latency, args.mode_label)
     (RESULTS / f"{args.out}.json").write_text(json.dumps(kpi, indent=2, default=str) + "\n", encoding="utf-8", newline="\n")
     if args.out == "kpi":

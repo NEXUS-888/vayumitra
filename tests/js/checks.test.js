@@ -143,3 +143,72 @@ test('policy: building gas alert refuses fan commands but not advice, with a cle
   assert.deepEqual(res.approved.map((a) => a.type), ['advise_open_window']);
   assert.match(res.errors.join(' '), /another room/);
 });
+
+// ---- Numbers must mean what they say (review of 2026-12-30: "CO2 is 4 ppm" passed, 4 = the people) ----
+const say = (explanation, facts = FACTS) => checkGrounding(goodDecision({ headline: 'Stale air', explanation,
+  actions: [{ type: 'fan_on', duration_min: 15, reason: 'Fresh air' }] }), facts);
+
+test('a number only counts with its own unit', () => {
+  assert.ok(say('About 4 people are here and it is 26.4 C.').ok);
+  assert.ok(!say('CO2 is 4 ppm.').ok);
+  assert.ok(!say('It is 62 C inside.').ok, '62 is the humidity');
+  assert.ok(!say('CO2 rises 1,380 ppm/min.').ok, 'a level is not a speed');
+  assert.ok(say('CO2 rises 21 ppm per min.').ok);
+});
+
+test('"CO2 is N" must be the reading, not a limit or a forecast', () => {
+  assert.ok(say('CO2 is 1,380 ppm, above the 1,000 ppm guideline.').ok);
+  assert.ok(!say('CO2 is 1,000 ppm.').ok);
+  assert.ok(!say('CO2 is now 1,160 ppm.').ok);
+  assert.ok(say('With the fan CO2 is at 1,160 ppm in 10 min.').ok, 'clearly about the future');
+});
+
+test('up and down must be true', () => {
+  assert.ok(say('The fan will bring CO2 down to 1,160 ppm in 10 min.').ok);
+  assert.ok(!say('This will lower CO2 to 1,450 ppm in 10 min.').ok);
+  assert.ok(!say('CO2 will rise to 1,160 ppm in 10 min.').ok);
+  assert.ok(say('Without fresh air CO2 will rise to 1,450 ppm in 10 min.').ok);
+});
+
+test('numbers written as words are checked, and get a source like any other', () => {
+  const g = say('There are four people here.');
+  assert.ok(g.ok, g.errors.join());
+  assert.deepEqual([g.map[0].text, g.map[0].source], ['four', 'people (CO2 estimate)']);
+  assert.ok(!say('There are seven people here.').ok);
+  assert.ok(!say('There are nine hundred people here.').ok);
+  assert.ok(say('Open one window; the two of you can stay.').ok, 'ordinary words are left alone');
+});
+
+test('"the promise was broken" is only allowed when it was', () => {
+  const status = (s) => [...FACTS, { value: null, status: s, source: 'last promise: status' }];
+  assert.ok(!say('The last promise was broken.', status('not_followed')).ok);
+  assert.ok(say('The last promise was broken.', status('broken')).ok);
+  assert.ok(say('The last advice was not followed.', status('not_followed')).ok);
+});
+
+test('policy: "leave the room" is for gas and fire only', () => {
+  const leave = { actions: [{ type: 'advise_leave_room', reason: 'x' }] };
+  assert.ok(!checkPolicy(goodDecision(leave), CALM_STATE).ok);
+  assert.ok(checkPolicy(goodDecision({ ...leave, room_status: 'HAZARD' }), LPG_STATE).ok);
+});
+
+test('a stock photo is not this room: its head count is no fact', () => {
+  const facts = FACTS.filter((f) => f.value !== 4);
+  assert.ok(say('4 people are here.', facts).ok, 'a real camera counts');
+  assert.ok(!say('4 people are here.', [...facts, { value: null, source: 'photo: stock' }]).ok);
+});
+
+test('policy: "no action" is refused while a problem has a fix that nobody has started', () => {
+  const idle = goodDecision({ actions: [{ type: 'no_action', reason: 'You asked for quiet' }] });
+  const stale = [{ type: 'poor_ventilation', severity: 'warning', advice: { actions: ['advise_open_window', 'fan_on'], forbid: [] } }];
+  const st = (over) => ({ ...CALM_STATE, activeEvents: stale, windowOpen: false, ...over });
+  assert.ok(!checkPolicy(idle, st()).ok);
+  assert.ok(checkPolicy(idle, st({ windowOpen: true })).ok, 'the window is open already: waiting is fine');
+  assert.ok(checkPolicy(idle, st({ fanOn: true })).ok, 'the fan runs already');
+  assert.ok(checkPolicy(idle, st({ activeEvents: [{ ...stale[0], severity: 'info' }] })).ok, 'a small matter');
+  assert.ok(checkPolicy(idle, st({ buildingHold: true, activeEvents: [{ ...stale[0], advice: { actions: ['fan_on'], forbid: [] } }] })).ok, 'the only fix is held');
+});
+
+test('"PM25" without the dot is a name, not the number 25; its value is still checked', () => {
+  assert.deepEqual(extractNumbers('outdoor PM25 is at 320 ugm3').map((n) => n.value), [320]);
+});

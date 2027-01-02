@@ -70,3 +70,8 @@
   .fool { padding: 8px 16px 20px; }
   .fool-grid .card:last-child { order: -1; }      /* the verdict first: the tour panel covers the lower half */
 }
+.team { margin-left: auto; color: var(--ink-2); font-size: .92rem; }
+.facts { margin-top: 14px; }
+.facts summary { cursor: pointer; font-weight: 600; }
+.facts ul { margin: 8px 0 0; padding-left: 1.1rem; }
+#log .t { display: none; }      /* the simulated clocks run 20x too fast to be useful here */

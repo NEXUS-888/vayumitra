@@ -7,6 +7,10 @@ const TEMPLATES = {
     actions: [{ type: 'advise_leave_room', reason: 'Possible fire: get everyone out, then call for help' }] },
   poor_ventilation: { status: 'STUFFY', headline: 'Stale air: let fresh air in',
     actions: [{ type: 'fan_on', duration_min: 15, reason: 'Exchange stale air' }, { type: 'advise_open_window', reason: 'Fresh air works fastest' }] },
+  // Safe with every amount of smog; the choice between CO2 and dust needs the AI
+  stale_and_smog: { status: 'STUFFY', headline: 'Stale inside, smog outside: take a short break',
+    actions: [{ type: 'advise_close_window', reason: 'The air outside is dirtier than the air in here' },
+      { type: 'advise_break', reason: 'Fewer people in the room is the only way to lower CO2 without letting smog in' }] },
   fan_not_helping: { status: 'STUFFY', headline: 'The fan is not enough: open the window',
     actions: [{ type: 'advise_open_window', reason: 'CO2 keeps rising with the fan on' }] },
   crowding: { status: 'STUFFY', headline: 'Crowded room: keep fresh air coming in',
@@ -45,12 +49,24 @@ function mainEvent(events, batch) {
   return pick || top;
 }
 
-function fallbackDecision({ batch = {}, events = [], reason = 'failed_checks', waitS = null }) {
+function fallbackDecision({ batch = {}, events = [], reason = 'failed_checks', waitS = null, windowOpen = true, fanOn = false, avoid = [] }) {
   const main = mainEvent(events, batch);
   const tpl = main ? TEMPLATES[main.type] : null;
   let headline = tpl ? tpl.headline : 'The air is fine right now';
   let explanation = main ? main.summary : 'No problems detected: readings are within comfortable limits.';
   let actions = tpl ? tpl.actions.map((a) => ({ ...a })) : [{ type: 'no_action', reason: 'Nothing to fix' }];
+  // Take out what the situation forbids (smog outside), and offer what is left that helps
+  const forbidden = new Set(events.flatMap((e) => (e.advice && e.advice.forbid) || []));
+  const blocked = actions.filter((a) => forbidden.has(a.type));
+  if (main && blocked.length) {
+    actions = actions.filter((a) => !forbidden.has(a.type));
+    const smog = blocked.some((a) => a.type === 'advise_open_window' || a.type === 'fan_on') && ((main.advice || {}).actions || []).includes('advise_break');
+    if (smog) actions.push({ type: 'advise_break', reason: 'Smog outside: a short break lowers CO2 without letting it in' });
+    if (smog) headline = 'Smog outside: keep it shut and take a short break';
+  }
+  if (actions.some((a) => !avoid.includes(a.type))) actions = actions.filter((a) => !avoid.includes(a.type));   // the occupant's note
+  if (!windowOpen) actions = actions.filter((a) => a.type !== 'advise_close_window' || actions.length === 1);
+  if (fanOn && forbidden.has('fan_on') && !forbidden.has('fan_off')) actions.push({ type: 'fan_off', reason: 'It would pull in the dirty outdoor air' });
   const status = tpl ? tpl.status : 'GOOD';
 
   if (batch.kind === 'question') {

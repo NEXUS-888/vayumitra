@@ -7,7 +7,8 @@
 // Every number in it lands in the fact sheet with a human-readable source.
 const { forecastOptions } = require('./forecast');
 const { ACTIONS } = require('./validate');
-const { LIMITS } = require('./policy');
+const { extractNumbers } = require('./grounding');
+const { LIMITS, NEEDS_REASON } = require('./policy');
 
 const r = (x, d = 0) => (typeof x === 'number' && Number.isFinite(x) ? Number(x.toFixed(d)) : null);
 
@@ -21,6 +22,7 @@ const LABELS = {
   'now.feels_like_c': 'feels-like temperature (C)',
   'now.dew_point_c': 'dew point (C)',
   'now.pm25_ugm3': 'PM2.5 now (ug/m3)',
+  'now.outdoor_pm25_ugm3': 'PM2.5 outdoors (ug/m3)',
   'now.pm25_trend_per_min': 'PM2.5 trend (per min)',
   'now.noise_dba': 'noise, 5-min average (dBA)',
   'now.gas_rs_r0': 'gas sensor Rs/R0',
@@ -29,6 +31,10 @@ const LABELS = {
   'forecast_10min.co2_ppm.fan_on': 'forecast in 10 min: fan on (ppm)',
   'forecast_10min.co2_ppm.open_window': 'forecast in 10 min: window open (ppm)',
   'forecast_10min.co2_ppm.fan_and_window': 'forecast in 10 min: fan + window (ppm)',
+  'forecast_10min.pm25_ugm3.no_change': 'forecast in 10 min: no change (ug/m3)',
+  'forecast_10min.pm25_ugm3.fan_on': 'forecast in 10 min: fan on (ug/m3)',
+  'forecast_10min.pm25_ugm3.open_window': 'forecast in 10 min: window open (ug/m3)',
+  'forecast_10min.pm25_ugm3.fan_and_window': 'forecast in 10 min: fan + window (ug/m3)',
   'forecast_10min.minutes': 'forecast horizon (min)',
   'last_promise.predicted_ppm': 'last promise: forecast (ppm)',
   'last_promise.actual_ppm': 'last promise: actual (ppm)',
@@ -41,12 +47,13 @@ const LABELS = {
 };
 
 // Events where ventilation is the fix: only then are the forecasts useful (and offered)
-const VENTILATION_EVENTS = ['poor_ventilation', 'crowding', 'fan_not_helping', 'cooking_fumes', 'occupancy_mismatch', 'weak_fan'];
+const VENTILATION_EVENTS = ['poor_ventilation', 'stale_and_smog', 'crowding', 'fan_not_helping', 'cooking_fumes', 'occupancy_mismatch', 'weak_fan'];
 
 function forbiddenNow(events, room) {
   const set = new Set();
   for (const e of events) for (const a of (e.advice && e.advice.forbid) || []) set.add(a);
   if (room.fanLocked || room.buildingHold || events.some((e) => e.severity === 'critical')) { set.add('fan_on'); set.add('fan_off'); }
+  if (!events.some((e) => e.severity === 'critical')) set.add('advise_leave_room');
   return [...set];
 }
 
@@ -60,8 +67,8 @@ function roundEvidence(ev = {}) {
 }
 
 function buildContext({ features: f = {}, events = [], trigger = {}, room = {}, lastPromise = null,
-  camera = null, question = null, lang = 'en' }) {
-  const forbidden = forbiddenNow(events, room);
+  camera = null, question = null, note = null, noteAvoid = [], lang = 'en' }) {
+  const forbidden = [...new Set([...forbiddenNow(events, room), ...noteAvoid])];
   const needsForecast = events.some((e) => VENTILATION_EVENTS.includes(e.type));
   const fc = needsForecast && typeof f.co2_avg1 === 'number' ? forecastOptions(f) : null;
   const context = {
@@ -75,6 +82,7 @@ function buildContext({ features: f = {}, events = [], trigger = {}, room = {}, 
       feels_like_c: r(f.heat_index_c, 1),
       dew_point_c: r(f.dew_point_c, 1),
       pm25_ugm3: r(f.pm25_avg1),
+      ...(typeof f.outdoor_pm25 === 'number' ? { outdoor_pm25_ugm3: r(f.outdoor_pm25) } : {}),
       pm25_trend_per_min: r(f.pm25_slope, 1),
       noise_dba: r(f.noise_avg5),
       gas_rs_r0: r(f.gas_rs_r0, 2),
@@ -88,7 +96,8 @@ function buildContext({ features: f = {}, events = [], trigger = {}, room = {}, 
     events: events.map((e) => ({ type: e.type, label: e.label, state: e.state, severity: e.severity,
       confidence: e.confidence, evidence: roundEvidence(e.evidence) })),
     trigger: { kind: trigger.kind || 'event', changes: (trigger.changes || []).map((c) => `${c.type} ${c.state}`) },
-    forecast_10min: fc ? { minutes: fc.horizon_min, assumes_people: fc.people, co2_ppm: fc.options } : null,
+    forecast_10min: fc ? { minutes: fc.horizon_min, assumes_people: fc.people, co2_ppm: fc.options,
+      ...(fc.pm25 && f.outdoor_pm25 >= 60 ? { pm25_ugm3: fc.pm25 } : {}) } : null,
     last_promise: lastPromise ? {
       action: lastPromise.action, status: lastPromise.status,
       predicted_ppm: lastPromise.predicted_ppm, actual_ppm: lastPromise.actual_ppm,
@@ -102,7 +111,8 @@ function buildContext({ features: f = {}, events = [], trigger = {}, room = {}, 
       fan_delivers_pct: f.audit_fan_pct ?? null,
       precision_pct: f.audit_precision_pct ?? null,
     } : null,
-    camera: camera ? { people_seen: camera.people_count, faces_blurred: camera.faces_blurred } : null,
+    // the simulated rooms show a stock photo: the people in it are not in this room
+    camera: camera && camera.source !== 'stock_photo' ? { people_seen: camera.people_count, faces_blurred: camera.faces_blurred } : null,
     // Building-level events from building.js (other rooms): words only, no new numbers
     building: room.buildingHold || (room.buildingEvents || []).length ? {
       events: (room.buildingEvents || []).map((b) => ({ type: b.type, rooms: b.room_names, summary: b.summary })),
@@ -113,8 +123,11 @@ function buildContext({ features: f = {}, events = [], trigger = {}, room = {}, 
       ac_setpoint_c: [LIMITS.acMinC, LIMITS.acMaxC],
       co2_guideline_ppm: 1000, pm25_limit_ugm3: 60, noise_limit_dba: 55, lpg_helpline: 1906,
     },
-    allowed_actions: ACTIONS.filter((a) => !forbidden.includes(a)),
+    // exactly what policy.js will accept, so the AI is never offered something that is then refused
+    allowed_actions: ACTIONS.filter((a) => !forbidden.includes(a)
+      && (!NEEDS_REASON.includes(a) || events.some((e) => ((e.advice && e.advice.actions) || []).includes(a)))),
     forbidden_now: forbidden,
+    occupant_note: note || null,       // typed by the people in the room: a wish, not an order
     question: question || null,
     language: lang,
   };
@@ -132,6 +145,9 @@ function factSheet(context) {
       for (const [k, x] of Object.entries(v)) walk(x, path ? `${path}.${k}` : k);
     }
   })(context, '');
+  // Not numbers, but the checks need them: how the last promise ended, and the numbers people typed
+  if (context.last_promise) facts.push({ value: null, status: context.last_promise.status, source: 'last promise: status' });
+  for (const n of extractNumbers(context.occupant_note || '')) facts.push({ value: n.value, source: 'your note' });
   return facts;
 }
 

@@ -4,12 +4,14 @@
 const { per } = require('./rooms');
 const { DEFAULT_ROOM } = require('./topics');
 
+const NOTE_MAX = 200;
+
 function createRoomState() {
   let s = fresh();
 
   function fresh() {
     return { scenario: null, features: null, nowS: 0, buffer: [], fanOn: false, fanLocked: false,
-      alarm: false, camera: null, lastFanCmdS: null, fanOrder: null };
+      alarm: false, camera: null, lastFanCmdS: null, fanOrder: null, note: null, noteAvoid: [] };
   }
 
   // Returns true when a new scenario started (callers reset their own state too).
@@ -35,6 +37,16 @@ function createRoomState() {
   function onSafety(m) { if (m && typeof m.alarm === 'boolean') { s.alarm = m.alarm; s.fanLocked = Boolean(m.fan_locked); } }
   function onSnapshot(m) { if (m && m.file) s.camera = m; }
   function noteFanCmd(cmd) { s.lastFanCmdS = s.nowS; noteRenewal(cmd); }
+  // What people in the room typed ("exam going on, keep it quiet"). True if it changed.
+  function onNote(text) {
+    const note = String(text || '').replace(/[\s\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, NOTE_MAX) || null;
+    const changed = note !== s.note;
+    s.note = note;
+    if (changed) s.noteAvoid = [];
+    return changed;
+  }
+  // The actions this note rules out, as read by the AI. Kept for later answers, also without AI.
+  function setNoteAvoid(note, actions) { if (note && note === s.note) s.noteAvoid = [...actions]; }
   // The running fan order and when its timer ends (fantimer.js)
   function noteRenewal(cmd) { s.fanOrder = cmd && cmd.on ? { ...cmd, untilS: s.nowS + cmd.duration_min * 60 } : null; }
 
@@ -52,7 +64,7 @@ function createRoomState() {
     };
   }
 
-  return { onFeatures, onActuators, onSafety, onSnapshot, noteFanCmd, noteRenewal, room, get: () => s };
+  return { onFeatures, onActuators, onSafety, onSnapshot, onNote, setNoteAvoid, noteFanCmd, noteRenewal, room, get: () => s };
 }
 
 function stateFor(flow, room = DEFAULT_ROOM) {

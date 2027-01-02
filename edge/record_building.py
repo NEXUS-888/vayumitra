@@ -33,12 +33,12 @@ SHARED_TYPES = ["outdoor_pollution", "poor_ventilation", "heat_discomfort", "mug
 
 # Only the fields the pages read (keeps the web demo small). Everything else stays in the live stack.
 KEEP = {
-    "telemetry": ["ts", "room", "scenario", "co2_ppm", "temp_c", "rh_pct", "pm25", "noise_db", "window_open"],
+    "telemetry": ["ts", "room", "scenario", "co2_ppm", "temp_c", "rh_pct", "pm25", "noise_db", "window_open", "outdoor_pm25"],
     "features": ["ts", "room", "scenario", "run_id", "co2_slope", "occ_co2", "heat_index_c", "temp_slope", "dew_point_c",
                  "rh_slope", "pm25_slope", "noise_avg5", "occ_voice", "gas_slope", "fan_on", "audit_ach_measured",
                  "audit_fan_pct", "audit_ach_assumed", "audit_precision_pct", "audit_running"],
     "ai/decision": ["ts", "room", "scenario", "trigger", "source", "model", "decision", "grounding", "checks",
-                    "gemini_latency_ms", "photo"],
+                    "gemini_latency_ms", "photo", "note", "note_avoid"],
     "ai/audit": ["ts", "room", "scenario", "mode", "quota", "source", "checks", "key"],
 }
 DROP = {"camera/request", "ask", "gas"}     # gas is handled separately (thinned)
@@ -120,7 +120,7 @@ def thin(msgs, every=2):
     for t, topic, p in msgs:
         parts = topic.split("/")
         room, kind = parts[1], "/".join(parts[2:])
-        if not isinstance(p, dict) or (kind in DROP and kind != "gas"):
+        if not isinstance(p, dict) or (kind in DROP and kind != "gas" and "note" not in p):       # notes stay: the page shows them
             continue
         if kind == "gas":                           # 1 in 5 readings, plus every alarm change
             count[(room, kind)] += 1

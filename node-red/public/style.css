@@ -78,7 +78,7 @@ h1 { font-size: 1.5rem; letter-spacing: -.01em; }
   border: 1px solid color-mix(in srgb, var(--c) 35%, var(--line)); display: grid; grid-template-columns: auto 1fr auto; gap: 24px; align-items: center; }
 .status[data-status="GOOD"], .status[data-status="CLEAR"] { --c: var(--good); }
 .status[data-status="STUFFY"] { --c: var(--stuffy); }
-.status[data-status="UNCOMFORTABLE"] { --c: var(--uncomf); }
+.status[data-status="UNCOMFORTABLE"], .status[data-status="CAREFUL"] { --c: var(--uncomf); }
 .status[data-status="HAZARD"] { --c: var(--hazard); }
 .status[data-status="SENSOR_FAULT"] { --c: var(--fault); }
 .status-word { font-size: 2.1rem; font-weight: 700; color: var(--c); letter-spacing: .02em; min-width: 12ch; }
@@ -146,6 +146,8 @@ body:not(.details) .ledger-list li:nth-child(n+3):not(.broken) { display: none; 
 .ask-row { display: flex; gap: 8px; margin-top: 10px; }
 .ask input { flex: 1; min-width: 0; font: inherit; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
 .ask button { font: inherit; font-weight: 600; padding: 10px 18px; border-radius: 10px; border: 0; background: var(--teal-fill); color: #fff; cursor: pointer; }
+.note-now { margin-top: 10px; }
+.ask .note-now button { padding: 0; background: none; color: var(--teal); text-decoration: underline; }
 .ask button:disabled { opacity: .6; cursor: wait; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
 .chips button { font: inherit; font-size: .82rem; border: 1px solid var(--line); background: var(--paper); color: var(--ink-2); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
@@ -253,7 +255,7 @@ body:not(.details) .ledger-list li:nth-child(n+3):not(.broken) { display: none; 
 /* status colour for tabs, pills and cards (after them, so it wins) */
 :is(.room-tab, .b-pill, .b-card)[data-status="GOOD"], :is(.room-tab, .b-pill, .b-card)[data-status="CLEAR"] { --c: var(--good); }
 :is(.room-tab, .b-pill, .b-card)[data-status="STUFFY"] { --c: var(--stuffy); }
-:is(.room-tab, .b-pill, .b-card)[data-status="UNCOMFORTABLE"] { --c: var(--uncomf); }
+:is(.room-tab, .b-pill, .b-card)[data-status="UNCOMFORTABLE"], :is(.room-tab, .b-pill, .b-card)[data-status="CAREFUL"] { --c: var(--uncomf); }
 :is(.room-tab, .b-pill, .b-card)[data-status="HAZARD"] { --c: var(--hazard); }
 :is(.room-tab, .b-pill, .b-card)[data-status="SENSOR_FAULT"] { --c: var(--fault); }
 /* inside the Test Lab page: its own header is enough */

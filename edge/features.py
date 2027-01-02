@@ -209,6 +209,7 @@ class FeatureEngine:
             "pm25_avg5": round(avg("pm25", n5), 1),
             "pm25_slope": round(slope("pm25"), 2),                 # ug/m3 per minute
             "pm10_avg1": round(avg("pm10", n1), 1),
+            "outdoor_pm25": telemetry.get("outdoor_pm25"),            # None = not known
             "gas_rs_r0": round(telemetry["gas_rs_r0"], 3),
             "gas_avg1": round(avg("gas_rs_r0", n1), 3),
             "gas_slope": round(slope("gas_rs_r0", n1), 3),         # Rs/R0 per minute (negative = more gas)

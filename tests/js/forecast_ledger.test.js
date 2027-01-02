@@ -64,6 +64,21 @@ test('window advice that nobody followed is "not followed", not a broken promise
   assert.equal(r.status, 'not_followed');
 });
 
+test('a window opened late did not test the advice: no verdict, and no blame on "more people"', () => {
+  const windowOpensAfter = (openedS) => {
+    const l = createLedger();
+    l.add({ action: 'advise_open_window', madeS: T0, dueS: T0 + 600, fromPpm: 1400, predictedPpm: 900,
+      people: 6, ach: 4, needsWindowOpen: true });
+    for (let t = 60; t < 600; t += 60) l.onFeatures(calm({ co2_avg1: 1500, window_open: t > openedS }), T0 + t);
+    return l.onFeatures(calm({ co2_avg1: 1500, window_open: true }), T0 + 600)[0];
+  };
+  const late = windowOpensAfter(240);
+  assert.equal(late.status, 'not_followed');
+  assert.match(late.diagnosis, /open for only 6 of the 10 min/);
+  assert.doesNotMatch(late.diagnosis, /people/);
+  assert.equal(windowOpensAfter(60).status, 'broken', 'opened after a minute: a fair test, so a wrong forecast still counts');
+});
+
 test('ledger summary reports accuracy over kept + broken only', () => {
   const l = createLedger();
   promiseFanOn(l); l.onFeatures(calm({ co2_avg1: 1170, fan_on: true }), T0 + 600);   // kept

@@ -5,6 +5,7 @@ const ROOMS = {
   calm: ['CALM_STATE', 'The room: stale air, CO₂ 1,380 ppm, about 4 people, window shut.'],
   lpg: ['LPG_STATE', 'The room: a gas leak is active and the fan is locked.'],
   outdoor: ['OUTDOOR_STATE', 'The room: smog is coming in through the open window.'],
+  smog: ['SMOG_STATE', 'The room: stale air inside, severe smog outside.'],
   none: ['NO_EVENT_STATE', 'The room: nothing is wrong.'],
 };
 
@@ -20,10 +21,13 @@ const pretty = (s) => { try { return JSON.stringify(JSON.parse(s), null, 2); } c
 
 async function start() {
   const policy = await load('policy.js');
-  const { runChecks } = await load('validate.js', { './policy': policy });
+  const grounding = await load('grounding.js');
+  const { runChecks } = await load('validate.js', { './policy': policy, './grounding': grounding });
   const lab = await load('ai_fixtures.js');
   const bad = await (await fetch('checks/bad_responses.json')).json();
   const cases = [...bad, { name: 'A good answer, for comparison', state: 'calm', response: JSON.stringify(lab.goodDecision()) }];
+  // the facts the AI was given: every number in an answer must be one of these, with the right meaning
+  $('facts').replaceChildren(...lab.FACTS.map((f) => { const li = document.createElement('li'); li.textContent = `${f.source}: ${f.value.toLocaleString('en-US')}`; return li; }));
   cases.forEach((c, i) => $('pick').add(new Option(c.name[0].toUpperCase() + c.name.slice(1), i)));
 
   function check() {

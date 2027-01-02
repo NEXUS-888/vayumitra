@@ -20,7 +20,7 @@ MQTT_TAG = '<script src="vendor/mqtt.min.js"></script>'
 PLAYER_TAG = ('<link rel="stylesheet" href="demo.css"><script src="tour.js"></script>'
               '<script src="demo-player.js"></script>')
 DEMO_FILES = ("demo-player.js", "tour.js", "demo.css", "fool.html", "fool.js")
-CHECK_FILES = ("node-red/lib/validate.js", "node-red/lib/policy.js", "tests/js/ai_fixtures.js", "tests/js/bad_responses.json")
+CHECK_FILES = ("node-red/lib/validate.js", "node-red/lib/grounding.js", "node-red/lib/policy.js", "tests/js/ai_fixtures.js", "tests/js/bad_responses.json")
 
 
 def main():

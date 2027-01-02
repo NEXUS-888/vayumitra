@@ -14,6 +14,7 @@ const { engineFor } = require('./correlate');
 const { ledgerFor } = require('./ledger');
 const { triggerFor } = require('./trigger');
 const { renewFan } = require('./fantimer');
+const { THRESHOLDS } = require('./rules');
 const { buildingFor } = require('./building');
 const { per, slot } = require('./rooms');
 const { createAiSwitch } = require('./aiswitch');
@@ -59,7 +60,9 @@ function onFeatures(f, flow, room) {
     out.push({ topic: topics.forRoom(room).ledger, payload: { ts: tsOf(rs), room, scenario: rs.get().scenario,
       event: 'resolved', ...r, summary: ledger.summary() } });
   }
-  const again = renewFan(rs.room(), engineFor(flow, room).active(), rs.get().nowS, buildingFor(flow).fanHold());
+  // The note asks for no fan: let its timer run out, unless the air is so bad that breathing comes first
+  const quiet = rs.get().noteAvoid.includes('fan_on') && !(f.co2_avg1 >= THRESHOLDS.co2BreatheFirst);
+  const again = quiet ? null : renewFan(rs.room(), engineFor(flow, room).active(), rs.get().nowS, buildingFor(flow).fanHold());
   if (again) { rs.noteRenewal(again); out.push({ topic: topics.forRoom(room).cmdFan, payload: again }); }
   const batch = trigger.onTick(rs.get().nowS);
   return { publish: out, batch };
@@ -70,7 +73,16 @@ function onEvent(ev, flow) {
   return triggerFor(flow, ev.room).onEvent(ev, Date.parse(ev.ts) / 1000);
 }
 
+// A question ({question}) or a note about the room ({note}) from the page
 function onQuestion(payload, flow, room) {
+  if (payload && typeof payload.note === 'string') {
+    if (!topics.isRoomId(room)) return null;
+    const rs = stateFor(flow, room);
+    const active = engineFor(flow, room).active();
+    // A new wish matters now only if something is wrong. During a gas alarm it never does.
+    if (!rs.onNote(payload.note) || !active.length || active.some((e) => e.severity === 'critical')) return null;
+    return triggerFor(flow, room).onNote(rs.get().note, rs.get().nowS);
+  }
   const q = typeof payload === 'string' ? payload : payload && payload.question;
   if (!q || !String(q).trim() || !topics.isRoomId(room)) return null;
   return triggerFor(flow, room).onQuestion(q, stateFor(flow, room).get().nowS);
@@ -140,13 +152,14 @@ async function handle(batch, { flow, env, send }) {
   };
   if (mode !== 'live' && mode !== 'record' && needsPhoto(batch)) askPhoto();   // UI still shows a blurred photo
 
+  const noteThen = s.note;                      // the note this answer is about; it may change while Gemini thinks
   const out = await decide(batch, {
     mode, scenario: s.scenario, nowS: s.nowS, features: s.features || {},
     events: engineFor(flow, room).active(), ledger,
     // other rooms matter too: a gas alarm anywhere holds every fan; shared causes explain local ones
     room: { ...rs.room(), buildingHold: building.fanHold(),
       buildingEvents: building.active().filter((b) => !(b.rooms.length === 1 && b.rooms[0] === room)) },
-    quota: getQuota(env), store: getStore(), counters, camera: s.camera,
+    quota: getQuota(env), store: getStore(), counters, camera: s.camera, note: s.note, noteAvoid: s.noteAvoid,
     requestPhoto,
     // the room as it is after the Gemini call (a gas alarm may have started meanwhile)
     stateNow: () => {
@@ -158,11 +171,12 @@ async function handle(batch, { flow, env, send }) {
     gemini: (model, body) => callGemini({ apiKey, model, body }),
   });
 
+  if (out.source !== 'fallback' && out.decision.note_avoid) rs.setNoteAvoid(noteThen, out.decision.note_avoid);
   const ts = tsOf(rs);
   const common = { ts, room, scenario: s.scenario, key: out.key };
   send({ topic: T.aiDecision, retain: true, payload: { ...common, trigger: batch, source: out.source, model: out.model,
     decision: out.decision, grounding: out.grounding, checks: out.checks, forecast: out.forecast,
-    promise: out.promise, latency_ms: out.audit.latency_ms, gemini_latency_ms: out.audit.gemini_latency_ms,
+    note: s.note, note_avoid: s.noteAvoid, promise: out.promise, latency_ms: out.audit.latency_ms, gemini_latency_ms: out.audit.gemini_latency_ms,
     photo: s.camera ? s.camera.file : null } });
   if (out.fanCmd) { send({ topic: T.cmdFan, payload: out.fanCmd }); rs.noteFanCmd(out.fanCmd); }
   if (out.promise) send({ topic: T.ledger, payload: { ...common, event: 'made', ...out.promise, summary: ledger.summary() } });

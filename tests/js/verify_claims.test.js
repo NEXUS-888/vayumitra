@@ -33,6 +33,13 @@ test('a recorded answer with an invented number is caught', () => {
   assert.equal(v.recheckAnswer({ ...call, response_text: call.response_text.replace('901', '950') }), false);
 });
 
+test('re-checking a saved answer includes the safety policy', () => {
+  const call = { facts: [], context: { now: { fan_on: false }, events: [] },
+    response_text: JSON.stringify({ room_status: 'GOOD', headline: 'Fine', explanation: 'All good.',
+      photo_observations: { people_count: null, window_open: null }, actions: [{ type: 'advise_leave_room', reason: 'x' }], confidence: 'high' }) };
+  assert.equal(v.recheckAnswer(call), false, 'leaving the room is for gas or fire only');
+});
+
 test('broken file links in a document are found, web links and anchors are ignored', () => {
   const md = '[a](README.md) [b](docs/NOPE.md) [c](https://example.com) [d](#top) ![e](results/screenshots/copilot.png)';
   assert.deepEqual(v.brokenLinks(md, ''), ['docs/NOPE.md']);

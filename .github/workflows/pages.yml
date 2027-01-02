@@ -6,7 +6,7 @@ name: web demo
 on:
   push:
     branches: [main]
-    paths: ["web-demo/**", "node-red/public/**", "node-red/lib/validate.js", "node-red/lib/policy.js", "tests/js/bad_responses.json", "tools/build_web_demo.py", "results/screenshots/**", ".github/workflows/pages.yml"]
+    paths: ["web-demo/**", "node-red/public/**", "node-red/lib/validate.js", "node-red/lib/grounding.js", "node-red/lib/policy.js", "tests/js/bad_responses.json", "tools/build_web_demo.py", "results/screenshots/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:

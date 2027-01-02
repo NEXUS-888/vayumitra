@@ -19,7 +19,7 @@ class SensorSource(ABC):
     def read_telemetry(self):
         """SCD40 + PMS5003 + INMP441 summary + window contact. Called every 5 s.
 
-        Returns a dict: co2_ppm, temp_c, rh_pct, pm25, pm10, noise_db, voice_ratio, window_open.
+        Returns a dict: co2_ppm, temp_c, rh_pct, pm25, pm10, noise_db, voice_ratio, window_open, outdoor_pm25.
         """
 
 
@@ -58,6 +58,8 @@ class SimulatedSensors(SensorSource):
             "noise_db": round(m.noise_db + g.gauss(0, NOISE["noise_db"]), 1),
             "voice_ratio": round(min(1.0, max(0.0, m.voice_ratio + g.gauss(0, 0.03))), 2),
             "window_open": bool(self.drivers.window) if self.drivers else False,   # reed switch
+            # Air outside, as a public air-quality station would report it (no sensor of our own)
+            "outdoor_pm25": round(self.drivers.outdoor_pm25) if self.drivers else None,
         }
         self._apply_faults(reading)
         return reading
@@ -93,12 +95,12 @@ class RealSensors(SensorSource):
 
     Real:      temperature + humidity (DHT11), sound level + speech share (INMP441),
                gas (MQ-2), window switch.
-    Simulated: CO2, PM2.5, PM10 (no sensor in our budget). They come from the room model and are
+    Simulated: CO2, PM2.5, PM10, outdoor PM2.5 (no sensor in our budget). They come from the room model and are
                listed in the "simulated" field, so every screen can label them.
 
     The gas ALARM is not here: it runs on the ESP32 itself.
     """
-    SIMULATED = ["co2_ppm", "pm25", "pm10"]
+    SIMULATED = ["co2_ppm", "pm25", "pm10", "outdoor_pm25"]
     SHORT = {"temp_c": "temp", "rh_pct": "rh", "noise_db": "noise", "voice_ratio": "noise", "gas_rs_r0": "gas"}
     OFFLINE_S = 15.0        # no message for 3 periods: the ESP32 is offline
     MISSING_S = 30.0        # one failed DHT11 read is normal; 30 s without a value is a fault
@@ -158,5 +160,6 @@ class RealSensors(SensorSource):
         for field in ("temp_c", "rh_pct", "noise_db", "voice_ratio"):
             reading[field] = self.good.get(field, reading[field])     # ...everything else is real
         reading["window_open"] = self.window_open
-        reading["simulated"] = self.SIMULATED
+        # A value the board has not sent yet still comes from the model: label it, too
+        reading["simulated"] = self.SIMULATED + [f for f in ("temp_c", "rh_pct", "noise_db", "voice_ratio") if f not in self.good]
         return reading
